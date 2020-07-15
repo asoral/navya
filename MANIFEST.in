@@ -1,0 +1,18 @@
+include MANIFEST.in
+include requirements.txt
+include *.json
+include *.md
+include *.py
+include *.txt
+recursive-include navya *.css
+recursive-include navya *.csv
+recursive-include navya *.html
+recursive-include navya *.ico
+recursive-include navya *.js
+recursive-include navya *.json
+recursive-include navya *.md
+recursive-include navya *.png
+recursive-include navya *.py
+recursive-include navya *.svg
+recursive-include navya *.txt
+recursive-exclude navya *.pyc
