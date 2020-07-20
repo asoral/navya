@@ -18,5 +18,7 @@ frappe.ui.form.on("Timesheet Detail", {
 	    var result = moment(hours + ':' + minutes * 60 + '0',"LT");  
         result = result.toString().slice(15, 21)
 		frappe.model.set_value(cdt, cdn, "hrs", result);
+		frm.refresh_field('hours')
+
 	}
 });
