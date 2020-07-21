@@ -1,14 +1,10 @@
+cur_frm.dashboard.frm.fields[0].df.hidden=1
 frappe.ui.form.on("Task", {
-	refresh: function(frm){
-		 $('.btn-new').hide()
-	},
-	
-	onload: function (frm) {
+	refresh: function (frm) {
 		frm.add_custom_button(__("Timesheet"), function() {
 			frm.trigger("open_timesheet");
 	    }, __("Make"));
 	},
-
 	open_timesheet: function(frm){
 		if (frappe.model.can_create("Timesheet")) {
 			frappe.model.open_mapped_doc({
