@@ -1550,5 +1550,21 @@
   "property": "hidden",
   "property_type": "Check",
   "value": "1"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Timesheet Detail",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "hours",
+  "modified": "2020-07-27 11:29:39.008629",
+  "name": "Timesheet Detail-hours-label",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "property": "label",
+  "property_type": "Data",
+  "value": "Enter Hrs Manually"
  }
 ]
