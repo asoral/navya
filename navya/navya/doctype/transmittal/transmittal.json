@@ -1,0 +1,191 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2021-05-08 14:50:18.206587",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "project",
+  "project_name",
+  "drawing",
+  "column_break_5",
+  "purpose",
+  "additional_details_section",
+  "transmittal_type",
+  "is_external",
+  "against_purchase_order",
+  "from_source",
+  "_from",
+  "from_name",
+  "column_break_14",
+  "posting_date",
+  "issued_to_source",
+  "issued_to",
+  "issue_to_name",
+  "drawings_section",
+  "drawings",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "I-.project.-.###\nE-I-.project.-.###\nE-O-C-.project.-.###\nE-O-S-.project.-.###"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Project",
+   "options": "Project",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "project.project_name",
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name"
+  },
+  {
+   "fieldname": "drawing",
+   "fieldtype": "Link",
+   "label": "Drawing",
+   "options": "Drawing"
+  },
+  {
+   "fieldname": "column_break_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Link",
+   "label": "Purpose",
+   "options": "Transmittal Purpose",
+   "reqd": 1
+  },
+  {
+   "fieldname": "additional_details_section",
+   "fieldtype": "Section Break",
+   "label": "Additional Details"
+  },
+  {
+   "depends_on": "eval:doc.is_external==1",
+   "fieldname": "transmittal_type",
+   "fieldtype": "Select",
+   "label": "Transmittal Type",
+   "options": "\nInward\nOutward"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_external",
+   "fieldtype": "Check",
+   "label": "Is External",
+   "set_only_once": 1
+  },
+  {
+   "depends_on": "eval:doc.transmittal_type==\"Inward\"",
+   "fieldname": "against_purchase_order",
+   "fieldtype": "Link",
+   "label": "Against Purchase Order",
+   "options": "Purchase Order"
+  },
+  {
+   "fieldname": "from_source",
+   "fieldtype": "Select",
+   "label": "From Source",
+   "options": "User\nSupplier",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.from_source!=\"\"",
+   "fieldname": "_from",
+   "fieldtype": "Dynamic Link",
+   "label": "Issued From",
+   "options": "from_source"
+  },
+  {
+   "fieldname": "from_name",
+   "fieldtype": "Data",
+   "label": "Issued From Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_14",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "fieldname": "issued_to_source",
+   "fieldtype": "Select",
+   "label": "Issued To Source",
+   "options": "User\nCustomer\nSupplier"
+  },
+  {
+   "fieldname": "issued_to",
+   "fieldtype": "Dynamic Link",
+   "label": "Issued To",
+   "options": "issued_to_source"
+  },
+  {
+   "fieldname": "issue_to_name",
+   "fieldtype": "Data",
+   "label": "Issue To Name",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.project!=undefined",
+   "fieldname": "drawings_section",
+   "fieldtype": "Section Break",
+   "label": "Drawings"
+  },
+  {
+   "fieldname": "drawings",
+   "fieldtype": "Table",
+   "label": "Drawing List",
+   "options": "Transmittal Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Transmittal",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2021-05-08 16:54:56.267668",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Transmittal",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}
