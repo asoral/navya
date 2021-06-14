@@ -1,4 +1,4 @@
-cur_frm.dashboard.frm.fields[0].df.hidden=1
+//cur_frm.dashboard.frm.fields[0].df.hidden=1
 frappe.ui.form.on("Task", {
 	refresh: function (frm) {
 		frm.add_custom_button(__("Timesheet"), function() {
