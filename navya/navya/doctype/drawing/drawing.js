@@ -6,9 +6,9 @@
 function hasExtensions(filename, exts){
     return (new RegExp("(" + exts.join("|").replace(/\./g, '\\.') + ')$')).test(filename)
 }
-cur_frm.add_fetch("task","item_code","item_code")
-cur_frm.add_fetch("task","unit","unit")
-cur_frm.add_fetch("task","qty","qty")
+//cur_frm.add_fetch("task","item_code","item_code")
+//cur_frm.add_fetch("task","unit","unit")
+//cur_frm.add_fetch("task","qty","qty")
 frappe.ui.form.on('Drawing', {
 	onload: function(frm) {
 		// should never check public
