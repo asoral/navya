@@ -58,5 +58,26 @@ frappe.ui.form.on('Drawing', {
 			frm.set_value("type", "Internal")
 		}
 
+	},
+	customer: function(frm){
+		frappe.call({
+			method: "frappe.client.get_list",
+			args: {
+				doctype: "Sales Order",
+				order_by: "name",
+				fields: ["name"],
+				filters: [["Sales Order", "customer", "=", frm.doc.customer]]
+			},
+			callback: function (data) {
+				if (data) {
+					let customer_list = (data.message || []).map(function(d){ return d.name; });
+					frm.set_query('customer_order_number', function() {
+						return {
+							filters: { 'name': ['in', customer_list]}
+						};
+					});
+				}
+			}
+		});
 	}
 });
