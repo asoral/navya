@@ -31,7 +31,8 @@
   "is_group",
   "old_parent",
   "parent_drawing",
-  "amended_from"
+  "amended_from",
+  "workflow_state"
  ],
  "fields": [
   {
@@ -78,7 +79,7 @@
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
-   "options": "Graphic\nSpec\nCustomize",
+   "options": "Graphic\nSpec\nCustomize\nIllustration",
    "reqd": 1
   },
   {
@@ -208,12 +209,28 @@
    "fieldtype": "Link",
    "label": "Customer Order Number",
    "options": "Sales Order"
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Link",
+   "label": "Workflow State",
+   "options": "Workflow State"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "is_tree": 1,
  "links": [
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
   {
    "group": "Activity",
    "link_doctype": "Transmittal",
@@ -223,10 +240,15 @@
    "group": "Activity",
    "link_doctype": "Sales Order",
    "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "BOM",
+   "link_fieldname": "drawing"
   }
  ],
  "max_attachments": 2,
- "modified": "2021-05-10 13:56:18.229985",
+ "modified": "2021-06-29 17:13:54.011765",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
