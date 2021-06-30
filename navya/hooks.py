@@ -113,7 +113,7 @@ doc_events = {
 # 		"navya.tasks.monthly"
 # 	]
 # }
-fixtures = ["Custom Field", "Property Setter", "DocType Link"]
+fixtures = ["Custom Field", "Property Setter", "DocType Link", "Role"]
 # Testing
 # -------
 

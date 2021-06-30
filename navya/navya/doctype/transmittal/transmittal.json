@@ -10,6 +10,7 @@
   "project",
   "project_name",
   "drawing",
+  "sample",
   "column_break_5",
   "purpose",
   "additional_details_section",
@@ -161,12 +162,18 @@
    "options": "Transmittal",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "sample",
+   "fieldtype": "Link",
+   "label": "Sample",
+   "options": "Sample"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2021-05-08 16:54:56.267668",
+ "modified": "2021-06-30 15:57:08.975015",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Transmittal",

@@ -43,13 +43,6 @@ frappe.ui.form.on('Drawing', {
 
 
 	},
-	file: function(frm){
-		if(!hasExtensions(frm.doc.file, [".pdf"])){
-			frm.doc.file = undefined
-			frappe.msgprint("Only PDF files are supported")
-			cur_frm.refresh()
-		}
-	},
 	is_customer_provided: function(frm){
 		if (frm.doc.is_customer_provided == 1){
 			frm.set_value("type", "External")

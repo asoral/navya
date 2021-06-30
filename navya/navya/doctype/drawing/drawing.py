@@ -20,10 +20,6 @@ class Drawing(Document):
 			if parent_is_grp != 1:
 				frappe.db.set_value("Drawing", self.parent_drawing, "is_group", 1)
 
-	def on_submit(self):
-		if not self.file:
-			frappe.throw(_("PDF Attachment is mandatory"))
-
 	def on_cancel(self):
 		self.flags.ignore_links = True
 
