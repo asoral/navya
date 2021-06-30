@@ -31,7 +31,8 @@
   "is_group",
   "old_parent",
   "parent_drawing",
-  "amended_from"
+  "amended_from",
+  "workflow_state"
  ],
  "fields": [
   {
@@ -208,6 +209,12 @@
    "options": "Drawing",
    "print_hide": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Link",
+   "label": "Workflow State",
+   "options": "Workflow State"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -226,7 +233,7 @@
   }
  ],
  "max_attachments": 2,
- "modified": "2021-06-30 17:33:46.956497",
+ "modified": "2021-06-30 18:46:34.063211",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",

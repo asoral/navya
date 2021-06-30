@@ -4503,39 +4503,5 @@
   "property_type": "Data",
   "row_name": null,
   "value": "Enter Hrs Manually"
- },
- {
-  "default_value": null,
-  "doc_type": "Task",
-  "docstatus": 0,
-  "doctype": "Property Setter",
-  "doctype_or_field": "DocType",
-  "field_name": null,
-  "modified": "2021-06-30 16:37:39.208148",
-  "name": "Task-main-links_order",
-  "parent": null,
-  "parentfield": null,
-  "parenttype": null,
-  "property": "links_order",
-  "property_type": "Small Text",
-  "row_name": null,
-  "value": "[\"6a40e59fcf\", \"58eb8e043b\"]"
- },
- {
-  "default_value": null,
-  "doc_type": "Project",
-  "docstatus": 0,
-  "doctype": "Property Setter",
-  "doctype_or_field": "DocType",
-  "field_name": null,
-  "modified": "2021-06-30 16:48:38.157522",
-  "name": "Project-main-links_order",
-  "parent": null,
-  "parentfield": null,
-  "parenttype": null,
-  "property": "links_order",
-  "property_type": "Small Text",
-  "row_name": null,
-  "value": "[\"54d3e404dd\", \"b5ccd04e93\"]"
  }
 ]
