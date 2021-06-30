@@ -75,10 +75,24 @@
    "reqd": 1
   },
   {
+   "depends_on": "eval:doc.type==\"External\"",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "depends_on": "eval:doc.type==\"External\"",
+   "fieldname": "customer_order_number",
+   "fieldtype": "Link",
+   "label": "Customer Order Number",
+   "options": "Sales Order"
+  },
+  {
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
-   "options": "Graphic\nPrint Gaphic\nSpec\nCustomize\nIllustration",
+   "options": "Graphic\nPrint Graphic\nSpec\nCustomize\nIllustration",
    "reqd": 1
   },
   {
@@ -194,20 +208,6 @@
    "options": "Drawing",
    "print_hide": 1,
    "read_only": 1
-  },
-  {
-   "depends_on": "eval:doc.type==\"External\"",
-   "fieldname": "customer",
-   "fieldtype": "Link",
-   "label": "Customer",
-   "options": "Customer"
-  },
-  {
-   "depends_on": "eval:doc.type==\"External\"",
-   "fieldname": "customer_order_number",
-   "fieldtype": "Link",
-   "label": "Customer Order Number",
-   "options": "Sales Order"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -226,7 +226,7 @@
   }
  ],
  "max_attachments": 2,
- "modified": "2021-06-30 15:59:40.629448",
+ "modified": "2021-06-30 17:33:46.956497",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
