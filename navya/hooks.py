@@ -28,8 +28,8 @@ app_license = "MIT"
 # include js in doctype views
 doctype_js = {
     "Task": "navya/custom_script/task/task.js",
-	"Timesheet" : "navya/custom_script/timesheet/timesheet.js"
-	
+	"Timesheet" : "navya/custom_script/timesheet/timesheet.js",
+	"Item" : "navya/custom_script/item/item.js"
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
