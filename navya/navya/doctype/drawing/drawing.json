@@ -16,6 +16,7 @@
   "customer_order_number",
   "category",
   "file",
+  "drawing_image",
   "column_break_11",
   "revision_no",
   "sheet_no",
@@ -215,8 +216,14 @@
    "fieldtype": "Link",
    "label": "Workflow State",
    "options": "Workflow State"
+  },
+  {
+   "fieldname": "drawing_image",
+   "fieldtype": "Attach Image",
+   "label": "Drawing Image"
   }
  ],
+ "image_field": "drawing_image",
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "is_tree": 1,
@@ -232,8 +239,8 @@
    "link_fieldname": "drawing"
   }
  ],
- "max_attachments": 2,
- "modified": "2021-06-30 18:46:34.063211",
+ "max_attachments": 4,
+ "modified": "2021-07-01 10:40:00.931164",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
