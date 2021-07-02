@@ -19,6 +19,7 @@
   "sample_image",
   "rate",
   "uom",
+  "warehouse",
   "column_break_11",
   "revision_no",
   "sheet_no",
@@ -226,6 +227,12 @@
    "fieldname": "sample_image",
    "fieldtype": "Attach Image",
    "label": "Sample Image"
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse"
   }
  ],
  "image_field": "sample_image",
@@ -245,7 +252,7 @@
   }
  ],
  "max_attachments": 2,
- "modified": "2021-07-01 10:37:00.501514",
+ "modified": "2021-07-02 10:30:32.450680",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",
