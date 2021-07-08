@@ -9,6 +9,7 @@
   "restrict_external_transmittal",
   "section_break_2",
   "naming_series",
+  "item_code",
   "sample_name",
   "is_customer_provided",
   "type",
@@ -26,7 +27,7 @@
   "project",
   "project_name",
   "task",
-  "item_code",
+  "asset_sample",
   "unit",
   "qty",
   "item_details",
@@ -55,9 +56,10 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Naming Series",
-   "options": "S-.project.-.item_code.-.##"
+   "options": "S.-.item_code.-.#####"
   },
   {
+   "fetch_from": "item_code.item_name",
    "fieldname": "sample_name",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -233,6 +235,12 @@
    "fieldtype": "Link",
    "label": "Warehouse",
    "options": "Warehouse"
+  },
+  {
+   "fieldname": "asset_sample",
+   "fieldtype": "Link",
+   "label": "Asset Sample",
+   "options": "Asset"
   }
  ],
  "image_field": "sample_image",
@@ -252,7 +260,7 @@
   }
  ],
  "max_attachments": 2,
- "modified": "2021-07-02 10:30:32.450680",
+ "modified": "2021-07-08 10:34:55.441291",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",
