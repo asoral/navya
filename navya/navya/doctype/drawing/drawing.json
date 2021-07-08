@@ -9,6 +9,7 @@
   "restrict_external_transmittal",
   "section_break_2",
   "naming_series",
+  "item_code",
   "drawing_name",
   "is_customer_provided",
   "type",
@@ -23,7 +24,6 @@
   "project",
   "project_name",
   "task",
-  "item_code",
   "unit",
   "qty",
   "item_details",
@@ -53,9 +53,10 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Naming Series",
-   "options": "DWG-.project.-.item_code.-.##"
+   "options": "DWG.-.item_code.-.#####"
   },
   {
+   "fetch_from": "item_code.item_name",
    "fieldname": "drawing_name",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -98,7 +99,6 @@
    "reqd": 1
   },
   {
-   "description": "PDF format only",
    "fieldname": "file",
    "fieldtype": "Attach",
    "label": "Attach Drawing"
@@ -240,7 +240,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-01 10:40:00.931164",
+ "modified": "2021-07-08 10:57:22.505042",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",

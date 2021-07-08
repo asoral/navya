@@ -550,7 +550,7 @@
   "doctype": "Property Setter",
   "doctype_or_field": "DocField",
   "field_name": "naming_series",
-  "modified": "2021-06-28 16:59:18.162834",
+  "modified": "2021-07-08 10:42:30.148393",
   "name": "Drawing-naming_series-options",
   "parent": null,
   "parentfield": null,
@@ -558,7 +558,7 @@
   "property": "options",
   "property_type": "Text",
   "row_name": null,
-  "value": "DWG-.project.-.item_code.-.##"
+  "value": "DWG.-.item_code.-.#####"
  },
  {
   "default_value": null,
@@ -4503,5 +4503,56 @@
   "property_type": "Data",
   "row_name": null,
   "value": "Enter Hrs Manually"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Drawing",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "naming_series",
+  "modified": "2021-07-08 10:42:30.167383",
+  "name": "Drawing-naming_series-default",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "property": "default",
+  "property_type": "Text",
+  "row_name": null,
+  "value": "DWG.-.item_code.-.#####"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Sample",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "naming_series",
+  "modified": "2021-07-08 10:40:42.469537",
+  "name": "Sample-naming_series-options",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "property": "options",
+  "property_type": "Text",
+  "row_name": null,
+  "value": "S.-.item_code.-.#####"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Sample",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "naming_series",
+  "modified": "2021-07-08 10:40:42.498170",
+  "name": "Sample-naming_series-default",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "property": "default",
+  "property_type": "Text",
+  "row_name": null,
+  "value": "S.-.item_code.-.#####"
  }
 ]
