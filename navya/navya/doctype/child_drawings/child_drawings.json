@@ -1,0 +1,63 @@
+{
+ "actions": [],
+ "autoname": "field:drawing_name",
+ "creation": "2021-07-08 14:19:39.849279",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "drawing_name",
+  "drawing_attachment",
+  "created_by",
+  "created_on",
+  "is_default"
+ ],
+ "fields": [
+  {
+   "fieldname": "drawing_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Drawing Name",
+   "unique": 1
+  },
+  {
+   "fieldname": "drawing_attachment",
+   "fieldtype": "Attach",
+   "in_list_view": 1,
+   "label": "Drawing Attachment"
+  },
+  {
+   "fieldname": "created_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Created By",
+   "options": "User"
+  },
+  {
+   "default": "Today",
+   "fieldname": "created_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Created On"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Default"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2021-07-08 14:38:16.167907",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Child Drawings",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

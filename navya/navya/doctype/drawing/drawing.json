@@ -33,7 +33,9 @@
   "old_parent",
   "parent_drawing",
   "amended_from",
-  "workflow_state"
+  "workflow_state",
+  "section_break_29",
+  "drawings"
  ],
  "fields": [
   {
@@ -214,6 +216,7 @@
   {
    "fieldname": "workflow_state",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Workflow State",
    "options": "Workflow State"
   },
@@ -221,6 +224,18 @@
    "fieldname": "drawing_image",
    "fieldtype": "Attach Image",
    "label": "Drawing Image"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "drawings",
+   "fieldtype": "Table",
+   "label": "Drawings",
+   "options": "Child Drawings"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "section_break_29",
+   "fieldtype": "Section Break"
   }
  ],
  "image_field": "drawing_image",
@@ -240,7 +255,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-08 10:57:22.505042",
+ "modified": "2021-07-08 14:41:01.873257",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
