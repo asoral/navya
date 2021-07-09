@@ -28,7 +28,7 @@ frappe.ui.form.on('Drawing', {
 		}				
 	},
 	refresh: function(frm){
-		frm.set_df_property("file", "reqd", frm.doc.__islocal ? 0 : 1)
+		// frm.set_df_property("file", "reqd", frm.doc.__islocal ? 0 : 1)
 		if(frm.doc.__islocal!=1){
 			frm.add_custom_button(__("Add Sheet"), function() {
 				let fn = function(newdoc){
@@ -40,7 +40,11 @@ frappe.ui.form.on('Drawing', {
 				frappe.utils.play_sound("click")
 			})
 		}
-
+		
+		$.each(frm.doc.drawings, function(i,d){
+			d.drawing_name = frm.doc.drawing_name + '-DWG-'+ d.idx
+		});
+        frm.refresh_field("drawings")
 
 	},
 	is_customer_provided: function(frm){

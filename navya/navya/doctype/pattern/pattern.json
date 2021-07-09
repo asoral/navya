@@ -1,0 +1,278 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2021-07-09 14:57:55.152154",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "restrict_external_transmittal",
+  "section_break_2",
+  "naming_series",
+  "item_code",
+  "pattern_name",
+  "is_customer_provided",
+  "type",
+  "customer",
+  "customer_order_number",
+  "category",
+  "file",
+  "pattern_image",
+  "column_break_11",
+  "revision_no",
+  "sheet_no",
+  "project",
+  "project_name",
+  "task",
+  "unit",
+  "qty",
+  "item_details",
+  "amended_from",
+  "lft",
+  "rgt",
+  "is_group",
+  "old_parent",
+  "parent_pattern",
+  "section_break_28",
+  "patterns"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "restrict_external_transmittal",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Restrict External Transmittal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "PTRN.-.item_code.-.#####"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item Code",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "item_code.item_name",
+   "fieldname": "pattern_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Pattern Name",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_customer_provided",
+   "fieldtype": "Check",
+   "label": "Is Customer Provided"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Internal\nExternal\nTemplate\nConverted From External",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.type==\"External\"",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "depends_on": "eval:doc.type==\"External\"",
+   "fieldname": "customer_order_number",
+   "fieldtype": "Link",
+   "label": "Customer Order Number",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "options": "Graphic\nPrint Graphic\nSpec\nCustomize\nIllustration",
+   "reqd": 1
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "Attach Pattern"
+  },
+  {
+   "fieldname": "pattern_image",
+   "fieldtype": "Attach Image",
+   "label": "Pattern Image"
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "revision_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Revision No"
+  },
+  {
+   "default": "1",
+   "fieldname": "sheet_no",
+   "fieldtype": "Int",
+   "label": "Sheet No",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Project",
+   "mandatory_depends_on": "eval: doc.customer_order_number==null",
+   "options": "Project"
+  },
+  {
+   "fetch_from": "project.project_name",
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.project!=undefined",
+   "fieldname": "task",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Task",
+   "options": "Task"
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Link",
+   "label": "Unit",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Qty"
+  },
+  {
+   "fetch_from": "task.subject",
+   "fieldname": "item_details",
+   "fieldtype": "Data",
+   "label": "Item Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Pattern",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "lft",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Left",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rgt",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Right",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group"
+  },
+  {
+   "fieldname": "old_parent",
+   "fieldtype": "Link",
+   "label": "Old Parent",
+   "options": "Pattern"
+  },
+  {
+   "fieldname": "parent_pattern",
+   "fieldtype": "Link",
+   "label": "Parent Pattern",
+   "options": "Pattern"
+  },
+  {
+   "fieldname": "section_break_28",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "patterns",
+   "fieldtype": "Table",
+   "label": "Patterns",
+   "options": "Child Patterns"
+  }
+ ],
+ "image_field": "pattern_image",
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "is_tree": 1,
+ "links": [
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
+   "link_fieldname": "pattern"
+  }
+ ],
+ "max_attachments": 4,
+ "modified": "2021-07-09 15:27:14.822189",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Pattern",
+ "nsm_parent_field": "parent_pattern",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "pattern_name",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "pattern_name",
+ "track_changes": 1
+}

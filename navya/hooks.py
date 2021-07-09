@@ -30,6 +30,7 @@ doctype_js = {
     "Task": "navya/custom_script/task/task.js",
 	"Timesheet" : "navya/custom_script/timesheet/timesheet.js",
 	"Item" : "navya/custom_script/item/item.js",
+	"Project" : "navya/custom_script/project/project.js",
 	"Sales Order" : "navya/custom_script/sales_order/sales_order.js"
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}

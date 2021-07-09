@@ -226,14 +226,12 @@
    "label": "Drawing Image"
   },
   {
-   "allow_on_submit": 1,
    "fieldname": "drawings",
    "fieldtype": "Table",
    "label": "Drawings",
    "options": "Child Drawings"
   },
   {
-   "allow_on_submit": 1,
    "fieldname": "section_break_29",
    "fieldtype": "Section Break"
   }
@@ -252,10 +250,15 @@
    "group": "Activity",
    "link_doctype": "Transmittal",
    "link_fieldname": "drawing"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
+   "link_fieldname": "drawing"
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-08 14:41:01.873257",
+ "modified": "2021-07-09 15:17:17.269344",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
