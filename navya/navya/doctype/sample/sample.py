@@ -14,6 +14,11 @@ class Sample(Document):
 			parent_is_grp = frappe.get_value("Sample", self.parent_sample, "is_group")
 			if parent_is_grp != 1:
 				frappe.db.set_value("Sample", self.parent_sample, "is_group", 1)
+		for d in self.samples:
+			if d.is_approved == 1:
+				self.file = d.sample_attachment 
+			else:
+				d.is_approved = 0
 
 	def on_cancel(self):
 		self.flags.ignore_links = True

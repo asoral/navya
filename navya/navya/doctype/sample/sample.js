@@ -21,8 +21,13 @@ frappe.ui.form.on('Sample', {
 			frm.set_value("file","")
 		}				
 	},
+
 	refresh: function(frm){
-		frm.set_df_property("file", "reqd", frm.doc.__islocal ? 0 : 1)
+		// frm.set_df_property("file", "reqd", frm.doc.__islocal ? 0 : 1)
+		if (frm.doc.rate && frm.doc.qty){
+			frm.set_value("total_amount", frm.doc.rate * frm.doc.qty)
+		}
+
 		if(frm.doc.__islocal!=1){
 			frm.add_custom_button(__("Add Sheet"), function() {
 				let fn = function(newdoc){
@@ -34,6 +39,10 @@ frappe.ui.form.on('Sample', {
 				frappe.utils.play_sound("click")
 			})
 		}
+		$.each(frm.doc.samples, function(i,d){
+			d.sample_name = frm.doc.sample_name + '-S-'+ d.idx
+		});
+        frm.refresh_field("samples")
 
 
 	},

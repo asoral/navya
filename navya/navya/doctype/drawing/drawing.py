@@ -19,6 +19,11 @@ class Drawing(Document):
 			parent_is_grp = frappe.get_value("Drawing", self.parent_drawing, "is_group")
 			if parent_is_grp != 1:
 				frappe.db.set_value("Drawing", self.parent_drawing, "is_group", 1)
+		for d in self.drawings:
+			if d.is_approved == 1:
+				self.file = d.drawing_attachment 
+			else:
+				d.is_approved = 0
 
 	def on_cancel(self):
 		self.flags.ignore_links = True

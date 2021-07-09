@@ -19,8 +19,9 @@
   "file",
   "sample_image",
   "rate",
+  "qty",
+  "total_amount",
   "uom",
-  "warehouse",
   "column_break_11",
   "revision_no",
   "sheet_no",
@@ -28,15 +29,17 @@
   "project_name",
   "task",
   "asset_sample",
-  "unit",
-  "qty",
   "item_details",
   "amended_from",
   "lft",
   "rgt",
   "is_group",
   "old_parent",
-  "parent_sample"
+  "parent_sample",
+  "warehouse",
+  "custodian",
+  "section_break_32",
+  "samples"
  ],
  "fields": [
   {
@@ -101,7 +104,6 @@
    "reqd": 1
   },
   {
-   "description": "PDF format only",
    "fieldname": "file",
    "fieldtype": "Attach",
    "label": "Attach Sample"
@@ -152,12 +154,6 @@
    "fieldtype": "Link",
    "label": "Item Code",
    "options": "Item"
-  },
-  {
-   "fieldname": "unit",
-   "fieldtype": "Link",
-   "label": "Unit",
-   "options": "UOM"
   },
   {
    "fieldname": "qty",
@@ -241,6 +237,28 @@
    "fieldtype": "Link",
    "label": "Asset Sample",
    "options": "Asset"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_32",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "samples",
+   "fieldtype": "Table",
+   "label": "Samples",
+   "options": "Child Samples"
+  },
+  {
+   "fieldname": "custodian",
+   "fieldtype": "Link",
+   "label": "Custodian",
+   "options": "Employee"
   }
  ],
  "image_field": "sample_image",
@@ -257,10 +275,15 @@
    "group": "Activity",
    "link_doctype": "Sales Order",
    "link_fieldname": "sample"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
+   "link_fieldname": "sample"
   }
  ],
  "max_attachments": 2,
- "modified": "2021-07-08 10:34:55.441291",
+ "modified": "2021-07-09 15:18:06.330859",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",

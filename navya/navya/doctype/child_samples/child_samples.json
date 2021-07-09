@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "creation": "2021-07-09 10:35:38.758336",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sample_name",
+  "sample_attachment",
+  "created_by",
+  "created_on",
+  "is_approved"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fetch_from": "parent.drawing_name",
+   "fieldname": "sample_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sample Name",
+   "read_only": 1
+  },
+  {
+   "columns": 4,
+   "fieldname": "sample_attachment",
+   "fieldtype": "Attach",
+   "in_list_view": 1,
+   "label": "Sample Attachment"
+  },
+  {
+   "columns": 2,
+   "fieldname": "created_by",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Created By",
+   "options": "User"
+  },
+  {
+   "columns": 1,
+   "default": "Today",
+   "fieldname": "created_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Created On"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "fieldname": "is_approved",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Approved"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2021-07-09 10:36:13.072931",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Child Samples",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

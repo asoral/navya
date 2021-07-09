@@ -11,6 +11,7 @@
   "project_name",
   "drawing",
   "sample",
+  "pattern",
   "column_break_5",
   "purpose",
   "additional_details_section",
@@ -168,12 +169,18 @@
    "fieldtype": "Link",
    "label": "Sample",
    "options": "Sample"
+  },
+  {
+   "fieldname": "pattern",
+   "fieldtype": "Link",
+   "label": "Pattern",
+   "options": "Pattern"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2021-06-30 15:57:08.975015",
+ "modified": "2021-07-09 15:27:07.585852",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Transmittal",
