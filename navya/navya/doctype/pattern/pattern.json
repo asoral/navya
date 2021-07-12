@@ -18,21 +18,25 @@
   "category",
   "file",
   "pattern_image",
+  "unit",
+  "qty",
+  "is_group",
+  "old_parent",
   "column_break_11",
   "revision_no",
   "sheet_no",
   "project",
   "project_name",
   "task",
-  "unit",
-  "qty",
+  "asset",
+  "asset_name",
   "item_details",
   "amended_from",
+  "parent_pattern",
   "lft",
   "rgt",
-  "is_group",
-  "old_parent",
-  "parent_pattern",
+  "location",
+  "custodian",
   "section_break_28",
   "patterns"
  ],
@@ -102,7 +106,7 @@
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
-   "options": "Graphic\nPrint Graphic\nSpec\nCustomize\nIllustration",
+   "options": "Graphic\nPrint Graphic\nSpec\nCustomize\nIllustration\nNesting",
    "reqd": 1
   },
   {
@@ -226,6 +230,31 @@
    "fieldtype": "Table",
    "label": "Patterns",
    "options": "Child Patterns"
+  },
+  {
+   "fieldname": "custodian",
+   "fieldtype": "Link",
+   "label": "Custodian",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "label": "Location",
+   "options": "Location"
+  },
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Asset",
+   "options": "Asset"
+  },
+  {
+   "fetch_from": "asset.asset_name",
+   "fieldname": "asset_name",
+   "fieldtype": "Data",
+   "label": "Asset Name",
+   "read_only": 1
   }
  ],
  "image_field": "pattern_image",
@@ -250,7 +279,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-09 15:27:14.822189",
+ "modified": "2021-07-12 12:27:40.442150",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

@@ -29,6 +29,7 @@
   "project_name",
   "task",
   "asset_sample",
+  "asset_name",
   "item_details",
   "amended_from",
   "lft",
@@ -36,7 +37,7 @@
   "is_group",
   "old_parent",
   "parent_sample",
-  "warehouse",
+  "location",
   "custodian",
   "section_break_32",
   "samples"
@@ -227,12 +228,6 @@
    "label": "Sample Image"
   },
   {
-   "fieldname": "warehouse",
-   "fieldtype": "Link",
-   "label": "Warehouse",
-   "options": "Warehouse"
-  },
-  {
    "fieldname": "asset_sample",
    "fieldtype": "Link",
    "label": "Asset Sample",
@@ -259,6 +254,19 @@
    "fieldtype": "Link",
    "label": "Custodian",
    "options": "Employee"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "label": "Location",
+   "options": "Location"
+  },
+  {
+   "fetch_from": "asset_sample.asset_name",
+   "fieldname": "asset_name",
+   "fieldtype": "Data",
+   "label": "Asset Name",
+   "read_only": 1
   }
  ],
  "image_field": "sample_image",
@@ -280,10 +288,20 @@
    "group": "Reference",
    "link_doctype": "Item",
    "link_fieldname": "sample"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Movement",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Maintenance",
+   "link_fieldname": "sample"
   }
  ],
  "max_attachments": 2,
- "modified": "2021-07-09 15:18:06.330859",
+ "modified": "2021-07-12 13:36:56.616773",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",
