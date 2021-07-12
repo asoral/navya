@@ -2400,7 +2400,7 @@
   "doctype": "Workflow",
   "document_type": "Sample",
   "is_active": 1,
-  "modified": "2021-07-08 11:04:57.658951",
+  "modified": "2021-07-12 14:00:37.764918",
   "name": "Sample Workflow",
   "override_status": 0,
   "parent": null,
@@ -2469,20 +2469,7 @@
     "parent": "Sample Workflow",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Master",
-    "update_field": null,
-    "update_value": null
-   },
-   {
-    "allow_edit": "Managing Director",
-    "doc_status": "0",
-    "is_optional_state": 0,
-    "message": null,
-    "next_action_email_template": null,
-    "parent": "Sample Workflow",
-    "parentfield": "states",
-    "parenttype": "Workflow",
-    "state": "Acknowledge by Master",
+    "state": "Acknowledged by Subcontradictor",
     "update_field": null,
     "update_value": null
    },
@@ -2543,7 +2530,7 @@
     "allow_self_approval": 1,
     "allowed": "Managing Director",
     "condition": null,
-    "next_state": "Acknowledged by Master",
+    "next_state": "Acknowledged by Subcontradictor",
     "parent": "Sample Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
@@ -2572,50 +2559,6 @@
     "state": "Changes Pending"
    },
    {
-    "action": "Authorise",
-    "allow_self_approval": 1,
-    "allowed": "Managing Director",
-    "condition": null,
-    "next_state": "Approved",
-    "parent": "Sample Workflow",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Acknowledged by Master"
-   },
-   {
-    "action": "Reject",
-    "allow_self_approval": 1,
-    "allowed": "Managing Director",
-    "condition": null,
-    "next_state": "Rejected",
-    "parent": "Sample Workflow",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Acknowledged by Master"
-   },
-   {
-    "action": "Need Changes",
-    "allow_self_approval": 1,
-    "allowed": "Managing Director",
-    "condition": null,
-    "next_state": "Changes Pending",
-    "parent": "Sample Workflow",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Acknowledge by Master"
-   },
-   {
-    "action": "Need Changes",
-    "allow_self_approval": 1,
-    "allowed": "Managing Director",
-    "condition": null,
-    "next_state": "Changes Pending",
-    "parent": "Sample Workflow",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Acknowledged by Master"
-   },
-   {
     "action": "Approve",
     "allow_self_approval": 1,
     "allowed": "Managing Director",
@@ -2624,7 +2567,7 @@
     "parent": "Sample Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledge by Master"
+    "state": "Acknowledged by Subcontradictor"
    },
    {
     "action": "Reject",
@@ -2635,7 +2578,18 @@
     "parent": "Sample Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledge by Master"
+    "state": "Acknowledged by Subcontradictor"
+   },
+   {
+    "action": "Need Changes",
+    "allow_self_approval": 1,
+    "allowed": "Managing Director",
+    "condition": null,
+    "next_state": "Changes Pending",
+    "parent": "Sample Workflow",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Acknowledged by Subcontradictor"
    },
    {
     "action": "Cancel",
@@ -2914,7 +2868,7 @@
   "doctype": "Workflow",
   "document_type": "Pattern",
   "is_active": 1,
-  "modified": "2021-07-09 15:11:28.048610",
+  "modified": "2021-07-12 14:20:09.622621",
   "name": "Pattern Workflow",
   "override_status": 0,
   "parent": null,
@@ -2983,20 +2937,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Master",
-    "update_field": null,
-    "update_value": null
-   },
-   {
-    "allow_edit": "Managing Director",
-    "doc_status": "0",
-    "is_optional_state": 0,
-    "message": null,
-    "next_action_email_template": null,
-    "parent": "Pattern Workflow",
-    "parentfield": "states",
-    "parenttype": "Workflow",
-    "state": "Acknowledge by Master",
+    "state": "Acknowledged by Subcontradictor",
     "update_field": null,
     "update_value": null
    },
@@ -3053,17 +2994,6 @@
     "state": "Draft"
    },
    {
-    "action": "Acknowledge",
-    "allow_self_approval": 1,
-    "allowed": "Managing Director",
-    "condition": null,
-    "next_state": "Acknowledged by Master",
-    "parent": "Pattern Workflow",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Authorisation Pending"
-   },
-   {
     "action": "Need Changes",
     "allow_self_approval": 1,
     "allowed": "Managing Director",
@@ -3086,15 +3016,15 @@
     "state": "Changes Pending"
    },
    {
-    "action": "Authorise",
+    "action": "Acknowledge",
     "allow_self_approval": 1,
     "allowed": "Managing Director",
     "condition": null,
-    "next_state": "Approved",
+    "next_state": "Acknowledged by Subcontradictor",
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Master"
+    "state": "Authorisation Pending"
    },
    {
     "action": "Reject",
@@ -3105,7 +3035,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Master"
+    "state": "Acknowledged by Subcontradictor"
    },
    {
     "action": "Need Changes",
@@ -3116,18 +3046,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledge by Master"
-   },
-   {
-    "action": "Need Changes",
-    "allow_self_approval": 1,
-    "allowed": "Managing Director",
-    "condition": null,
-    "next_state": "Changes Pending",
-    "parent": "Pattern Workflow",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Acknowledged by Master"
+    "state": "Acknowledged by Subcontradictor"
    },
    {
     "action": "Approve",
@@ -3138,18 +3057,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledge by Master"
-   },
-   {
-    "action": "Reject",
-    "allow_self_approval": 1,
-    "allowed": "Managing Director",
-    "condition": null,
-    "next_state": "Rejected",
-    "parent": "Pattern Workflow",
-    "parentfield": "transitions",
-    "parenttype": "Workflow",
-    "state": "Acknowledge by Master"
+    "state": "Acknowledged by Subcontradictor"
    },
    {
     "action": "Cancel",
