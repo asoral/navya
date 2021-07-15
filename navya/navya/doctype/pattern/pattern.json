@@ -276,10 +276,20 @@
    "group": "Reference",
    "link_doctype": "Item",
    "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Movement",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Maintenance",
+   "link_fieldname": "pattern"
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-12 12:27:40.442150",
+ "modified": "2021-07-12 15:40:16.065795",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
