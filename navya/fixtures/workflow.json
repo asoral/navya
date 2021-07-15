@@ -1630,7 +1630,7 @@
   "doctype": "Workflow",
   "document_type": "Item",
   "is_active": 1,
-  "modified": "2021-04-09 19:36:06.374728",
+  "modified": "2021-07-12 15:26:53.277463",
   "name": "Item Autorise",
   "override_status": 1,
   "parent": null,
@@ -1678,7 +1678,7 @@
     "update_value": null
    },
    {
-    "allow_edit": "Item Manager",
+    "allow_edit": "Item Supervisor",
     "doc_status": "0",
     "is_optional_state": 0,
     "message": null,
@@ -1686,7 +1686,7 @@
     "parent": "Item Autorise",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Approved",
+    "state": "Rejected",
     "update_field": null,
     "update_value": null
    }
@@ -1715,15 +1715,26 @@
     "state": "Authorisation Pending"
    },
    {
-    "action": "Approve",
+    "action": "Reject",
     "allow_self_approval": 1,
-    "allowed": "Item Manager",
+    "allowed": "System Manager",
     "condition": "doc.item_group!=\"Template\"",
-    "next_state": "Approved",
+    "next_state": "Rejected",
     "parent": "Item Autorise",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Draft"
+    "state": "Authorisation Pending"
+   },
+   {
+    "action": "Reject",
+    "allow_self_approval": 1,
+    "allowed": "Item Supervisor",
+    "condition": null,
+    "next_state": "Rejected",
+    "parent": "Item Autorise",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Authorisation Pending"
    }
   ],
   "workflow_name": "Item Autorise",
