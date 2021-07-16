@@ -4,7 +4,7 @@
 frappe.ui.form.on('Pattern', {
 	onload: function(frm) {
 		// should never check public
-		frm.fields_dict["file"].df.is_private = 1;
+		frm.fields_dict["pattern_image"].df.is_private = 1;
 
 		frm.set_query("task", function() {
 			return {
@@ -15,6 +15,9 @@ frappe.ui.form.on('Pattern', {
 		})
 	
 		// clear attachment field during amend and duplicate
+		if(frm.doc.__islocal && frm.doc.pattern_image){
+			frm.set_value("pattern_image","")
+		}
 		if(frm.doc.__islocal && frm.doc.file){
 			frm.set_value("file","")
 		}				

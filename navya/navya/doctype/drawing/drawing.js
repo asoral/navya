@@ -3,16 +3,16 @@
 // Copyright (c) 2021, Uttam Energy and contributors
 // For license information, please see license.txt
 
-function hasExtensions(filename, exts){
-    return (new RegExp("(" + exts.join("|").replace(/\./g, '\\.') + ')$')).test(filename)
-}
+// function hasExtensions(filename, exts){
+//     return (new RegExp("(" + exts.join("|").replace(/\./g, '\\.') + ')$')).test(filename)
+// }
 //cur_frm.add_fetch("task","item_code","item_code")
 //cur_frm.add_fetch("task","unit","unit")
 //cur_frm.add_fetch("task","qty","qty")
 frappe.ui.form.on('Drawing', {
 	onload: function(frm) {
 		// should never check public
-		frm.fields_dict["file"].df.is_private = 1;
+		frm.fields_dict["drawing_image"].df.is_private = 1;
 
 		frm.set_query("task", function() {
 			return {
@@ -23,6 +23,9 @@ frappe.ui.form.on('Drawing', {
 		})
 	
 		// clear attachment field during amend and duplicate
+		if(frm.doc.__islocal && frm.doc.drawing_image){
+			frm.set_value("drawing_image","")
+		}
 		if(frm.doc.__islocal && frm.doc.file){
 			frm.set_value("file","")
 		}				

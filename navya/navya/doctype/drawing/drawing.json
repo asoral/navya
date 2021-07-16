@@ -221,6 +221,7 @@
    "options": "Workflow State"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "drawing_image",
    "fieldtype": "Attach Image",
    "label": "Drawing Image"
@@ -258,7 +259,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-12 12:07:47.736423",
+ "modified": "2021-07-16 21:38:19.962538",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",

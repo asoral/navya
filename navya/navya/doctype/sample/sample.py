@@ -16,7 +16,8 @@ class Sample(Document):
 				frappe.db.set_value("Sample", self.parent_sample, "is_group", 1)
 		for d in self.samples:
 			if d.is_approved == 1:
-				self.file = d.sample_attachment 
+				self.sample_image = d.sample_attachment 
+				self.file = self.sample_image
 			else:
 				d.is_approved = 0
 

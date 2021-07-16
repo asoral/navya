@@ -9,7 +9,9 @@
   "drawing_attachment",
   "created_by",
   "created_on",
-  "is_approved"
+  "is_approved",
+  "column_break_6",
+  "comment"
  ],
  "fields": [
   {
@@ -52,12 +54,21 @@
    "in_list_view": 1,
    "label": "Is Approved",
    "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "comment",
+   "fieldtype": "Small Text",
+   "label": "Comment"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2021-07-09 10:57:21.260074",
+ "modified": "2021-07-16 19:21:06.436593",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Child Drawings",

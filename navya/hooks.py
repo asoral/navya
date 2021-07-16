@@ -27,10 +27,10 @@ app_license = "MIT"
 
 # include js in doctype views
 doctype_js = {
-   
 	"Item" : "navya/custom_script/item/item.js",
 	"Job Card" : "navya/custom_script/job_card/job_card.js",
 	"Material Request" : "navya/custom_script/material_request/material_request.js",
+	"Project" : "navya/custom_script/project/project.js",
 	"Sales Order" : "navya/custom_script/sales_order/sales_order.js",
 	"Task": "navya/custom_script/task/task.js",
 	"Timesheet" : "navya/custom_script/timesheet/timesheet.js",

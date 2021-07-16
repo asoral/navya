@@ -21,7 +21,8 @@ class Drawing(Document):
 				frappe.db.set_value("Drawing", self.parent_drawing, "is_group", 1)
 		for d in self.drawings:
 			if d.is_approved == 1:
-				self.file = d.drawing_attachment 
+				self.drawing_image = d.drawing_attachment 
+				self.file = self.drawing_image
 			else:
 				d.is_approved = 0
 
