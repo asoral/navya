@@ -9839,7 +9839,7 @@
   "name": "Task-design_approval",
   "no_copy": 0,
   "non_negative": 0,
-  "options": "\nPending Approval\nApproved",
+  "options": "\nPending Approval\nApproval",
   "parent": null,
   "parentfield": null,
   "parenttype": null,
