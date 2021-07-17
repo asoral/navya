@@ -115,6 +115,7 @@
    "label": "Attach Pattern"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "pattern_image",
    "fieldtype": "Attach Image",
    "label": "Pattern Image"
@@ -289,7 +290,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-12 15:40:16.065795",
+ "modified": "2021-07-16 19:07:15.168204",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

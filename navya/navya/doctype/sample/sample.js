@@ -1,12 +1,12 @@
 // Copyright (c) 2021, Indictrans and contributors
 // For license information, please see license.txt
-function hasExtensions(filename, exts){
-    return (new RegExp("(" + exts.join("|").replace(/\./g, '\\.') + ')$')).test(filename)
-}
+// function hasExtensions(filename, exts){
+//     return (new RegExp("(" + exts.join("|").replace(/\./g, '\\.') + ')$')).test(filename)
+// }
 frappe.ui.form.on('Sample', {
 	onload: function(frm) {
 		// should never check public
-		frm.fields_dict["file"].df.is_private = 1;
+		frm.fields_dict["sample_image"].df.is_private = 1;
 
 		frm.set_query("task", function() {
 			return {
@@ -17,6 +17,9 @@ frappe.ui.form.on('Sample', {
 		})
 	
 		// clear attachment field during amend and duplicate
+		if(frm.doc.__islocal && frm.doc.sample_image){
+			frm.set_value("sample_image","")
+		}
 		if(frm.doc.__islocal && frm.doc.file){
 			frm.set_value("file","")
 		}				

@@ -16,7 +16,8 @@ class Pattern(NestedSet):
 				frappe.db.set_value("Pattern", self.parent_pattern, "is_group", 1)
 		for d in self.patterns:
 			if d.is_approved == 1:
-				self.file = d.drawing_attachment 
+				self.pattern_image = d.pattern_attachment 
+				self.file = self.pattern_image
 			else:
 				d.is_approved = 0
 
