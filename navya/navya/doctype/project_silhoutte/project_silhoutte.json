@@ -1,0 +1,41 @@
+{
+ "actions": [],
+ "autoname": "field:silhoutte",
+ "creation": "2021-07-20 15:02:17.809119",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "silhoutte",
+  "suggested_fabric"
+ ],
+ "fields": [
+  {
+   "fieldname": "silhoutte",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Silhoutte",
+   "options": "Silhoutte",
+   "unique": 1
+  },
+  {
+   "fieldname": "suggested_fabric",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Suggested Fabric",
+   "options": "Item"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2021-07-20 15:26:36.161457",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Project Silhoutte",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}
