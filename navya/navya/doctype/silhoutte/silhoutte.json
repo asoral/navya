@@ -6,7 +6,8 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "silhoutte_name"
+  "silhoutte_name",
+  "silhoutte_image"
  ],
  "fields": [
   {
@@ -14,11 +15,17 @@
    "fieldtype": "Data",
    "label": "Silhoutte Name",
    "unique": 1
+  },
+  {
+   "fieldname": "silhoutte_image",
+   "fieldtype": "Attach Image",
+   "label": "Silhoutte Image"
   }
  ],
+ "image_field": "silhoutte_image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2021-07-20 15:11:17.727669",
+ "modified": "2021-07-20 18:31:56.767615",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Silhoutte",
