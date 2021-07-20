@@ -17,6 +17,11 @@ frappe.ui.form.on('Project', {
 				filters:  { 'item_group': 'Fabric'}
 			};
 		});
+		frm.set_query("buttons_and_trims", "project_silhoutte", function(doc, cdt, cdn) {
+			return {
+				filters:  { 'item_group': ['in',['Buckle', 'Button', 'Trim', 'Lace']]}
+			};
+		});
 
 	}
 });     
