@@ -6,5 +6,17 @@ frappe.ui.form.on('Project', {
 				frm: cur_frm
 			})
         });
+        $('[data-doctype="Material Request"]').find(".btn-new").on("click", function(){
+	        frappe.model.open_mapped_doc({
+				method: "navya.navya.custom_script.project.project.set_items_on_material_request",
+				frm: cur_frm
+			})
+        });
+		frm.set_query("suggested_fabric", "project_silhoutte", function(doc, cdt, cdn) {
+			return {
+				filters:  { 'item_group': 'Fabric'}
+			};
+		});
+
 	}
-});
+});     

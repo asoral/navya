@@ -285,6 +285,16 @@
  "links": [
   {
    "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Transmittal",
    "link_fieldname": "sample"
   },
@@ -299,18 +309,18 @@
    "link_fieldname": "sample"
   },
   {
-   "group": "Reference",
+   "group": "Activity",
    "link_doctype": "Asset Movement",
    "link_fieldname": "sample"
   },
   {
-   "group": "Reference",
+   "group": "Activity",
    "link_doctype": "Asset Maintenance",
    "link_fieldname": "sample"
   }
  ],
  "max_attachments": 7,
- "modified": "2021-07-16 18:53:56.858201",
+ "modified": "2021-07-20 14:03:35.158115",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",
