@@ -4656,5 +4656,22 @@
   "property_type": "Small Text",
   "row_name": null,
   "value": "[\"89420ef7da\", \"a4ac610ff5\", \"8064799499\", \"0a93dfa193\"]"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Task",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocType",
+  "field_name": null,
+  "modified": "2021-07-22 10:30:24.099035",
+  "name": "Task-main-links_order",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "property": "links_order",
+  "property_type": "Small Text",
+  "row_name": null,
+  "value": "[\"3ad2bb6fe9\", \"a7c5bc53e9\", \"d5de72a06a\", \"0ed48b0ade\"]"
  }
 ]

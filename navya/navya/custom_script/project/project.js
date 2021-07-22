@@ -23,5 +23,9 @@ frappe.ui.form.on('Project', {
 			};
 		});
 
+		if(frm.doc.sales_order){
+			frm.set_value('project_name', frm.doc.customer+"-"+frm.doc.sales_order)
+		}
+
 	}
 });     
