@@ -1,7 +1,7 @@
 //cur_frm.dashboard.frm.fields[0].df.hidden=1
 frappe.ui.form.on("Task", {
 	refresh: function (frm) {
-        $('[data-doctype="Timesheet"]').find(".btn-new").hide()
+        // $('[data-doctype="Timesheet"]').find(".btn-new").hide()
 	
 		//check whether the user have closed status of task before open timesheet for current task
 		var login_user = frappe.session.user;

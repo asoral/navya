@@ -98,6 +98,9 @@ doc_events = {
 	},
 	"Sales Invoice": {
 		"autoname": "navya.navya.custom_script.sales_invoice.sales_invoice.autoname"
+	},
+	"Project": {
+		"autoname": "navya.navya.custom_script.project.project.autoname"
 	}
 }
 # Scheduled Tasks
