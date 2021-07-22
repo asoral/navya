@@ -138,15 +138,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "project",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Project",
-   "mandatory_depends_on": "eval: doc.customer_order_number==null",
-   "options": "Project"
-  },
-  {
    "fetch_from": "project.project_name",
    "fieldname": "project_name",
    "fieldtype": "Data",
@@ -256,6 +247,12 @@
    "fieldtype": "Data",
    "label": "Asset Name",
    "read_only": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
   }
  ],
  "image_field": "pattern_image",
@@ -290,7 +287,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-16 19:07:15.168204",
+ "modified": "2021-07-22 14:57:30.976885",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
