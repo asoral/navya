@@ -1,13 +1,16 @@
 # Copyright (c) 2021, Indictrans and contributors
 # For license information, please see license.txt
 
-# import frappe
+import frappe
 from frappe.utils.nestedset import NestedSet
+from frappe.model.naming import make_autoname
 
 class Pattern(NestedSet):
 	def autoname(self):
 		if self.parent_pattern:
 			self.name = self.parent_pattern+"-S"+str(self.sheet_no)
+		else:
+			self.name = make_autoname(self.silhoutte+".-."+self.pattern_name+".-.####" )
 
 	def validate(self):
 		if self.parent_pattern:

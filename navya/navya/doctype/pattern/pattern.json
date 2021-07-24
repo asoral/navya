@@ -9,6 +9,7 @@
   "restrict_external_transmittal",
   "section_break_2",
   "naming_series",
+  "silhoutte",
   "item_code",
   "pattern_name",
   "is_customer_provided",
@@ -253,6 +254,12 @@
    "fieldtype": "Link",
    "label": "Project",
    "options": "Project"
+  },
+  {
+   "fieldname": "silhoutte",
+   "fieldtype": "Link",
+   "label": "Silhoutte",
+   "options": "Silhoutte"
   }
  ],
  "image_field": "pattern_image",
@@ -286,8 +293,8 @@
    "link_fieldname": "pattern"
   }
  ],
- "max_attachments": 4,
- "modified": "2021-07-22 14:57:30.976885",
+ "max_attachments": 7,
+ "modified": "2021-07-23 17:41:34.020426",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
