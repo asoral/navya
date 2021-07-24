@@ -23,11 +23,14 @@ class Transmittal(Document):
 		for drawing in self.drawings:
 			download_link = ""
 			if drawing.drawing_file:
-				file = frappe.get_all("File", filters={"file_url": drawing.drawing_file, "is_private":1},fields=["name"])
+				print("/////////drawing.drawing_file", drawing.drawing_file)
+				file = frappe.get_all("File", filters={"file_url": drawing.drawing_file},fields=["name"])
+				print("/////////file", file)
 				for f in file:
 					if f.get("name"):
 						doc = frappe.get_doc("File",f.name)
 						download_link = "https://"+frappe.local.site+drawing.drawing_file+"?key="+doc.get_signature()
+						print("//////download_link", download_link)
 						drawing.download_link = download_link
 			else:		
 				frappe.throw(_("File attachment missing for drawing {0}".format(drawing.drawing_id)))

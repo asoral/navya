@@ -1,0 +1,293 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2021-07-24 18:24:47.962168",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "restrict_external_transmittal",
+  "section_break_2",
+  "naming_series",
+  "item_code",
+  "print_embroidery_name",
+  "is_customer_provided",
+  "type",
+  "customer",
+  "customer_order_number",
+  "category",
+  "file",
+  "print_embroidery_image",
+  "column_break_11",
+  "revision_no",
+  "sheet_no",
+  "project",
+  "project_name",
+  "task",
+  "unit",
+  "qty",
+  "item_details",
+  "amended_from",
+  "lft",
+  "rgt",
+  "is_group",
+  "old_parent",
+  "parent_print_and_embroidery",
+  "location",
+  "custodian",
+  "section_break_28",
+  "prints_and_embroideries"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "restrict_external_transmittal",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Restrict External Transmittal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "PE.-.item_code.-.#####"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item Code",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "item_code.item_name",
+   "fieldname": "print_embroidery_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Print/Embroidery Name",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_customer_provided",
+   "fieldtype": "Check",
+   "label": "Is Customer Provided"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Internal\nExternal\nTemplate\nConverted From External",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.type==\"External\"",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "depends_on": "eval:doc.type==\"External\"",
+   "fieldname": "customer_order_number",
+   "fieldtype": "Link",
+   "label": "Customer Order Number",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "label": "Category",
+   "options": "Emb Nesting\nPrint Nesting",
+   "reqd": 1
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "Attach Print Embroidery"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "print_embroidery_image",
+   "fieldtype": "Attach Image",
+   "label": "Print Embroidery Image"
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "revision_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Revision No"
+  },
+  {
+   "default": "1",
+   "fieldname": "sheet_no",
+   "fieldtype": "Int",
+   "label": "Sheet No",
+   "read_only": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Project",
+   "mandatory_depends_on": "eval: doc.customer_order_number==null",
+   "options": "Project"
+  },
+  {
+   "fetch_from": "project.project_name",
+   "fieldname": "project_name",
+   "fieldtype": "Data",
+   "label": "Project Name",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.project!=undefined",
+   "fieldname": "task",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Task",
+   "options": "Task"
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Link",
+   "label": "Unit",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "label": "Qty"
+  },
+  {
+   "fetch_from": "task.subject",
+   "fieldname": "item_details",
+   "fieldtype": "Data",
+   "label": "Item Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Print and Embroidery",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "lft",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Left",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rgt",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Right",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group"
+  },
+  {
+   "fieldname": "old_parent",
+   "fieldtype": "Link",
+   "label": "Old Parent",
+   "options": "Print and Embroidery"
+  },
+  {
+   "fieldname": "parent_print_and_embroidery",
+   "fieldtype": "Link",
+   "label": "Parent Print and Embroidery",
+   "options": "Print and Embroidery"
+  },
+  {
+   "fieldname": "section_break_28",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "prints_and_embroideries",
+   "fieldtype": "Table",
+   "label": "Prints and Embroideries",
+   "options": "Child Print Embroidery"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "label": "Location",
+   "options": "Location"
+  },
+  {
+   "fieldname": "custodian",
+   "fieldtype": "Link",
+   "label": "Custodian",
+   "options": "Employee"
+  }
+ ],
+ "image_field": "print_embroidery_image",
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "is_tree": 1,
+ "links": [
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "print_and_embroidery"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "print_and_embroidery"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
+   "link_fieldname": "print_and_embroidery"
+  }
+ ],
+ "max_attachments": 4,
+ "modified": "2021-07-24 18:58:14.477229",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Print and Embroidery",
+ "nsm_parent_field": "parent_print_and_embroidery",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "print_embroidery_name",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "print_embroidery_name",
+ "track_changes": 1
+}

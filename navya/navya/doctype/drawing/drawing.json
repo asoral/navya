@@ -97,7 +97,7 @@
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
-   "options": "Graphic\nPrint Graphic\nSpec\nCustomize\nIllustration\nNesting\nTrace",
+   "options": "Customize\nIllustration\nNesting\nTrace",
    "reqd": 1
   },
   {
@@ -244,6 +244,11 @@
  "links": [
   {
    "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Sales Order",
    "link_fieldname": "drawing"
   },
@@ -256,10 +261,65 @@
    "group": "Reference",
    "link_doctype": "Item",
    "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-16 21:38:19.962538",
+ "modified": "2021-07-24 18:33:38.613960",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
