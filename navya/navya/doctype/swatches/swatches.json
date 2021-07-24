@@ -81,7 +81,7 @@
    "fieldname": "type",
    "fieldtype": "Select",
    "label": "Type",
-   "options": "\nInternal\nExternal\nTemplate\nConverted From External",
+   "options": "Domestic\nInternational",
    "reqd": 1
   },
   {
@@ -278,7 +278,7 @@
  "is_tree": 1,
  "links": [],
  "max_attachments": 7,
- "modified": "2021-07-21 18:59:52.761912",
+ "modified": "2021-07-24 19:00:56.958519",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Swatches",

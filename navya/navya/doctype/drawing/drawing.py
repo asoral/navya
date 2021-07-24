@@ -9,6 +9,7 @@ from frappe.utils import cint
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.document import Document
 
+
 class Drawing(Document):
 	def autoname(self):
 		if self.parent_drawing:
@@ -29,3 +30,25 @@ class Drawing(Document):
 	def on_cancel(self):
 		self.flags.ignore_links = True
 
+# @frappe.whitelist()
+# def set_drawings_on_transmittal(source_name, target_doc=None):
+# 	print("/////////source_name", )
+# 	target_doc = get_mapped_doc("Drawing", source_name, {
+# 		"Drawing": {
+# 			"doctype": "Transmittal",
+# 			"validation": {
+# 				"docstatus": ["=", 1]
+# 			}
+# 		 },
+# 		"Child Drawing": {
+# 			"doctype": "Transmittal Item",
+# 			"field_map": {
+# 				"drawing_name": "drawing_name",
+# 				"drawing_attachment": "drawing_file"
+# 			},
+# 			"validation": {
+# 				"is_approved": ["=", 1]
+# 			}
+# 		}
+# 		},target_doc)
+# 	return target_doc

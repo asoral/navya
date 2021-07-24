@@ -31,6 +31,12 @@ frappe.ui.form.on('Drawing', {
 		}				
 	},
 	refresh: function(frm){
+		// $('[data-doctype="Transmittal"]').find(".btn-new").on("click", function(){
+	 //        frappe.model.open_mapped_doc({
+		// 		method: "navya.navya.doctype.drawing.drawing.set_drawings_on_transmittal",
+		// 		frm: cur_frm
+		// 	})
+  //       });
 		// frm.set_df_property("file", "reqd", frm.doc.__islocal ? 0 : 1)
 		if(frm.doc.__islocal!=1){
 			frm.add_custom_button(__("Add Sheet"), function() {
