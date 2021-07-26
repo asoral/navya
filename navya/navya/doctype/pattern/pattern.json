@@ -291,10 +291,15 @@
    "group": "Reference",
    "link_doctype": "Asset Maintenance",
    "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Timesheet",
+   "link_fieldname": "pattern"
   }
  ],
  "max_attachments": 7,
- "modified": "2021-07-23 17:41:34.020426",
+ "modified": "2021-07-26 10:21:10.621423",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
