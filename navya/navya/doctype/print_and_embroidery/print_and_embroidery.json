@@ -262,10 +262,15 @@
    "group": "Reference",
    "link_doctype": "Item",
    "link_fieldname": "print_and_embroidery"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Timesheet",
+   "link_fieldname": "print_and_embroidery"
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-24 18:58:14.477229",
+ "modified": "2021-07-26 10:17:58.122326",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Print and Embroidery",

@@ -253,73 +253,18 @@
    "link_fieldname": "drawing"
   },
   {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "drawing"
-  },
-  {
    "group": "Reference",
    "link_doctype": "Item",
    "link_fieldname": "drawing"
   },
   {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Sales Order",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Sales Order",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Sales Order",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Sales Order",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Sales Order",
-   "link_fieldname": "drawing"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Sales Order",
+   "group": "Reference",
+   "link_doctype": "Timesheet",
    "link_fieldname": "drawing"
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-24 18:33:38.613960",
+ "modified": "2021-07-26 10:19:07.938680",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",

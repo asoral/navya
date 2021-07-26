@@ -285,16 +285,6 @@
  "links": [
   {
    "group": "Activity",
-   "link_doctype": "Sales Order",
-   "link_fieldname": "sample"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "sample"
-  },
-  {
-   "group": "Activity",
    "link_doctype": "Transmittal",
    "link_fieldname": "sample"
   },
@@ -317,10 +307,15 @@
    "group": "Activity",
    "link_doctype": "Asset Maintenance",
    "link_fieldname": "sample"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Timesheet",
+   "link_fieldname": "sample"
   }
  ],
  "max_attachments": 7,
- "modified": "2021-07-20 14:03:35.158115",
+ "modified": "2021-07-26 10:20:10.681753",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",
