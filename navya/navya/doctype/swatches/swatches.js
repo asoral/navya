@@ -5,24 +5,48 @@ frappe.ui.form.on('Swatches', {
 	onload: function(frm) {
 		// should never check public
 		frm.fields_dict["swatches_image"].df.is_private = 1;
-
-		
 	
 		// clear attachment field during amend and duplicate
 		if(frm.doc.__islocal && frm.doc.swatches_image){
 			frm.set_value("swatches_image","")
 		}
-						
 	},
 	refresh: function(frm){
-		frm.set_query('item_code', function() {
-			return {
-				filters: { 
-					'item_group': "Swatches",
-					'has_variants': 1
+		if (frm.doc.item_code){
+			frappe.call({
+				method: "frappe.client.get_value",
+				args: {
+					doctype: "Item",
+					fieldname: "name",
+					filters: { 'item_group': ['=', "Swatches"], 'has_variants': ['=', 1]}
+				},
+				callback: function (r) {
+					if (r) {
+						frappe.call({
+							method: "navya.navya.doctype.swatches.swatches.get_variants",
+							args: {
+								'variant_of': frm.doc.item_code
+							},
+							callback: function (data) {
+								if (data) {
+									cur_frm.clear_table("swatches");
+									data.message.forEach(function(element) {
+								      	var childTable = cur_frm.add_child("swatches");
+								      	childTable.swatches_code=element.item_code
+				                        childTable.swatches_name=element.item_name
+				                        childTable.swatches_attachment=element.image
+				                        childTable.created_on=element.creation
+									});
+									refresh_field('swatches');
+								}
+							}
+						});
+					}
 				}
-			};
-		});
+			});
+
+			
+		}
 		if (frm.doc.rate && frm.doc.qty){
 			frm.set_value("total_amount", frm.doc.rate * frm.doc.qty)
 		}
@@ -45,32 +69,6 @@ frappe.ui.form.on('Swatches', {
         
 
 	},
-	item_code: function(frm){
-		frappe.call({
-			method: "navya.navya.doctype.swatches.swatches.get_variants",
-            // method: 'get_variants',
-			args: {
-				'variant_of': frm.doc.item_code
-				// doctype: "Item",
-				// filters: {variant_of: frm.doc.item_code }
-			},
-			callback: function (data) {
-				if (data) {
-					console.log("///////data", data.message)
-					cur_frm.clear_table("swatches");
-					data.message.forEach(function(element) {
-				      	var childTable = cur_frm.add_child("swatches");
-				      	childTable.swatches_code=element.item_code
-                        childTable.swatches_name=element.item_name
-                        childTable.swatches_attachment=element.image
-                        childTable.created_on=element.creation
-					});
-					refresh_field('swatches');
-				}
-			}
-		});
-	},
-
 	customer: function(frm){
 		frappe.call({
 			method: "frappe.client.get_list",

@@ -1,5 +1,3 @@
-// Copyright (c) 2021, Indictrans and contributors
-// For license information, please see license.txt
 // Copyright (c) 2021, Uttam Energy and contributors
 // For license information, please see license.txt
 

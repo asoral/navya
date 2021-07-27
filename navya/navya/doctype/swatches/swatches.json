@@ -61,7 +61,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Naming Series",
-   "options": "SW.-.item_code.-.#####"
+   "options": "SW-.#####"
   },
   {
    "fieldname": "item_code",
@@ -263,6 +263,7 @@
   {
    "fieldname": "project",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Project",
    "options": "Project"
   },
@@ -270,6 +271,7 @@
    "fetch_from": "project.project_name",
    "fieldname": "project_name",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Project Name"
   }
  ],
@@ -278,7 +280,7 @@
  "is_tree": 1,
  "links": [],
  "max_attachments": 7,
- "modified": "2021-07-24 19:00:56.958519",
+ "modified": "2021-07-27 21:01:07.680156",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Swatches",

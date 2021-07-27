@@ -7,7 +7,6 @@
  "field_order": [
   "drawing_name",
   "drawing_file",
-  "task",
   "revision",
   "column_break_6",
   "format",
@@ -21,6 +20,7 @@
    "fetch_from": "drawing_id.file",
    "fieldname": "drawing_file",
    "fieldtype": "Attach",
+   "in_list_view": 1,
    "label": "File",
    "read_only": 1
   },
@@ -31,12 +31,6 @@
    "in_list_view": 1,
    "label": "Name",
    "read_only": 1
-  },
-  {
-   "fieldname": "task",
-   "fieldtype": "Link",
-   "label": "Task",
-   "options": "Task"
   },
   {
    "fetch_from": "drawing_id.revision_no",
@@ -54,7 +48,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Format",
-   "options": "Digital\nPrinted"
+   "options": "\nDigital\nPrinted"
   },
   {
    "fieldname": "no_of_copies",
@@ -77,13 +71,13 @@
    "fieldname": "response",
    "fieldtype": "Select",
    "label": "Response",
-   "options": "Approved\nNoted as Information\nApproved with comments\nCommented for resubmission\nRejected"
+   "options": "\nApproved\nNoted as Information\nApproved with comments\nCommented for resubmission\nRejected"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2021-07-24 17:45:35.925187",
+ "modified": "2021-07-27 17:41:01.148230",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Transmittal Item",
