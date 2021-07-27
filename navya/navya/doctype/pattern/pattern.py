@@ -9,9 +9,7 @@ class Pattern(NestedSet):
 	def autoname(self):
 		if self.parent_pattern:
 			self.name = self.parent_pattern+"-S"+str(self.sheet_no)
-		else:
-			self.name = make_autoname(self.silhoutte+".-."+self.pattern_name+".-.####" )
-
+			
 	def validate(self):
 		if self.parent_pattern:
 			parent_is_grp = frappe.get_value("Pattern", self.parent_pattern, "is_group")

@@ -31,6 +31,19 @@ class Drawing(Document):
 		self.flags.ignore_links = True
 
 # @frappe.whitelist()
+# def set_project_on_timesheet(source_name, target_doc=None):
+# 	print("/////////source_name",source_name )
+# 	target_doc = get_mapped_doc("Drawing", source_name, {
+# 		"Drawing": {
+# 			"doctype": "Timesheet",
+# 			"field_map":{
+# 			     "project":"project"
+# 			}
+# 		 }
+# 		},target_doc)
+# 	return target_doc
+
+# @frappe.whitelist()
 # def set_drawings_on_transmittal(source_name, target_doc=None):
 # 	print("/////////source_name", )
 # 	target_doc = get_mapped_doc("Drawing", source_name, {
@@ -52,3 +65,5 @@ class Drawing(Document):
 # 		}
 # 		},target_doc)
 # 	return target_doc
+
+

@@ -124,7 +124,7 @@ doc_events = {
 # 		"navya.tasks.monthly"
 # 	]
 # }
-fixtures = ["Custom Field", "Property Setter"]
+fixtures = ["Custom Field", "Property Setter", "Workflow", "Role"]
 # Testing
 # -------
 
