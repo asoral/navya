@@ -43,27 +43,25 @@ class Drawing(Document):
 # 		},target_doc)
 # 	return target_doc
 
-# @frappe.whitelist()
-# def set_drawings_on_transmittal(source_name, target_doc=None):
-# 	print("/////////source_name", )
-# 	target_doc = get_mapped_doc("Drawing", source_name, {
-# 		"Drawing": {
-# 			"doctype": "Transmittal",
-# 			"validation": {
-# 				"docstatus": ["=", 1]
-# 			}
-# 		 },
-# 		"Child Drawing": {
-# 			"doctype": "Transmittal Item",
-# 			"field_map": {
-# 				"drawing_name": "drawing_name",
-# 				"drawing_attachment": "drawing_file"
-# 			},
-# 			"validation": {
-# 				"is_approved": ["=", 1]
-# 			}
-# 		}
-# 		},target_doc)
-# 	return target_doc
+@frappe.whitelist()
+def set_drawings_on_transmittal(source_name, target_doc=None):
+	print("/////////source_name", )
+	target_doc = get_mapped_doc("Drawing", source_name, {
+		"Drawing": {
+			"doctype": "Transmittal",
+			"validation": {
+				"docstatus": ["=", 1]
+			}
+		 },
+		"Child Drawings": {
+			"doctype": "Transmittal Item",
+			"condition": lambda row: row.is_approved == 1,
+			"field_map": {
+				"drawing_name": "drawing_name",
+				"drawing_attachment": "drawing_file"
+			}
+		}
+		},target_doc)
+	return target_doc
 
 

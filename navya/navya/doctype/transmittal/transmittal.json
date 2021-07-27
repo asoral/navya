@@ -26,6 +26,7 @@
   "issued_to_source",
   "issued_to",
   "issue_to_name",
+  "email_id",
   "drawings_section",
   "drawings",
   "amended_from",
@@ -56,7 +57,8 @@
    "fieldname": "drawing",
    "fieldtype": "Link",
    "label": "Drawing",
-   "options": "Drawing"
+   "options": "Drawing",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_5",
@@ -169,25 +171,33 @@
    "fieldname": "sample",
    "fieldtype": "Link",
    "label": "Sample",
-   "options": "Sample"
+   "options": "Sample",
+   "read_only": 1
   },
   {
    "fieldname": "pattern",
    "fieldtype": "Link",
    "label": "Pattern",
-   "options": "Pattern"
+   "options": "Pattern",
+   "read_only": 1
   },
   {
    "fieldname": "print_and_embroidery",
    "fieldtype": "Link",
    "label": "Print and Embroidery",
-   "options": "Print and Embroidery"
+   "options": "Print and Embroidery",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Email Id"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2021-07-24 18:44:38.574065",
+ "modified": "2021-07-27 19:11:11.406001",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Transmittal",

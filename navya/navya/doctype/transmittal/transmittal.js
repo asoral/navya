@@ -8,6 +8,18 @@ function setFromUser(frm){
 	}
 }
 frappe.ui.form.on('Transmittal', {
+	refresh: function(frm) {
+		if (frm.doc.issued_to_source == 'Customer'){
+            frappe.db.get_value('Customer', frm.doc.issued_to, 'email_id', (values) => {
+				frm.set_value("email_id", values.email_id);
+			});
+			frm.add_custom_button(__("Email"), function() {
+                
+				
+			})
+		}
+		
+    },
 	is_external: function(frm) {
 		if(frm.doc.is_external!=1){
 			// clear external fields

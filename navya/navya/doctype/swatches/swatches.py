@@ -27,12 +27,7 @@ class Swatches(NestedSet):
 
 @frappe.whitelist()
 def get_variants(variant_of):
-	print("////////variant_of", variant_of)
 	fields = ['item_name', 'image', 'creation']
 	variants_list = frappe.db.sql("""SELECT item_code,item_name, image, creation from `tabItem` 
 		where variant_of='{0}';""".format(variant_of), as_dict=1)
-	print("////////// variants_list", variants_list)
 	return variants_list
-
-
-
