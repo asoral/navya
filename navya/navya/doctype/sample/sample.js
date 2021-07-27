@@ -5,6 +5,7 @@
 // }
 frappe.ui.form.on('Sample', {
 	onload: function(frm) {
+
 		// should never check public
 		frm.fields_dict["sample_image"].df.is_private = 1;
 
@@ -30,7 +31,12 @@ frappe.ui.form.on('Sample', {
 		if (frm.doc.rate && frm.doc.qty){
 			frm.set_value("total_amount", frm.doc.rate * frm.doc.qty)
 		}
-
+        if (frm.doc.samples.length > 0){
+			$.each(frm.doc.samples, function(i,d){
+				d.sample_name = frm.doc.sample_name + '-S-'+ d.idx
+			});
+	        frm.refresh_field("samples")
+		}
 		if(frm.doc.__islocal!=1){
 			frm.add_custom_button(__("Add Sheet"), function() {
 				let fn = function(newdoc){
@@ -42,10 +48,8 @@ frappe.ui.form.on('Sample', {
 				frappe.utils.play_sound("click")
 			})
 		}
-		$.each(frm.doc.samples, function(i,d){
-			d.sample_name = frm.doc.sample_name + '-S-'+ d.idx
-		});
-        frm.refresh_field("samples")
+
+		
 
 
 	},

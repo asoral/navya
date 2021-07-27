@@ -5,7 +5,6 @@ import frappe
 from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 
-class Silhoutte(Document):
-	pass
-	# def autoname(doc, method=None):
-	#     doc.name = make_autoname("SL-."+doc.silhoutte_name+".-.####" )
+# class Silhoutte(Document):
+# 	def autoname(doc, method=None):
+# 	    doc.name = make_autoname("P-.####" )

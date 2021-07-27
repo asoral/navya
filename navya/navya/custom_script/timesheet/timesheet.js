@@ -1,16 +1,55 @@
 frappe.ui.form.on("Timesheet", {
 	refresh: function (frm) {
+		if(frm.doc.drawing){
+			console.log("ddddddddd")
+            frm.add_fetch("drawing","project","project")
+  //           console.log("////////frm.doc.drawing", frm.doc.drawing)
+  //           // var project = frappe.db.get_value('Drawing', frm.doc.drawing, 'project')
+  //           frappe.call({
+		// 		method: "frappe.client.get_value",
+		// 		args: {
+		// 			doctype: "Drawing",
+		// 			filters: {"name": frm.doc.drawing},
+		// 			fieldname: "project"
+		// 		},
+		// 		callback: function(r){
+		// 			if(r.message){
+		// 				console.log("########r.message",r.message)
+		// 				// frm.set_value("project", r.message.project);
+		// 				frappe.model.set_value(frm.doc.doctype, frm.doc.name, "project", r.message.project);
+		// 			}
+		// 		}
+		// 	});
+            // console.log("!!!!!!!!!11project ", project)
+   //          frappe.db.get_value('Drawing', frm.doc.drawing, 'project', (values) => {
+   // 				frm.set_value("project", values.project);
+			// });
+		}
 		if(frm.doc.total_hours){
 			var result = convert_hour_in_time_format(frm.doc.total_hours)
 			frm.set_value("total_working_hour", result);
 		}
-
-		$.each(frm.doc.time_logs, function(idx, row){
-			var result = convert_hour_in_time_format(row.hours)
-	        row.hrs=result;
-	        frm.refresh_field('hrs')
-		})
+		console.log("////////////frm.doc.time_logs", frm.doc.time_logs.length)
+        if(frm.doc.time_logs.length > 0){
+        	$.each(frm.doc.time_logs, function(idx, row){
+				var result = convert_hour_in_time_format(row.hours)
+		        row.hrs=result;
+		        frm.refresh_field('hrs')
+			})
+        }
+		
+		
+		// if(frm.doc.sample){
+  //           frm.add_fetch("sample","project","project")
+		// }
+		// if(frm.doc.pattern){
+  //           frm.add_fetch("pattern","project","project")
+		// }
+		// if(frm.doc.print_and_embroidery){
+  //           frm.add_fetch("print_and_embroidery","project","project")
+		// }
 	}
+
 });
 
 frappe.ui.form.on("Timesheet Detail", {
