@@ -2143,7 +2143,7 @@
   "doctype": "Workflow",
   "document_type": "Drawing",
   "is_active": 1,
-  "modified": "2021-07-27 15:58:38.289569",
+  "modified": "2021-07-29 14:07:58.159013",
   "name": "Drawing Workflow",
   "override_status": 0,
   "parent": null,
@@ -2165,7 +2165,7 @@
     "update_value": null
    },
    {
-    "allow_edit": "Projects Manager",
+    "allow_edit": "Projects User",
     "doc_status": "0",
     "is_optional_state": 0,
     "message": null,
@@ -2295,7 +2295,7 @@
    {
     "action": "Need Changes",
     "allow_self_approval": 1,
-    "allowed": "Projects Manager",
+    "allowed": "Projects User",
     "condition": null,
     "next_state": "Changes Pending",
     "parent": "Drawing Workflow",
@@ -2411,7 +2411,7 @@
   "doctype": "Workflow",
   "document_type": "Sample",
   "is_active": 1,
-  "modified": "2021-07-27 11:54:41.744823",
+  "modified": "2021-07-29 14:07:25.619073",
   "name": "Sample Workflow",
   "override_status": 0,
   "parent": null,
@@ -2433,7 +2433,7 @@
     "update_value": null
    },
    {
-    "allow_edit": "Projects Manager",
+    "allow_edit": "Projects User",
     "doc_status": "0",
     "is_optional_state": 0,
     "message": null,
@@ -2550,7 +2550,7 @@
    {
     "action": "Need Changes",
     "allow_self_approval": 1,
-    "allowed": "Projects Manager",
+    "allowed": "Projects User",
     "condition": null,
     "next_state": "Changes Pending",
     "parent": "Sample Workflow",
@@ -2879,7 +2879,7 @@
   "doctype": "Workflow",
   "document_type": "Pattern",
   "is_active": 1,
-  "modified": "2021-07-27 15:57:12.265302",
+  "modified": "2021-07-29 14:06:12.090675",
   "name": "Pattern Workflow",
   "override_status": 0,
   "parent": null,
@@ -2948,7 +2948,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "states",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Subcontradictor",
+    "state": "Acknowledged by Master",
     "update_field": null,
     "update_value": null
    },
@@ -3007,7 +3007,7 @@
    {
     "action": "Need Changes",
     "allow_self_approval": 1,
-    "allowed": "Projects Manager",
+    "allowed": "Projects User",
     "condition": null,
     "next_state": "Changes Pending",
     "parent": "Pattern Workflow",
@@ -3031,7 +3031,7 @@
     "allow_self_approval": 1,
     "allowed": "Managing Director",
     "condition": null,
-    "next_state": "Acknowledged by Subcontradictor",
+    "next_state": "Acknowledged by Master",
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
@@ -3046,7 +3046,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Subcontradictor"
+    "state": "Acknowledged by Master"
    },
    {
     "action": "Need Changes",
@@ -3057,7 +3057,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Subcontradictor"
+    "state": "Acknowledged by Master"
    },
    {
     "action": "Approve",
@@ -3068,7 +3068,7 @@
     "parent": "Pattern Workflow",
     "parentfield": "transitions",
     "parenttype": "Workflow",
-    "state": "Acknowledged by Subcontradictor"
+    "state": "Acknowledged by Master"
    },
    {
     "action": "Cancel",

@@ -2,10 +2,10 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.utils.nestedset import NestedSet
+from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 
-class Pattern(NestedSet):
+class Pattern(Document):
 	def autoname(self):
 		if self.parent_pattern:
 			self.name = self.parent_pattern+"-S"+str(self.sheet_no)

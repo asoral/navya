@@ -14,7 +14,6 @@
   "type",
   "is_customer_provided",
   "customer",
-  "supplier",
   "customer_order_number",
   "category",
   "swatches_image",
@@ -33,6 +32,10 @@
   "item_details",
   "location",
   "custodian",
+  "supplier",
+  "supplier_address",
+  "supplier_contact",
+  "supplier_contact_image",
   "section_break_32",
   "amended_from",
   "lft",
@@ -98,7 +101,6 @@
    "options": "Customer"
   },
   {
-   "depends_on": "eval:doc.type==\"External\"",
    "fieldname": "supplier",
    "fieldtype": "Link",
    "label": "Supplier",
@@ -273,6 +275,21 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Project Name"
+  },
+  {
+   "fieldname": "supplier_contact",
+   "fieldtype": "HTML",
+   "label": "Supplier Contact"
+  },
+  {
+   "fieldname": "supplier_contact_image",
+   "fieldtype": "Attach Image",
+   "label": "Supplier Contact Image"
+  },
+  {
+   "fieldname": "supplier_address",
+   "fieldtype": "Small Text",
+   "label": "Supplier Address"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -280,7 +297,7 @@
  "is_tree": 1,
  "links": [],
  "max_attachments": 7,
- "modified": "2021-07-27 21:01:07.680156",
+ "modified": "2021-07-29 14:18:54.899872",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Swatches",

@@ -49,15 +49,7 @@ frappe.ui.form.on('Drawing', {
 					newdoc.is_group = 0
 					newdoc.parent_drawing = frm.doc.parent_drawing ? frm.doc.parent_drawing: frm.doc.name
 					newdoc.sheet_no = frm.doc.sheet_no+1
-					// cur_frm.refresh_fields("drawings"); 
-					// $.each(frm.doc.drawings, function(i,d){
-					// 	i.drawing_name = ""
-					// 	i.drawing_attachment = ""
-					// 	i.created_by = ""
-					// 	i.created_on = ""
-					// 	i.is_approved = ""
-					// 	i.comment = ""
-					// });
+					newdoc.drawings = ""
 				}
 				frm.copy_doc(fn,1)
 				frappe.utils.play_sound("click")

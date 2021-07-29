@@ -43,15 +43,12 @@ frappe.ui.form.on('Sample', {
 					newdoc.is_group = 0
 					newdoc.parent_sample = frm.doc.parent_sample ? frm.doc.parent_sample: frm.doc.name
 					newdoc.sheet_no = frm.doc.sheet_no+1
+					newdoc.samples = ""
 				}
 				frm.copy_doc(fn,1)
 				frappe.utils.play_sound("click")
 			})
 		}
-
-		
-
-
 	},
 	customer: function(frm){
 		frappe.call({

@@ -2,6 +2,25 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Swatches', {
+	supplier: function(frm) {
+        if (frm.doc.supplier){
+			frappe.call({
+				method: "frappe.client.get_value",
+				args: {
+					doctype: "Purchase Order",
+					fieldname: "address_display",
+					filters: { 'supplier': ['=', frm.doc.supplier]}
+				},
+				callback: function (r) {
+					if (r) {
+						var address_display = (r.message.address_display).replace('<br>', '\n')
+						frm.doc.supplier_address = address_display
+						refresh_field('supplier_address');
+					}
+				}
+			});
+		}
+	},
 	onload: function(frm) {
 		// should never check public
 		frm.fields_dict["swatches_image"].df.is_private = 1;
@@ -44,8 +63,6 @@ frappe.ui.form.on('Swatches', {
 					}
 				}
 			});
-
-			
 		}
 		if (frm.doc.rate && frm.doc.qty){
 			frm.set_value("total_amount", frm.doc.rate * frm.doc.qty)
@@ -57,6 +74,7 @@ frappe.ui.form.on('Swatches', {
 					newdoc.is_group = 0
 					newdoc.parent_swatches = frm.doc.parent_swatches ? frm.doc.parent_swatches: frm.doc.name
 					newdoc.sheet_no = frm.doc.sheet_no+1
+					newdoc.swatches = ""
 				}
 				frm.copy_doc(fn,1)
 				frappe.utils.play_sound("click")

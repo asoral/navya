@@ -2,9 +2,9 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.utils.nestedset import NestedSet
+from frappe.model.document import Document
 
-class Swatches(NestedSet):
+class Swatches(Document):
 	def autoname(self):
 		if self.parent_swatches:
 			self.name = self.parent_swatches+"-S"+str(self.sheet_no)
