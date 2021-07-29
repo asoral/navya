@@ -30,6 +30,7 @@ frappe.ui.form.on('Pattern', {
 					newdoc.is_group = 0
 					newdoc.parent_pattern = frm.doc.parent_pattern ? frm.doc.parent_pattern: frm.doc.name
 					newdoc.sheet_no = frm.doc.sheet_no+1
+                    newdoc.patterns = ""
 				}
 				frm.copy_doc(fn,1)
 				frappe.utils.play_sound("click")

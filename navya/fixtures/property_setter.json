@@ -4775,5 +4775,39 @@
   "property_type": "Small Text",
   "row_name": null,
   "value": "[\"5f4e959abb\"]"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Swatches",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "naming_series",
+  "modified": "2021-07-27 21:02:02.758863",
+  "name": "Swatches-naming_series-options",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "property": "options",
+  "property_type": "Text",
+  "row_name": null,
+  "value": "SW-.#####"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Swatches",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocField",
+  "field_name": "naming_series",
+  "modified": "2021-07-27 21:02:02.812139",
+  "name": "Swatches-naming_series-default",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "property": "default",
+  "property_type": "Text",
+  "row_name": null,
+  "value": "SW-.#####"
  }
 ]
