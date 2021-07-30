@@ -8,7 +8,7 @@ from frappe.model.naming import make_autoname
 class Pattern(Document):
 	def autoname(self):
 		if self.parent_pattern:
-			self.name = self.parent_pattern+"-S"+str(self.sheet_no)
+			self.name = "S"+str(self.sheet_no)+'-'+self.parent_pattern
 			
 	def validate(self):
 		if self.parent_pattern:

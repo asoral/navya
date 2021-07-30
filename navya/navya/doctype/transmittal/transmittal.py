@@ -56,3 +56,14 @@ class Transmittal(Document):
 			frappe.throw(_("Please make the changes and try again"))
 
 
+
+@frappe.whitelist()	
+def send_email(doc_name):
+	doc = frappe.get_doc('Transmittal', doc_name)
+	content = "Please click below link:<br><b>"
+	for d in doc.drawings:
+		if d.download_link:
+			content += doc.drawing+"</b>-"+d.download_link
+	frappe.sendmail(recipients=[doc.email_id],
+		content= content,
+		subject=_('Drawing Confirmation'))

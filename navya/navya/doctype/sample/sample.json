@@ -128,15 +128,6 @@
    "read_only": 1
   },
   {
-   "fieldname": "project",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Project",
-   "mandatory_depends_on": "eval: doc.customer_order_number==null",
-   "options": "Project"
-  },
-  {
    "fetch_from": "project.project_name",
    "fieldname": "project_name",
    "fieldtype": "Data",
@@ -276,6 +267,11 @@
    "fieldtype": "Link",
    "label": "Supplier",
    "options": "Supplier"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Data",
+   "label": "Project"
   }
  ],
  "image_field": "sample_image",
@@ -286,6 +282,16 @@
   {
    "group": "Activity",
    "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
    "link_fieldname": "sample"
   },
   {
@@ -315,7 +321,7 @@
   }
  ],
  "max_attachments": 7,
- "modified": "2021-07-26 10:20:10.681753",
+ "modified": "2021-07-30 12:26:06.539348",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",
