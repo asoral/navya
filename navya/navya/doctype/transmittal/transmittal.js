@@ -9,17 +9,15 @@ function setFromUser(frm){
 }
 frappe.ui.form.on('Transmittal', {
 	refresh: function(frm) {
-		if (frm.doc.issued_to_source == 'Customer'){
-            frappe.db.get_value('Customer', frm.doc.issued_to, 'email_id', (values) => {
-				frm.set_value("email_id", values.email_id);
+		frm.add_custom_button(__("Email"), function() {
+            frappe.call({
+				method: "navya.navya.doctype.transmittal.transmittal.send_email",
+				args: {
+					doc_name : frm.doc.name
+				}
 			});
-			frm.add_custom_button(__("Email"), function() {
-                
-				
-			})
-		}
-		
-    },
+		})
+	},
 	is_external: function(frm) {
 		if(frm.doc.is_external!=1){
 			// clear external fields
@@ -30,6 +28,7 @@ frappe.ui.form.on('Transmittal', {
 		}
 	},
 	onload: function(frm) {
+
 		if(frm.doc.__islocal){
 			setFromUser(frm)
 		}
@@ -56,7 +55,19 @@ frappe.ui.form.on('Transmittal', {
 	},
 
 	issued_to_source: function(frm){
-		frm.set_value("issued_to","")
+		if (frm.doc.issued_to_source == 'Customer'){
+            frappe.db.get_value('Customer', frm.doc.issued_to, 'email_id', (values) => {
+				frm.set_value("email_id", values.email_id);
+			});
+		}
+		else if (frm.doc.issued_to_source == 'User'){
+			if((frm.doc.issued_to).includes("@")){
+				frm.set_value("email_id", frm.doc.issued_to);
+			}
+			if(!(frm.doc.issued_to).includes("@")){
+				frm.set_value("issued_to","")
+			}
+		}
 	},
 	transmittal_type: function(frm){
 		if(frm.doc.transmittal_type=="Inward"){
