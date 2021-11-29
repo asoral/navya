@@ -1,0 +1,62 @@
+import frappe
+from erpnext.accounts.utils import get_fiscal_year
+from frappe.model.naming import make_autoname
+import  json
+
+#sales invoice automane
+@frappe.whitelist()
+def auto_name_si(doc,method):
+	fy = get_fiscal_year()
+	start_year = fy.get('year_start_date').strftime("%y")
+	finish_year = fy.get('year_end_date').strftime("%y")
+	doc.name = make_autoname("SI-"+ start_year + "/" + finish_year + "-.####")
+
+@frappe.whitelist()
+def auto_name_project(doc,method):
+        fy = get_fiscal_year()
+        start_year = fy.get('year_start_date').strftime("%y")
+        finish_year = fy.get('year_end_date').strftime("%y")
+        doc.name = make_autoname("PROJ-" + ".####")
+
+
+#fetch custom_attributes from drawing
+@frappe.whitelist()
+def drawing_custom_attribute(doc,method):
+	if doc.customer_order_number:
+		so=frappe.get_doc("Sales Order",doc.customer_order_number)
+		for  item in so.items:
+			if item.item_code==doc.item_code:
+				item.db_set("custom_attributes",doc.custom_attributes, update_modified=False)
+
+#fetch qty in  itme table
+@frappe.whitelist()
+def fetch_qty(item_code=None):
+	d=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item_code),as_dict=1)
+	return d[0]['qty']
+
+@frappe.whitelist()
+def update_measurements(items=None,customer=None,doctype=None):
+	ms=json.loads(items)
+	#frappe.logger().debug(f"mdmdmd: {md[0]['name']}")
+	if doctype=="Sales Order":
+		cus=frappe.get_doc("Customer",customer)
+		cus.measurement=[]
+		for  i in  ms:
+			row=cus.append("measurement",{})
+			row.parameter=i['parameter']
+			row.round=i['round']
+			row.label=i['label']
+		cus.save()
+
+@frappe.whitelist()
+def update_employee_jobcard(doc,method):
+	if doc.workstation:
+		wk=frappe.db.sql("""select default_employee from `tabWorkstation` where name="{}"  """.format(doc.workstation),as_dict=1)
+		if len(wk)!=0:
+			emp={}
+			emp['employee']=wk[0]['default_employee']
+			emp_list=[]
+			emp_list.append(emp)
+			doc.db_set("employee",emp_list, update_modified=False)
+
+

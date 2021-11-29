@@ -1,0 +1,157 @@
+import frappe
+from erpnext.accounts.utils import get_fiscal_year
+from frappe.model.naming import make_autoname
+import  json
+from frappe.utils import time_diff_in_hours,cint
+
+#sales invoice automane
+@frappe.whitelist()
+def auto_name_si(doc,method):
+	fy = get_fiscal_year()
+	start_year = fy.get('year_start_date').strftime("%y")
+	finish_year = fy.get('year_end_date').strftime("%y")
+	doc.name = make_autoname("SI-"+ start_year + "/" + finish_year + "-.####")
+
+@frappe.whitelist()
+def auto_name_project(doc,method):
+        fy = get_fiscal_year()
+        start_year = fy.get('year_start_date').strftime("%y")
+        finish_year = fy.get('year_end_date').strftime("%y")
+        doc.name = make_autoname("PROJ-" + ".####")
+
+
+#fetch custom_attributes from drawing
+@frappe.whitelist()
+def drawing_custom_attribute(doc,method):
+	if doc.customer_order_number:
+		so=frappe.get_doc("Sales Order",doc.customer_order_number)
+		for  item in so.items:
+			if item.item_code==doc.item_code:
+				item.db_set("custom_attributes",doc.custom_attributes, update_modified=False)
+
+#fetch qty in  itme table
+@frappe.whitelist()
+def fetch_qty(item_code=None):
+	d=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item_code),as_dict=1)
+	return d[0]['qty']
+
+@frappe.whitelist()
+def update_measurements(items=None,customer=None,doctype=None):
+	ms=json.loads(items)
+	#frappe.logger().debug(f"mdmdmd: {md[0]['name']}")
+	if doctype=="Sales Order":
+		cus=frappe.get_doc("Customer",customer)
+		cus.measurement=[]
+		for  i in  ms:
+			row=cus.append("measurement",{})
+			row.parameter=i['parameter']
+			row.round=i['round']
+			row.label=i['label']
+		cus.save()
+
+@frappe.whitelist()
+def update_employee_jobcard(doc,method):
+	if doc.workstation:
+		wk=frappe.db.sql("""select default_employee from `tabWorkstation` where name="{}"  """.format(doc.workstation),as_dict=1)
+		if len(wk)!=0:
+			emp={}
+			emp['employee']=wk[0]['default_employee']
+			el=[]
+			el.append(emp)
+			em="{}".format(el)
+			doc.set("employee",el)
+                
+@frappe.whitelist()
+def set_emp_id(doc,method):
+	try:
+		if doc.__islocal==1:
+			ids=frappe.db.sql("""select MAX(employee_id) as emp from `tabEmployee` """,as_dict=1)
+			if len(ids)!=0:
+				inc_id=ids[0]['emp']+1
+				doc.set("employee_id",inc_id)
+	except NameError:
+		print()
+
+@frappe.whitelist()
+def fetch_custom_attributes(doc,method):
+	if doc.sales_order:
+		so=frappe.db.sql("""select custom_attributes from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
+		if len(so)!=0:
+			doc.set("custom_attributes",so[0]['custom_attributes'])
+
+@frappe.whitelist()
+def fetch_job_card(doc,method):
+	if doc.work_order:
+		so=frappe.db.sql("""select custom_attributes from `tabWork Order` where name="{}" and production_item="{}"  limit 1 """.format(doc.work_order,doc.production_item),as_dict=1)
+		if len(so)!=0:
+			doc.set("custom_attributes",so[0]['custom_attributes'])
+
+
+
+
+
+
+@frappe.whitelist()
+def make_timesheet(doctype, docname):
+	doc = frappe.new_doc("Timesheet")
+	if doctype=="Pattern":
+		doc.set("pattern",docname)
+		
+
+
+
+@frappe.whitelist()
+def make_template_item(doc,method):
+	if doc.project_name:
+		item = frappe.get_doc({
+			'doctype': 'Item',
+			'item_code':doc.project_name,
+			'item_group':"Template",
+			"has_variants":1,
+		})
+		#row=item.append('attributes', {})
+		ia=frappe.db.get_list('Item Attribute', pluck='name')
+		for  i in  ia:
+			row=item.append('attributes', {})
+			row.attribute=i
+
+		item.insert()
+	doc.set("project_item",[{"item_code":item.name,"qty":1,"uom":"Nos","rate":1}])
+
+
+@frappe.whitelist()
+def project_item_po(project=None):
+	if project:
+		itm=frappe.db.sql("""select item_code,qty,uom,parent from `tabBOM Item` where parenttype="Project" and parent="{}" limit 1 """.format(project),as_dict=1)
+		if len(itm)!=0:
+			return  itm[0]
+
+
+
+
+
+
+@frappe.whitelist()
+def time_update(doc,method):
+	if doc.start_time and doc.developer_date:
+		tol=cint(time_diff_in_hours(doc.developer_date,doc.start_time))
+		tl=cint(doc.total_time)
+		toly=tl+tol
+		doc.set("total_time",tol)
+
+
+
+
+
+@frappe.whitelist()
+def get_item_bom_project(doctype, txt, searchfield, page_len, start, filters):
+	return frappe.db.sql(""" select item_code from `tabBOM Item`  where parenttype="Project" and parent="{}" and bom_no IS NULL   """.format(filters.get("project")))
+
+
+
+@frappe.whitelist()
+def bom_save_on_project(doc,method):
+	if doc.project and doc.amended_from==None:
+		pro=frappe.get_doc("Project",doc.project)
+		for project in  pro.project_item:
+			if project.item_code == doc.item and project.bom_no==None:

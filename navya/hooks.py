@@ -21,6 +21,9 @@ app_license = "MIT"
 # include js, css files in header of web template
 # web_include_css = "/assets/navya/css/navya.css"
 # web_include_js = "/assets/navya/js/navya.js"
+fixtures = [ 'Custom Field', 'Property Setter', 'Workflow', 'Workflow State', 'Workflow Action']
+
+
 
 # include js in page
 # page_js = {"page" : "public/js/file.js"}
@@ -35,6 +38,7 @@ doctype_js = {
 	"Sales Order" : "navya/custom_script/sales_order/sales_order.js",
 	"Task": "navya/custom_script/task/task.js",
 	"Timesheet" : "navya/custom_script/timesheet/timesheet.js",
+        "Events":"custom_scripts/events_custom.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -98,11 +102,51 @@ doc_events = {
 		"validate": "navya.navya.custom_script.timesheet.timesheet.validate"
 	},
 	"Sales Invoice": {
-		"autoname": "navya.navya.custom_script.sales_invoice.sales_invoice.autoname"
+		"autoname": "navya.utils.utils.auto_name_si"
 	},
 	"Project": {
-		"autoname": "navya.navya.custom_script.project.project.autoname"
-	}
+		#"autoname": "navya.utils.utils.auto_name_project"
+                "before_insert":"navya.utils.utils.make_template_item",
+	},
+        "Drawing":{
+                    #"validate":"navya.utils.utils.drawing_custom_attribute"
+        },
+        "Sales Order":{
+                #"validate": "navya.utils.utils.update_measurements"
+        },
+        "Job Card":{
+
+            "before_insert":["navya.utils.utils.update_employee_jobcard","navya.utils.utils.fetch_job_card"]
+
+            },
+        "Employee":{
+                "before_insert": "navya.utils.utils.set_emp_id"
+    
+            },
+        "Work Order":{
+                "before_insert": "navya.utils.utils.fetch_custom_attributes"
+
+            },
+
+        "Developer Forum":{
+
+                "on_update": "navya.utils.utils.time_update",
+                #"developer_date": "navya.utils.utils.time_update",
+
+            },
+            "BOM":{
+                "before_insert": "navya.utils.utils.bom_save_on_project",
+
+            },
+            "Photo Shoot":{
+
+                "autoname":"navya.utils.utils.auto_name_photo",
+                "validate":"navya.utils.utils.imageupload_photo"
+
+                },
+
+
+
 }
 # Scheduled Tasks
 # ---------------
@@ -124,7 +168,7 @@ doc_events = {
 # 		"navya.tasks.monthly"
 # 	]
 # }
-fixtures = ["Custom Field", "Property Setter", "Workflow", "Role"]
+#fixtures = ["Custom Field", "Property Setter", "Workflow", "Role"]
 # Testing
 # -------
 
