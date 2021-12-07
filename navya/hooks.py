@@ -39,8 +39,12 @@ doctype_js = {
 	"Task": "navya/custom_script/task/task.js",
 	"Timesheet" : "navya/custom_script/timesheet/timesheet.js",
         "Events":"custom_scripts/events_custom.js",
+        #"Item" :"public/js/image_view.js",
 }
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_list_js = {
+          # "Item" :"public/js/image_view.js",
+
+        }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -141,7 +145,12 @@ doc_events = {
             "Photo Shoot":{
 
                 "autoname":"navya.utils.utils.auto_name_photo",
-                "validate":"navya.utils.utils.imageupload_photo"
+                "validate":"navya.utils.utils.imageupload_photo",
+                "on_update":"navya.utils.utils.update_notes"
+
+                },
+                "Image View":{
+                    #    "before_insert": "navya.utils.utils.auto_name_image_view",
 
                 },
 

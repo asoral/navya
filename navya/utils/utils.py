@@ -2,6 +2,7 @@ import frappe
 from erpnext.accounts.utils import get_fiscal_year
 from frappe.model.naming import make_autoname
 import  json
+from frappe.model.mapper import get_mapped_doc
 from frappe.utils import time_diff_in_hours,cint
 
 #sales invoice automane
@@ -82,6 +83,16 @@ def fetch_custom_attributes(doc,method):
 		so=frappe.db.sql("""select custom_attributes from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
 		if len(so)!=0:
 			doc.set("custom_attributes",so[0]['custom_attributes'])
+		so_doc=frappe.get_doc("Sales Order",doc.sales_order)
+		doc.set('silhouette',so_doc.silhouette)
+		if len(so_doc.measurements)!=0:
+			for  i in  so_doc.measurements:
+				row=doc.append("measurements_child",{})
+				row.parameter=i.parameter
+				row.round=i.round
+				row.label=i.label
+
+		#frappe.db.commit()
 
 @frappe.whitelist()
 def fetch_job_card(doc,method):
@@ -89,6 +100,16 @@ def fetch_job_card(doc,method):
 		so=frappe.db.sql("""select custom_attributes from `tabWork Order` where name="{}" and production_item="{}"  limit 1 """.format(doc.work_order,doc.production_item),as_dict=1)
 		if len(so)!=0:
 			doc.set("custom_attributes",so[0]['custom_attributes'])
+
+		so_doc=frappe.get_doc("Work Order",doc.work_order)
+		doc.set('silhouette',so_doc.silhouette)
+		if len(so_doc.measurements_child)!=0:
+			for  i in  so_doc.measurements_child:
+				row=doc.append("measurements_type",{})
+				row.parameter=i.parameter
+				row.round=i.round
+				row.label=i.label
+
 
 
 
@@ -187,3 +208,94 @@ def imageupload_photo(doc,method):
 			doc.attach_photo_shoot = doc.photo_shoot_image
 		else:
 			d.is_approved = 0
+
+
+
+
+
+@frappe.whitelist()
+def set_image_so_pattren(doc,method):
+	if doc.__islocal==None and doc.sheet_no==1 and doc.customer_order_number:
+		ptb=frappe.db.sql(""" select pattern_attachment from `tabChild Patterns` where is_approved=1 """,as_dict=1)
+		if len(ptb)!=0:
+			so=frappe.get_doc("Sales Order",doc.customer_order_number)
+			for  pt in  so.items:
+				if pt.pattern==doc.name:
+					pt.db_set("pattern_image_",ptb[0]['pattern_attachment'], update_modified=False)
+		
+
+@frappe.whitelist()
+def make_item(source_name, target_doc=None):
+	target_doc = get_mapped_doc("Photo Shoot", source_name,
+		{"Photo Shoot": {
+			"doctype": "Item",
+				"field_map": {
+					"name": "photo_shoot",
+					"unique_selling_point":"unique_selling_point"
+			 },
+				"field_no_map":['item_code'],
+
+
+	}}, target_doc)
+	return target_doc
+
+
+
+
+
+
+@frappe.whitelist()
+def update_notes(doc,method):
+	if doc.item_code:
+		item=frappe.get_doc("Item",doc.item_code)
+		item.db_set("unique_selling_point",doc.unique_selling_point,update_modified=False)
+	
+
+
+
+@frappe.whitelist()
+def image_view_project(project=None):
+	if project!=None:
+		all_tk=[]
+		all_tk.append(project)
+		tk_list=frappe.db.sql("""select name from `tabTask` where project="{}"  """.format(project),as_dict=1)
+		if len(tk_list)!=0:
+			for i in tk_list:
+				all_tk.append(i['name'])
+
+		pro=frappe.db.sql(""" select file_url,attached_to_doctype,attached_to_name from `tabFile` where attached_to_doctype in ("Project","Task") and attached_to_name in {}  """.format(tuple(all_tk)),as_dict=1)
+		if len(pro)!=0:
+			for j in pro:
+				if project==j['attached_to_name']:
+					ch1=frappe.db.sql("""select name from `tabImage View` where project="{}" and image="{}"  """.format(project,j['file_url']),as_dict=1)
+					if len(ch1)==0:
+						disp_1 = frappe.get_doc({
+							'doctype': 'Image View',
+							'project':project,
+							"image":j['file_url']
+				})
+						disp_1.insert()
+				else:
+					ch2=frappe.db.sql("""select name from `tabImage View` where project="{}" and image="{}" and task="{}" """.format(project,j['file_url'],j['attached_to_name']),as_dict=1)
+					if len(ch2)==0:
+						disp_2 = frappe.get_doc({
+							'doctype': 'Image View',
+							'project':project,
+							"image":j['file_url'],
+							"task":j['attached_to_name']
+				})
+						disp_2.insert()
+
+
+
+
+
+
+#sales invoice automane
+@frappe.whitelist()
+def auto_name_image_view(doc,method):
+	if doc.task_name :
+		doc.name = make_autoname(doc.task_name)
+	else:
+		if doc.project:
+			doc.name = make_autoname(doc.project)

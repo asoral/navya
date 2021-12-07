@@ -1,0 +1,72 @@
+{
+ "actions": [],
+ "autoname": "field:parameter",
+ "creation": "2021-11-15 21:16:04.255664",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "silhouette",
+  "parameter",
+  "column_break_4",
+  "round",
+  "level"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "silhouette",
+   "fieldtype": "Link",
+   "label": "Silhouette",
+   "options": "Silhouette"
+  },
+  {
+   "fieldname": "parameter",
+   "fieldtype": "Data",
+   "label": "Parameter",
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "round",
+   "fieldtype": "Float",
+   "label": "Round"
+  },
+  {
+   "fieldname": "level",
+   "fieldtype": "Float",
+   "label": "label"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2021-11-16 17:08:10.740420",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Measurements",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}
