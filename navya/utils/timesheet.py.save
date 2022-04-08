@@ -1,0 +1,84 @@
+import frappe
+from frappe.model.mapper import get_mapped_doc
+from frappe import _, throw
+
+
+@frappe.whitelist()
+def make_timesheet(source_name, target_doc=None, ignore_permissions=False):
+	def set_missing_values(source, target):
+		target.append("time_logs", {
+			"hours": source.actual_time,
+			"completed": source.status == "Completed",
+			"project": source.project,
+			"task": source.name,
+			"activity_type":"Execution"
+		})
+
+	doclist = get_mapped_doc("Task", source_name, {
+			"Task": {
+				"doctype": "Timesheet"
+			}
+		}, target_doc, postprocess=set_missing_values, ignore_permissions=ignore_permissions)
+
+	return doclist
+
+
+
+@frappe.whitelist()
+def make_timesheet_job_card(doc,method):
+	#doc=frappe.get_doc("Job Card","PO-JOB02518")
+	frappe.logger().debug(f"testing  ----------")
+	if  doc.time_logs and doc.status=="Completed":
+		try:
+			for  time in  doc.time_logs:
+				if  time.to_time!=None and time.from_time!=None:
+					make_timesheet = frappe.get_doc({
+						 "doctype":"Timesheet",
+						"job_card":doc.name
+
+
+					})
+					if len(doc.employee)!=0:
+						frappe.logger().debug(f"3=================")
+						make_timesheet.set("employee",doc.employee[0].employee)
+					row=make_timesheet.append('time_logs', {})
+					row.activity_type="Job Card"
+					frappe.logger().debug(f"0000000000=================")
+					row.hours=float(time.time_in_mins/60.0)
+					#frappe.logger().debug(f"dostttsstst=================")
+					row.from_time=time.from_time
+					row.completed=1
+					row.to_time=time.to_time
+					row.job_card=doc.name
+					make_timesheet.insert()
+					make_timesheet.submit()
+					#print(float(time.time_in_mins/60.0))
+					#print(time.to_time,time.from_time)
+
+		except  Exception as e:
+			 pass
+
+
+
+
+
+
+
+@frappe.whitelist()
+def timesheet_submit_on_draft(doc,method):
+	ts_all=frappe.db.sql(""" select name from `tabTimesheet` where task="{}" and docstatus=0 """.format(doc.name),as_dict=1)
+	ts_a=frappe.db.sql(""" select parent from `tabTimesheet Detail` where task="{}" and to_time is null """.format(doc.name),as_dict=1)
+	all_timesheet=[]
+	if len(ts_all)!=0:
+		for ts in ts_all:all_timesheet.append(ts['name'])
+	if len(ts_a)!=0:
+		for t in ts_a:all_timesheet.append(t['parent'])
+	if len(all_timesheet)!=0:
+		ts_list=list(set(all_timesheet))
+		for  ts_submit in  ts_list:
+			timesheet_submit_on_draft
+			ts_doc=frappe.get_doc("Timesheet",ts_submit)
+			ts_doc.submit()
+
+
+

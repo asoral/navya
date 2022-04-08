@@ -1,0 +1,12 @@
+import frappe
+
+@frappe.whitelist()
+def test_ask():
+	nte=frappe.get_doc({
+		'doctype': 'Item',
+		'item_code':'teddddddeestddd33',
+		"item_group":"All Item Groups"
+
+})
+	nte.insert()
+	frappe.db.commit()

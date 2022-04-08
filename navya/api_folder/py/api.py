@@ -1,0 +1,191 @@
+import frappe
+from frappe.model.mapper import get_mapped_doc
+import json
+from erpnext.controllers.item_variant import  create_multiple_variants
+from  erpnext.selling.doctype.sales_order.sales_order import  make_work_orders
+
+
+@frappe.whitelist()
+def make_events(names=None):
+	names=json.loads(names)
+	sample_item=[]
+	ready_stock=[]
+	for i in names:
+		get_opp=frappe.get_doc("Opportunity",i)
+		for i in get_opp.items:
+			if i.item_group=="Sample":
+				m_dict={}
+				m_dict['item_code']=i.item_code
+				m_dict['item_name']=i.item_name
+				m_dict['qty']=i.qty
+				m_dict['uom']=i.uom
+				m_dict['rate']=i.price
+				sample_item.append(m_dict)
+			elif i.item_group=="Ready Stock":
+				m_dict={}
+				m_dict['item_code']=i.item_code
+				m_dict['qty']=i.qty      
+				m_dict['uom']=i.uom
+				m_dict['rate']=i.price
+				m_dict['item_name']=i.item_name
+
+				ready_stock.append(m_dict)
+	return sample_item,ready_stock
+
+@frappe.whitelist()
+def timesheet_overlap_from_js(from_time=None):
+	if from_time!=None:
+		ts=frappe.db.sql("""select  parent from `tabTimesheet Detail` where "{}" between from_time and to_time """.format(from_time),as_dict=1)
+		if len(ts)!=0:
+			#msg="From Time Overlap with timesheet- {}".format(ts[0]['parent'])
+			#frappe.throw(msg)
+			return 1,ts[0]['parent']
+		else:
+			jslg=frappe.db.sql("""select parent from `tabJob Card Time Log` where "{}" between from_time and to_time """.format(from_time),as_dict=1)
+			if len(jslg)!=0:
+				#msg="From Time Overlap with job_card- {}".format(jslg[0]['parent'])
+				#frappe.throw(msg)
+				return 2,jslg[0]['parent']
+
+
+
+
+@frappe.whitelist()
+def timesheet_overlap_from(doc,method):
+	from frappe import utils
+	today_date=utils.today()
+	if len(doc.time_logs)!=0 and len(doc.employee)!=0:
+		emp=doc.employee[0].employee
+		for i in doc.time_logs:
+			if not i.to_time:
+				ts=frappe.db.sql("""select  parent from `tabTimesheet Detail` where "{}" between from_time and to_time and parent in (select name from `tabTimesheet` where employee="{}" and start_date="{}" ) """.format(i.from_time,emp,today_date),as_dict=1)
+				if len(ts)!=0:
+					ts_name=frappe.get_doc("Timesheet",ts[0]['parent'])
+					if ts_name.employee==emp:
+						msg="From Time वरलैप  है Timesheet के साथ - {}".format(ts[0]['parent'])
+						frappe.throw(msg)
+				else:
+					jslg=frappe.db.sql("""select parent from `tabJob Card Time Log` where "{}" between from_time and to_time  and employee IS NOT NULL and employee="{}"   """.format(i.from_time,emp),as_dict=1)
+					if len(jslg)!=0:
+						msg="From Time  ओवरलैप  है Job Card के साथ  - {}".format(jslg[0]['parent'])
+						frappe.throw(msg)
+							
+@frappe.whitelist()
+def set_item_type(doc,method):
+	if doc.item_code:
+		item=frappe.db.sql("""select name from `tabItem` where variant_of IS NOT NULL and name="{}"  """.format(doc.item_code),as_dict=1)
+		if len(item)!=0:
+			doc.set("item_type","Variant")
+		else:
+			doc.set("item_type","Template")
+
+
+
+
+
+
+
+
+
+
+
+@frappe.whitelist()
+def enqueue_multiple_variant_creation(args,project=None):
+	if project:
+		get_doc=frappe.get_doc("Project",project)
+		items=[]
+		for i in get_doc.project_item:
+			items.append(i.item_code)
+
+		if len(items)!=0:
+			for item in items:
+				if isinstance(args, string_types):
+					variants = json.loads(args)
+				total_variants = 1
+				for key in variants:
+					total_variants *= len(variants[key])
+				if total_variants >= 600:
+					frappe.throw(_("Please do not create more than 500 items at a time"))
+					return
+				if total_variants < 10:
+					return create_multiple_variants(item, args)
+				else:
+					frappe.enqueue("erpnext.controllers.item_variant.create_multiple_variants",
+						item=item, args=args, now=frappe.flags.in_test);
+					return 'queued'
+
+
+@frappe.whitelist()
+def get_all_items_project(name):
+	if name:
+		return frappe.db.sql("""select name,variant_of,stock_uom from `tabItem` where project="{}"  """.format(name),as_dict=1)
+
+
+
+
+
+@frappe.whitelist(allow_guest=True)
+def filters_events_sales_order(doctype, txt, searchfield, page_len, start, filters):
+	items=[]
+	if filters.get('event_name'):
+		tb_one=frappe.db.sql(""" select item_code from `tabEvents Product` where parent="{}"  """.format(filters.get('event_name')))
+		for tb in  tb_one:items.append(tb)
+		tb_two=frappe.db.sql(""" select item_code from `tabEvent Child 2` where parent="{}"  """.format(filters.get('event_name')))
+		for tb in  tb_two:items.append(tb)
+	item=tuple(items)
+	return item
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@frappe.whitelist()
+def make_work_orders(items, sales_order, company, project=None):
+	'''Make Work Orders against the given Sales Order for the given `items`'''
+	items = json.loads(items).get('items')
+	out = []
+	#calculate advance
+	so=frappe.get_doc("Sales Order",sales_order)
+	advance=int(so.advance_paid)
+	gt=int(so.grand_total)*40
+	gt_percent=int(gt/100)
+	if advance<gt_percent:
+		frappe.throw("Advance is less then 40%")
+
+	for i in items:
+		if not i.get("bom"):
+			frappe.throw(_("Please select BOM against item {0}").format(i.get("item_code")))
+		if not i.get("pending_qty"):
+			frappe.throw(_("Please select Qty against item {0}").format(i.get("item_code")))
+
+		work_order = frappe.get_doc(dict(
+			doctype='Work Order',
+			production_item=i['item_code'],
+			bom_no=i.get('bom'),
+			qty=i['pending_qty'],
+			company=company,
+			sales_order=sales_order,
+			sales_order_item=i['sales_order_item'],
+			project=project,
+			fg_warehouse=i['warehouse'],
+			description=i['description']
+		)).insert()
+		work_order.set_work_order_operations()
+		work_order.save()
+		out.append(work_order)
+
+	return [p.name for p in out]

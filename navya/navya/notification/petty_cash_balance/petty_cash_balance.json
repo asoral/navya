@@ -1,0 +1,31 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "doc.order_amount > doc.petty_amount or doc.petty_amount <10000",
+ "creation": "2021-12-18 17:38:28.287023",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Purchase Order",
+ "enabled": 1,
+ "event": "Save",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<h3>Please update your account balance in Petty Cash Account</h3>\n\n<h4>Details</h4>\n\n<ul>\n<li>Company: {{Navya }}\n<li>Purchase Order Amount : {{ doc.order_amount}}\n<li>Petty cash account amount: {{ doc.petty_amount }}\n</ul>",
+ "modified": "2021-12-18 17:50:09.191090",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Petty cash Balance",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Managing Director"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "sender": "Admin",
+ "sender_email": "amita@navyacustom.com",
+ "subject": "Please maintain petty  cash Account balance"
+}

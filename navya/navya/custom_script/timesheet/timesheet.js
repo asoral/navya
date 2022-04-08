@@ -1,8 +1,7 @@
 frappe.ui.form.on("Timesheet", {
 	refresh: function (frm) {
 		if(frm.doc.drawing){
-			console.log("ddddddddd")
-            frm.add_fetch("drawing","project","project")
+            //frm.add_fetch("drawing","project","project")
   //           console.log("////////frm.doc.drawing", frm.doc.drawing)
   //           // var project = frappe.db.get_value('Drawing', frm.doc.drawing, 'project')
   //           frappe.call({
@@ -29,7 +28,7 @@ frappe.ui.form.on("Timesheet", {
 			var result = convert_hour_in_time_format(frm.doc.total_hours)
 			frm.set_value("total_working_hour", result);
 		}
-		console.log("////////////frm.doc.time_logs", frm.doc.time_logs.length)
+	//	console.log("////////////frm.doc.time_logs", frm.doc.time_logs.length)
         if(frm.doc.time_logs.length > 0){
         	$.each(frm.doc.time_logs, function(idx, row){
 				var result = convert_hour_in_time_format(row.hours)

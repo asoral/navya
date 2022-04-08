@@ -1,0 +1,187 @@
+{
+ "actions": [],
+ "autoname": "field:developer_forum_subject",
+ "creation": "2021-11-15 16:26:34.598260",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "developer_forum_subject",
+  "posting_date",
+  "priority",
+  "is_approved",
+  "column_break_4",
+  "raised_by",
+  "assigned_to",
+  "developer_name",
+  "issue_status",
+  "issue__description_section",
+  "issue_clip",
+  "issue",
+  "text_images",
+  "section_break_12",
+  "developer_response_section",
+  "developer_status",
+  "developer_query",
+  "developer_clip",
+  "developer_images",
+  "column_break_18",
+  "developer_date",
+  "total_time"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "developer_forum_subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "unique": 1
+  },
+  {
+   "default": "Now",
+   "fieldname": "posting_date",
+   "fieldtype": "Datetime",
+   "label": "Posting Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "\nHigh\nLow\nMedium"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_approved",
+   "fieldtype": "Check",
+   "label": "Is approved"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "raised_by",
+   "fieldtype": "Link",
+   "label": "Raised By ",
+   "options": "User"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Assigned To",
+   "options": "User"
+  },
+  {
+   "fetch_from": "assigned_to.full_name",
+   "fieldname": "developer_name",
+   "fieldtype": "Data",
+   "label": "Developer Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "issue_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Issue Status",
+   "options": "Open\nClose\nOnhold\nReopen\nWe are testing"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "issue__description_section",
+   "fieldtype": "Section Break",
+   "label": "Issue  Description"
+  },
+  {
+   "fieldname": "issue_clip",
+   "fieldtype": "Attach",
+   "label": "Issue Clip"
+  },
+  {
+   "fieldname": "issue",
+   "fieldtype": "Small Text",
+   "label": "Short Note"
+  },
+  {
+   "fieldname": "text_images",
+   "fieldtype": "Text Editor",
+   "label": "Text Images"
+  },
+  {
+   "fieldname": "section_break_12",
+   "fieldtype": "Section Break"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "developer_response_section",
+   "fieldtype": "Section Break",
+   "label": "Developer Response"
+  },
+  {
+   "fieldname": "developer_status",
+   "fieldtype": "Select",
+   "label": "Developer Status",
+   "options": "Not Start\nOngoing\nNot Clear\nIn Progress\npending\nFor Testing\nResearch\nLocal server\nplease confirm\nCompleted"
+  },
+  {
+   "fieldname": "developer_query",
+   "fieldtype": "Small Text",
+   "label": "Developer Query"
+  },
+  {
+   "fieldname": "developer_clip",
+   "fieldtype": "Attach",
+   "label": "Developer Clip"
+  },
+  {
+   "fieldname": "developer_images",
+   "fieldtype": "Text Editor",
+   "label": "Developer Images"
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "developer_date",
+   "fieldtype": "Datetime",
+   "label": "End Time"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_time",
+   "fieldtype": "Data",
+   "label": "Total Hours",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2022-03-05 14:57:44.805302",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Developer Forum",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

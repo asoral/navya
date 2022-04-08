@@ -1,0 +1,148 @@
+import frappe
+from frappe import utils
+
+@frappe.whitelist()
+def  get_value_attribute(att=None):
+	values_list=[]
+	if  att!=None:
+		values=frappe.db.sql("""select * from `tabItem Attribute Value` where parent="{}"  """.format(att),as_dict=1)
+		for  v in  values:values_list.append(v['attribute_value'])
+
+	if values_list:
+		return  sorted(values_list)
+	else:
+		return []
+
+
+
+@frappe.whitelist()
+def  bom_copy(doc,method):
+	if  doc.variant_of:
+		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  limit 1  """.format(doc.variant_of),as_dict=1)
+		if len(get_bom_name)!=0:
+			bom=frappe.get_doc({
+				'doctype': 'BOM',
+				'item':doc.item_code,
+				"default_pattern":get_bom_name[0]['default_pattern'],
+				"project":get_bom_name[0]['project']
+			})
+
+			row=bom.append('items', {})
+			row.item_code=doc.item_code
+			bom.insert()
+
+@frappe.whitelist()
+def  check_pro_task(doc,method):
+	task=doc.time_logs[0].task
+	if task:
+		task_flag=frappe.db.sql(""" select project,item from `tabTask` where name="{}"  """.format(task),as_dict=1)
+		if  task_flag[0]['project']==None  or task_flag[0]['item']==None:
+			frappe.throw("टास्क मैं प्रोजेक्ट और आइटम  नहीं  है ")
+
+
+
+
+
+
+@frappe.whitelist()
+def  attribute_list(values=None):
+	all_values=[]
+	if values!=None:
+		data=frappe.db.sql(""" select attribute_value from `tabItem Attribute Value` where parent="{}"  """.format(values),as_dict=1)
+		if len(data)!=0:
+			for v in data:all_values.append(v['attribute_value'])
+
+
+	if all_values:
+		return  all_values
+
+@frappe.whitelist()
+def  add_project_item(doc,method):
+	if doc.project_attribute:
+		for  v in  doc.project_attribute:
+			item_doc=frappe.get_doc("Item",v.item_code)
+			item_doc.db_set("project",doc.name, update_modified=False)
+	if doc.project_item:
+		for  t in  doc.project_item:
+			item_docs=frappe.get_doc("Item",t.item_code)
+			item_docs.db_set("project",doc.name, update_modified=False)
+
+
+@frappe.whitelist()
+def  make_empty_tb_js(doc,method):
+	doc.set("time_logs",[])
+
+
+
+
+@frappe.whitelist()
+def  make_validate_with_jc(doc,method):
+	if len(doc.time_logs)!=0:
+		from_time=doc.time_logs[0].from_time
+		flag_js=frappe.db.sql("""select parent  from `tabJob Card Time Log` where employee="{}" and  "{}" between from_time and to_time limit 1 """.format(doc.employee,from_time),as_dict=1)
+		if len(flag_js)!=0:
+			frappe.throw("आपका टाइम जॉब कार्ड के साथ ओवरलैप  हो रहा है")
+
+
+
+
+
+
+@frappe.whitelist()
+def  attendence_status_update_ts(doc,method):
+	emp_absent=frappe.db.sql(""" select name from `tabAttendance` where status="Absent" and employee="{}" and attendance_date="{}"  """.format(doc.employee,doc.start_date),as_dict=1)
+	if len(emp_absent)!=0:
+		doc.set("attendance_status","Absent")
+
+
+
+
+
+
+
+@frappe.whitelist()
+def  attendence_status_update_ts_from_att(doc,method):
+	if doc.status=="Absent":
+		emp_absent=frappe.db.sql(""" select name from `tabTimesheet` where employee="{}" and start_date="{}"  """.format(doc.employee,doc.attendance_date),as_dict=1)
+		if len(emp_absent)!=0:
+			for i in  emp_absent:
+				frappe.db.sql(""" update `tabTimesheet`  set attendance_status="Absent"  where name="{}"  """.format(i['name']))
+			frappe.db.commit()
+
+@frappe.whitelist()
+def  nine_hours_validation(doc,method):
+	hours=doc.total_hours
+	if int(hours)>9:
+		frappe.throw("आपके 9 से ज्यादा घंटा हो गया है")
+
+
+
+@frappe.whitelist()
+def  work_order_start(doc,method):
+	if doc.work_order:
+		get_wo=frappe.get_doc("Work Order",doc.work_order)
+		if  get_wo.status=="Not Started":
+			frappe.throw("Work Order not started")
+
+
+
+
+
+
+@frappe.whitelist()
+def  check_today_total_hrs(doc,method):
+	if doc.shift_time=="General":
+		total_hours=frappe.db.sql(""" select sum(total_hours) as "total" from `tabTimesheet` where start_date="{}" and docstatus=1 and employee="{}"  """.format(utils.today(),doc.employee),as_dict=1)
+		if len(total_hours)!=0:
+			if int(total_hours[0]['total'])>9:
+				frappe.throw("आज के काम के घंटा पूरा हो गया है ")
+
+
+
+
+
+
+
+@frappe.whitelist()
+def  send_po_email():
+	sender=frappe.db.sql(""" email_id from `tabEmail Account` where always_use_account_email_id_as_sender=1 """)

@@ -1,0 +1,61 @@
+// Copyright (c) 2016, Frappe Technologies Pvt. Ltd. and contributors
+// For license information, please see license.txt
+/* eslint-disable */
+
+frappe.query_reports["Custom time sheet summary"] = {
+	"filters": [
+		{
+			fieldname: "employee",
+			label: __("Employee"),
+			fieldtype: "Link",
+			options: "Employee"
+		},
+		{
+                        fieldname: "project",
+                        label: __("Project"),
+                        fieldtype: "Link",
+                        options: "Project"
+                },
+
+		{
+			fieldname:"from_date",
+			label: __("From Date"),
+			fieldtype: "Date",
+			default:frappe.datetime.add_months(frappe.datetime.month_start(), -1),
+			reqd: 1,
+			"hidden":1
+		},
+		{
+			fieldname:"to_date",
+			label: __("To Date"),
+			fieldtype: "Date",
+			default:frappe.datetime.add_days(frappe.datetime.month_start(), -1),
+			reqd: 1,
+			"hidden": 1
+		},
+		{
+                        fieldname: "doctype",
+                        label: __("Source DocType"),
+                        fieldtype: "Select",
+                        options: "\nJob Card\nPattern\nDrawing\nProject\nTask\nSample\nEvents\nSales Order",
+			"default": " "
+			//"on_change":frappe.query_report.refresh()
+                },
+		{
+                        fieldname: "filter_based_on",
+                        label: __("Select Range"),
+                        fieldtype: "Select",
+                        options: "Today\nYesterday\nThis week\nLast week\nCurrent Month\nLast Month\nYear",
+                        "default":"Today"
+                        //"on_change":frappe.query_report.refresh()
+                },
+
+
+	],
+
+	"on_change": function(query_report){
+			//code that you want to execute on change
+			frappe.query_report.refresh();
+	}
+}
+

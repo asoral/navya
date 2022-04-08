@@ -24,6 +24,7 @@ frappe.ui.form.on('Pattern', {
 	},
 	refresh: function(frm){
 		// frm.set_df_property("file", "reqd", frm.doc.__islocal ? 0 : 1)
+		
 		if(frm.doc.__islocal!=1){
 			frm.add_custom_button(__("Add Sheet"), function() {
 				let fn = function(newdoc){

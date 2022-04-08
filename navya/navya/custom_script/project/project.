@@ -1,0 +1,114 @@
+
+
+frappe.ui.form.on('Project', {
+	refresh: function(frm) {
+        $('[data-doctype="Sales Order"]').find(".btn-new").on("click", function(){
+	        frappe.model.open_mapped_doc({
+				method: "navya.navya.custom_script.project.project.set_items_on_sales_order",
+				frm: cur_frm
+			})
+        });
+        $('[data-doctype="Material Request"]').find(".btn-new").on("click", function(){
+	        frappe.model.open_mapped_doc({
+				method: "navya.navya.custom_script.project.project.set_items_on_material_request",
+				frm: cur_frm
+			})
+        });
+		frm.set_query("suggested_fabric", "project_silhoutte", function(doc, cdt, cdn) {
+			return {
+				filters:  { 'item_group': 'Fabric'}
+			};
+		});
+		frm.set_query("buttons_and_trims", "project_silhoutte", function(doc, cdt, cdn) {
+			return {
+				filters:  { 'item_group': ['in',['Buckle', 'Button', 'Trim', 'Lace']]}
+			};
+		});
+
+		if(frm.doc.sales_order){
+			frm.set_value('project_name', frm.doc.customer+"-"+frm.doc.sales_order)
+		}
+
+	}
+});
+
+frappe.ui.form.on("Project Item Attribute", "attribute_choose", function(frm,cdt,cdn) {
+		let row = frappe.get_doc(cdt, cdn);
+		let vl=row['attribute']
+		var values_list=[]
+		frappe.call({
+			"method": "navya.utils.custom.attribute_list",
+ 			 args: {
+ 				  'values':vl
+				},
+				callback:function(r){
+						for (let i = 0; i < r.message.length; i++) {
+                                                    	values_list.push(r.message[i])
+                                                }
+							   
+					}
+			})
+                // your code here
+			let d = new frappe.ui.Dialog({
+   			 	title: 'Enter details',
+    				fields: [
+        			{
+                                	fieldtype: 'MultiSelectPills',
+                                	fieldname: 'add_to',
+                                	label: __("Add To"),
+                                	get_data: function(txt) {
+                                    
+                                        return  values_list
+                                }
+                        }
+		],
+		primary_action_label: 'Add',
+    			primary_action(values) {
+    		        	var all_val=values.add_to.toString()
+				//-------------------
+				let silvit=[]
+				if(cur_frm.doc.__islocal==undefined){
+        			let tb=cur_frm.doc.project_item_attribute
+        			//for(var i in tb){
+           				 silvit.push(row['attribute'])
+				//}
+				console.log(silvit,397)
+     				 let silvit_str=silvit.toLocaleString()
+        			//cur_frm.set_value('attribute_text',undefined)
+				if (cur_frm.doc.attribute_text==undefined){
+					var attr=row['attribute']
+				}else{
+					var attr=cur_frm.doc.attribute_text+","+row['attribute']
+				}
+        			 cur_frm.set_value('attribute_text',attr)
+					}
+				//---------------
+    		        	row['attribute_values']=all_val
+        				console.log(all_val);
+        			d.hide();
+    }
+});
+
+d.show();
+});
+
+//--------------------------------------------------------------
+frappe.ui.form.on('Project', {
+        	refresh(frm) {
+        	    frm.add_custom_button(__("Multiple Variants"), function() {
+					show_multiple_variants_dialog(frm);
+				}, __('Create'));
+        	}
+})
+
+
+
+function show_multiple_variants_dialog(frm){
+
+	alert('a')
+
+
+
+
+
+}

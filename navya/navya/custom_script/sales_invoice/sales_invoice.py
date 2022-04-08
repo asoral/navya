@@ -6,9 +6,9 @@ from frappe.model.naming import make_autoname
 from erpnext.accounts.utils import get_fiscal_year
 from frappe.model.document import Document
 
-@frappe.whitelist()
-def autoname(doc, method=None):
-	fy = get_fiscal_year()
-	start_year = fy.get('year_start_date').strftime("%y")
-	finish_year = fy.get('year_end_date').strftime("%y")
-	doc.name = make_autoname("SI-."+ start_year + "./." + finish_year + ".-.####")
+#@frappe.whitelist()
+#def autoname(doc, method=None):
+#	fy = get_fiscal_year()
+#	start_year = fy.get('year_start_date').strftime("%y")
+#	finish_year = fy.get('year_end_date').strftime("%y")
+#	doc.name = make_autoname("SI-."+ start_year + "./." + finish_year + ".-.####")

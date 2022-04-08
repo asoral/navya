@@ -1,0 +1,31 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "doc.mode_of_payment==\"Cheque\"",
+ "creation": "2022-03-22 19:03:40.947096",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Payment Entry",
+ "enabled": 1,
+ "event": "Save",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<b>Payment Entry has created for Cheque</b>\n<p>{{doc.paid_amount}}</p>",
+ "modified": "2022-03-22 20:21:50.803157",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Payment Cheque",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Managing Director"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "sender": "Admin",
+ "sender_email": "amita@navyacustom.com",
+ "subject": "Payment Cheque Due"
+}

@@ -1,0 +1,28 @@
+{
+ "attach_print": 0,
+ "channel": "WhatsApp",
+ "creation": "2022-01-24 19:57:34.228099",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Developer Forum",
+ "enabled": 1,
+ "event": "Save",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "hello hy sms notification doctype pardeep testing",
+ "modified": "2022-01-26 18:29:11.080747",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Whatsapp,sms",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Developer"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "twilio_number": "whatsapp sms"
+}

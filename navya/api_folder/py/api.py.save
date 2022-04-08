@@ -1,0 +1,51 @@
+import frappe
+from frappe.model.mapper import get_mapped_doc
+
+
+
+
+@frappe.whitelist()
+def fetch_item_in_sales_partner(source_name, target_doc=None):
+	from frappe.model.mapper import get_mapped_doc
+	def set_missing_values(source, target):
+		target.payment_order_type = "Sales Partner"
+		target.append('items', {
+			'sales_partner':source.name,
+		})
+
+	doclist = get_mapped_doc("Sales Partner", source_name,	{
+		"Sales Partner": {
+			"doctype": "Opportunity Item",
+			#"field_no_map": [
+			#	"company",
+			#	"payment_order_type",
+			#	"company_bank_account",
+			#	"bank",
+			#	"account"
+			#],
+
+		}
+	}, target_doc, set_missing_values)
+
+	return doclist
+
+
+
+@frappe.whitelist()
+def make_events_item(source_name, target_doc=None):
+	doclist = get_mapped_doc("Opportunity", source_name, {
+			"Opportunity": {
+				"doctype": "Events",
+				"validation": {
+					"docstatus": ["=", 0]
+				}
+			},
+			"Quotation Item": {
+				"doctype": "Event Child 2",
+				"field_map": {
+					"item_code": "item_code",
+					"qty": "qty"
+				},
+				"add_if_empty": Tr
+	frappe.log_error(source_name,"aaaa")
+	return doclist

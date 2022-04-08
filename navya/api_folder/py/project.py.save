@@ -1,0 +1,19 @@
+import frappe
+from erpnext.accounts.utils import get_fiscal_year
+from frappe.model.naming import make_autoname
+import  json
+from frappe.model.mapper import get_mapped_doc
+from frappe.utils import time_diff_in_hours,cint
+import frappe.desk.form.meta
+import frappe.desk.form.load
+from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
+
+
+
+@frappe.whitelist()
+def make_template_item_on_save(doc,method):
+	old_silvit=[]
+	old_attribute=[]
+	old_silvit=frappe.db.sql(""" select silhoutte from `tabProject Silhoutte` where parent="{}"  """.format(doc.name),as_dict=1)
+	old_siv=[i[]]
+	old_att=frappe.db.sql(""" select attribute_values from `tabProject Item Attribute` where parent="{}"  """.format(doc.name),as_dict=1)

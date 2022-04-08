@@ -9,7 +9,7 @@ class Pattern(Document):
 	def autoname(self):
 		if self.parent_pattern:
 			self.name = "S"+str(self.sheet_no)+'-'+self.parent_pattern
-			
+
 	def validate(self):
 		if self.parent_pattern:
 			parent_is_grp = frappe.get_value("Pattern", self.parent_pattern, "is_group")

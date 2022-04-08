@@ -1,0 +1,60 @@
+import frappe
+
+@frappe.whitelist()
+def  get_value_attribute(att=None):
+	values_list=[]
+	if  att!=None:
+		values=frappe.db.sql("""select * from `tabItem Attribute Value` where parent="{}"  """.format(att),as_dict=1)
+		for  v in  values:values_list.append(v['attribute_value'])
+
+	if values_list:
+		return  sorted(values_list)
+	else:
+		return []
+
+
+
+@frappe.whitelist()
+def  bom_copy(doc,method):
+	if  doc.variant_of:
+		get_bom_name=frappe.db.sql("""select name from `tabBOM` where item="{}"  limit 1  """.format(doc.variant_of),as_dict=1)
+		if len(get_bom_name)!=0:
+			get_bom=frappe.get_doc("BOM",get_bom_name[0]['name'])
+			get_dict=get_bom.as_dict()
+			get_dict['item']=doc.item_code
+			get_dict['item_name']=doc.item_name
+			bom = frappe.get_doc((get_dict))
+			bom.insert()
+
+
+
+@frappe.whitelist()
+def  check_pro_task(doc,method):
+	task=doc.time_logs[0].task
+	if task:
+		task_flag=frappe.db.sql(""" select project,item from `tabTask` where name="{}"  """.format(task),as_dict=1)
+		if  task_flag[0]['project']==None  or task_flag[0]['item']==None:
+			frappe.throw("टास्क मैं प्रोजेक्ट और आइटम  नहीं  है ")
+
+
+
+
+
+
+@frappe.whitelist()
+def  attribute_list(values=None):
+	all_values=[]
+	if values!=None:
+		data=frappe.db.sql(""" select attribute_value from `tabItem Attribute Value` where parent="{}"  """.format(values),as_dict=1)
+		if len(data)!=0:
+			for v in data:all_values.append(v['attribute_value'])
+
+
+	if all_values:
+		return  all_values
+
+@frappe.whitelist()
+def   set_project_name(doc,method):
+	if len(doc.project_item_attribute)!=0:
+		
+

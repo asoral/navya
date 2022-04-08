@@ -1,0 +1,166 @@
+import frappe
+from frappe.model.naming import make_autoname
+
+#fetch images from project to salees order
+@frappe.whitelist()
+def  fetch_images_so(doc,method):
+	""" fetch Images on Authorized"""
+	if len(doc.project_item)!=0 and doc.sales_order and doc.workflow_state=="Authorized":
+		print()
+		#get_sales_order=frappe.get_doc("Sales Order",doc.sales_order)
+		#for item in doc.project_item:
+		#	if item.image:
+		#		frappe.db.sql(""" UPDATE `tabSales Order Item` SET project_image="{}" where parent="{}" and item_code="{}"   """.format(item.image,doc.sales_order,item.item_code))
+		#frappe.db.commit()
+
+
+
+
+@frappe.whitelist()
+def  make_task_alteration(doc,method):
+	if doc.order_type=="Alteration":
+		if doc.alteration_sales:
+			if doc.alteration_sales[0].silhouette:
+				make_task = frappe.get_doc({
+					'doctype': 'Task',
+					'subject':doc.alteration_sales[0].silhouette,
+					"alteration_sales":doc.name
+
+                })
+				make_task.insert()
+			else:
+				frappe.throw("Please Select Alteration")
+		else:
+			frappe.throw("Please Select Alteration")
+
+
+
+
+
+@frappe.whitelist()
+def  update_patterns_all(doc,method):
+	if doc.item_code and doc.patterns:
+		item_doc=frappe.get_doc("Item",doc.item_code)
+		item_doc.child_patterns=[]
+		for pttren  in doc.patterns:
+			if  pttren.is_approved==1:
+				row =item_doc.append('child_patterns', {})
+				row.created_on=pttren.created_on
+				row.is_approved=pttren.is_approved
+				row.pattern_attachment=pttren.pattern_attachment
+				row.pattern_name=pttren.pattern_name
+		item_doc.save()
+
+
+
+
+
+@frappe.whitelist()
+def  make_pattren_from_variant(doc,method):
+	if not doc.variant_of:
+		return
+	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of},fields = ['name','sheet_no'])
+	variant_exits_sheet=[]
+	#frappe.logger().debug(f"variant_exits_sheet--------------- {variant_exits_sheet}")
+	if check_pattern_template:
+		sheet_no_temp=[num for num in range(1,len(check_pattern_template)+1)]
+		for sheet_num in sheet_no_temp:
+			sheet_exits_variant=frappe.get_all('Pattern', filters ={'item_code':doc.item_code,'sheet_no':sheet_num},fields = ['project','sheet_no'])
+			if not sheet_exits_variant:
+				frappe.logger().debug(f"jjjjjjjjjjjjjjjjjjjj---------- {sheet_num}")
+				variant_exits_sheet.append(sheet_num)
+		frappe.logger().debug(f"qqqqqqqqqqq---------- {variant_exits_sheet}")
+		if variant_exits_sheet:
+			frappe.logger().debug(f"ttttttttttttt--------------- {variant_exits_sheet}")
+			for sheet_no in variant_exits_sheet:
+				frappe.logger().debug(f"ssssssssss---------- {sheet_no}")
+				make_pattern= frappe.get_doc({
+					'doctype': 'Pattern',
+					'item_code':doc.item_code,
+					"sheet_no":sheet_no,
+					"naming_series":check_pattern_template[0]['name']+"-"
+				})
+				approved_img=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no},fields = ['name','pattern_image'])
+				if approved_img:
+					make_pattern.set('pattern_image',approved_img[0]['pattern_image'])
+				make_pattern.insert()
+	else:
+		if doc.variant_of:
+			frappe.msgprint("Please create Pattern for Template")
+
+
+
+@frappe.whitelist()
+def  update_po_amount(doc,method):
+	doc.order_amount=0
+	doc.petty_amount=0
+	to_bill_and_received=frappe.db.sql(""" select sum(grand_total) as total from  `tabPurchase Order` where status="To Receive and Bill" """,as_dict=1)
+	to_bill_and_received_total=int(to_bill_and_received[0]['total'])
+	from erpnext.accounts.utils import get_balance_on
+	petty_account=frappe.db.sql("""select name from `tabAccount` where account_type="Cash" and company="NAVYA" and parent_account="1102020000 - Cash on Hand - NAVYA" and root_type="Asset" and account_name="Petty Cash"   """,as_dict=1)
+	petty_account_name=petty_account[0]['name']
+	account_balance = get_balance_on(petty_account_name)
+	doc.db_set("order_amount",to_bill_and_received_total, update_modified=False)
+	doc.db_set("petty_amount",int(account_balance), update_modified=False)
+	return {
+			"value":account_balance,
+			"Petty Cash": "Petty cash"
+		}
+
+
+
+
+@frappe.whitelist()
+def  petty_amount():
+	from erpnext.accounts.utils import get_balance_on
+	petty_account=frappe.db.sql("""select name from `tabAccount` where account_type="Cash" and company="NAVYA" and parent_account="1102020000 - Cash on Hand - NAVYA" and root_type="Asset" and account_name="Petty Cash"   """,as_dict=1)
+	petty_account_name=petty_account[0]['name']
+	account_balance = get_balance_on(petty_account_name)
+	return {
+			"value":account_balance,
+			"fieldtype": "Currency"	
+		}
+
+
+
+
+
+@frappe.whitelist()
+def  update_patterns_job(doc,method):
+	if doc.item_code and doc.patterns and doc.sheet_no==1:
+		job_list=frappe.get_all('Job Card', filters= {"production_item":doc.item_code,"status":["!=","Completed"]},fields=['name'])
+		if job_list:
+			for job_card in  job_list:
+				jc_doc=frappe.get_doc("Job Card",job_card['name'])
+				jc_doc.child_patterns=[]
+				for pttren  in doc.patterns:
+					if  pttren.is_approved==1:
+						row =jc_doc.append('child_patterns', {})
+						row.created_on=pttren.created_on
+						row.is_approved=pttren.is_approved
+						row.pattern_attachment=pttren.pattern_attachment
+						row.pattern_name=pttren.pattern_name
+				jc_doc.save()
+
+
+
+
+
+
+@frappe.whitelist()
+def  sheet_no_validate(doc,method):
+	exists_sheet=frappe.get_all('Pattern', filters ={'item_code':doc.item_code,'sheet_no':doc.sheet_no},fields = ['name'])
+	if exists_sheet:
+		frappe.throw('Sheet no Already exists for Item')
+
+
+
+
+#sales invoice automane
+@frappe.whitelist()
+def auto_name_si(doc,method):
+        fy = get_fiscal_year()
+        start_year = fy.get('year_start_date').strftime("%y")
+        finish_year = fy.get('year_end_date').strftime("%y")
+        doc.name = make_autoname("SI-"+ start_year + "/" + finish_year + "-.####")
+

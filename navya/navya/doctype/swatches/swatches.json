@@ -34,8 +34,12 @@
   "custodian",
   "supplier",
   "supplier_address",
+  "supplier_addds",
   "supplier_contact",
   "supplier_contact_image",
+  "section_e_section",
+  "swatch_production",
+  "swatch_sample",
   "section_break_32",
   "amended_from",
   "lft",
@@ -129,16 +133,19 @@
   {
    "fieldname": "rate",
    "fieldtype": "Currency",
+   "hidden": 1,
    "label": "Rate"
   },
   {
    "fieldname": "qty",
    "fieldtype": "Float",
+   "hidden": 1,
    "label": "MOQ"
   },
   {
    "fieldname": "total_amount",
    "fieldtype": "Currency",
+   "hidden": 1,
    "label": "Total Amount",
    "read_only": 1
   },
@@ -289,14 +296,37 @@
   {
    "fieldname": "supplier_address",
    "fieldtype": "Small Text",
-   "label": "Supplier Address"
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "supplier_addds",
+   "fieldtype": "Link",
+   "label": "Supplier Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "swatch_sample",
+   "fieldtype": "Table",
+   "label": "Swatch Sample",
+   "options": "Swatch Child"
+  },
+  {
+   "fieldname": "swatch_production",
+   "fieldtype": "Table",
+   "label": "Swatch Production",
+   "options": "Swatch Child"
+  },
+  {
+   "fieldname": "section_e_section",
+   "fieldtype": "Section Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
  "max_attachments": 7,
- "modified": "2021-11-27 10:58:32.038089",
+ "modified": "2021-12-08 14:32:50.873306",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Swatches",

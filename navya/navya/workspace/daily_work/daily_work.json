@@ -1,0 +1,44 @@
+{
+ "category": "Modules",
+ "charts": [],
+ "creation": "2022-01-13 10:32:12.510030",
+ "developer_mode_only": 0,
+ "disable_user_customization": 0,
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "extends_another_page": 0,
+ "hide_custom": 0,
+ "idx": 0,
+ "is_default": 0,
+ "is_standard": 1,
+ "label": "Daily Work",
+ "links": [],
+ "modified": "2022-01-13 10:32:12.510030",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Daily Work",
+ "owner": "pawasthy11@gmail.com",
+ "pin_to_bottom": 0,
+ "pin_to_top": 0,
+ "shortcuts": [
+  {
+   "doc_view": "List",
+   "label": "Job Card",
+   "link_to": "Job Card",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Task",
+   "link_to": "Task",
+   "type": "DocType"
+  },
+  {
+   "doc_view": "List",
+   "label": "Pattern",
+   "link_to": "Pattern",
+   "type": "DocType"
+  }
+ ],
+ "shortcuts_label": "Daily Task"
+}
