@@ -2,7 +2,7 @@
 from __future__ import unicode_literals
 from . import __version__ as app_version
 from frappe.auth import LoginManager
-from navya.utils.login import SetLoginManager
+#from navya.utils.login import SetLoginManager
 
 app_name = "navya"
 app_title = "Navya"
@@ -332,7 +332,7 @@ override_doctype_class = {
 }
 
 
-LoginManager.set_user_info=SetLoginManager.set_user_info
+#LoginManager.set_user_info=SetLoginManager.set_user_info
 
 website_context = {
     "favicon": "/files/Navya logo 400.jpg",
