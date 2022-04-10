@@ -8303,7 +8303,7 @@
   "doctype_or_field": "DocField",
   "field_name": "project_name",
   "modified": "2022-04-10 21:14:17.424893",
-  "name": "Project-project_name-unique",
+  "name": "Project-project_name-bold",
   "parent": null,
   "parentfield": null,
   "parenttype": null,
