@@ -96,7 +96,7 @@ d.show();
 
 
 //--------------start multivariant pop up code
-
+/*
 
 frappe.provide("erpnext.item");
 
@@ -296,6 +296,7 @@ function get_selected_attributes() {
 
 //----------end  multivarint code------------------------------------------
 
+*/
 
 
 
