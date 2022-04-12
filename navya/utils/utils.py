@@ -496,6 +496,8 @@ def stock_from_events(source_name, target_doc=None):
 def events_table_images(project=None):
 	table_1="Table No.1"
 	table_2="Table No.2"
+	table_3="Table No.3"
+	table_3_list=frappe.db.sql("""select item_code from `tabEvent Item` where parent="{}" and parenttype="Events"  """.format(project),as_list=1)
 	table_1_list=frappe.db.sql("""select item_code from `tabEvent Item` where parent="{}" and parenttype="Events"  """.format(project),as_list=1)
 	table_2_list=frappe.db.sql("""select item_code from `tabEvent Child 2` where parent="{}" and parenttype="Events"  """.format(project),as_list=1)
 	if table_1 and len(table_1_list)!=0:
@@ -532,6 +534,33 @@ def events_table_images(project=None):
 							disp_4.insert()
 
 
+	if table_3 and len(table_3_list)!=0:
+		frappe.logger().debug(f"table_3...{table_3_list}")
+		if (table_3_list)!=0:
+			table_3_item= [item for sublist in table_3_list for item in sublist]
+			if len(table_3_item)==1:
+				if table_3_item[0]!=None:
+					table_3_item.append(table_3_item[0])
+			table_3_item= [i for i in table_3_item if i]
+			project_list=frappe.db.sql(""" select name,file_url,attached_to_doctype,attached_to_name from `tabFile` where attached_to_doctype in ("Item") and attached_to_name in {}  """.format(tuple(table_3_item)),as_dict=1)
+			if len(project_list)!=0:
+				frappe.logger().debug(f"project_list atble 3...{project_list}")
+				for project_img in project_list:
+					if project_img ['attached_to_doctype']=="Item":
+						#print('alone_5')
+						check_imges=frappe.db.sql("""select name from `tabImage View` where image="{}" and item="{}" and doctypes="Events" """.format(project_img['file_url'],project_img['attached_to_name']),as_dict=1)
+						if len(check_imges)==0:
+							#print("alone_3")
+							disp_7 = frappe.get_doc({
+								'doctype': 'Image View',
+								'doctypes':"Events",
+								"image":project_img['file_url'],
+								"item":project_img['attached_to_name'],
+								"event":project,
+								"events":"Table No.3",
+                                                                "fid":project_img['name']
+							})
+							disp_7.insert()
 	if table_2 and len(table_2_list)!=0:
 		frappe.logger().debug(f"table_2...{table_2_list}")
 		if (table_2_list)!=0:
@@ -539,7 +568,7 @@ def events_table_images(project=None):
 			if len(table_2_item)==1:
 				if table_2_item[0]!=None:
 					table_2_item.append(table_2_item[0])
-			table_2_item=res = [i for i in table_2_item if i]
+			table_2_item= [i for i in table_2_item if i]
 			project_list=frappe.db.sql(""" select name,file_url,attached_to_doctype,attached_to_name from `tabFile` where attached_to_doctype in ("Item") and attached_to_name in {}  """.format(tuple(table_2_item)),as_dict=1)
 			if len(project_list)!=0:
 				frappe.logger().debug(f"project_list atble 2...{project_list}")
@@ -559,6 +588,8 @@ def events_table_images(project=None):
                                                                 "fid":project_img['name']
 							})
 							disp_5.insert()
+
+
 
 
 
