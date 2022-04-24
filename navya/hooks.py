@@ -44,6 +44,10 @@ fixtures = [
 
 
 	},
+        {
+                "dt": "DocType Link"
+        },
+
 	{
 		"dt": "Client Script"
 		#'filters': [['dt', 'in', ['Stock Entry', 'Warehouse',
@@ -174,11 +178,11 @@ doc_events = {
 
            "before_insert":["navya.utils.utils.update_employee_jobcard","navya.utils.utils.fetch_job_card","navya.utils.api.rename_job_card_emp"],
          "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
-          "after_insert":["navya.utils.api.sheet_wise_pt_in_jc"],
-          "before_submit":["navya.utils.timesheet.completed_qty_jc"],
-          "on_submit":["navya.utils.api.check_to_time_jc"],
-        "validate":["navya.utils.api.check_to_time_jc_flag"],
-        "before_save":["navya.api_folder.py.api.timesheet_overlap_from"],
+          "validate":["navya.utils.api.sheet_wise_pt_in_jc"],
+          #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
+         "before_submit":["navya.utils.timesheet.completed_qty_jc"],
+        #"validate":["navya.utils.api.check_to_time_jc_flag"],
+        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.timesheet_overlap_from","navya.api_folder.py.api.wo_sequence_check_jc"],
             
 
             },
@@ -187,7 +191,8 @@ doc_events = {
     
             },
         "Work Order":{
-                "before_insert": "navya.utils.utils.fetch_custom_attributes"
+                "before_insert": "navya.utils.utils.fetch_custom_attributes",
+                "after_insert":["navya.api_folder.py.api.date_sub_work_order"],
 
             },
 
@@ -199,6 +204,7 @@ doc_events = {
             },
             "BOM":{
                 "before_insert":["navya.utils.utils.bom_save_on_project"],
+                "before_submit":["navya.api_folder.py.api.check_pattern_stage"],
                 "on_update":["navya.utils.api.make_item_price","navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
 
             },
@@ -219,7 +225,7 @@ doc_events = {
 
                 },
             "Item":{
-                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
+                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.api.photo_shop_create"],
                    #"validate":["navya.utils.custom.bom_copy"],
 
                 },

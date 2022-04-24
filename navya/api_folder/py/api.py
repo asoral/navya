@@ -3,6 +3,7 @@ from frappe.model.mapper import get_mapped_doc
 import json
 from erpnext.controllers.item_variant import  create_multiple_variants
 from  erpnext.selling.doctype.sales_order.sales_order import  make_work_orders
+from frappe.utils import getdate, add_days, add_years, cstr
 
 
 @frappe.whitelist()
@@ -54,21 +55,25 @@ def timesheet_overlap_from_js(from_time=None):
 def timesheet_overlap_from(doc,method):
 	from frappe import utils
 	today_date=utils.today()
+	if len(doc.employee)==0:
+		frappe.throw("Please Select Any employee")
+
+	if doc.get("__islocal") or len(doc.time_logs)==1:
+		return
 	if len(doc.time_logs)!=0 and len(doc.employee)!=0:
 		emp=doc.employee[0].employee
-		for i in doc.time_logs:
-			if not i.to_time:
-				ts=frappe.db.sql("""select  parent from `tabTimesheet Detail` where "{}" between from_time and to_time and parent in (select name from `tabTimesheet` where employee="{}" and start_date="{}" ) """.format(i.from_time,emp,today_date),as_dict=1)
-				if len(ts)!=0:
-					ts_name=frappe.get_doc("Timesheet",ts[0]['parent'])
-					if ts_name.employee==emp:
-						msg="From Time वरलैप  है Timesheet के साथ - {}".format(ts[0]['parent'])
-						frappe.throw(msg)
-				else:
-					jslg=frappe.db.sql("""select parent from `tabJob Card Time Log` where "{}" between from_time and to_time  and employee IS NOT NULL and employee="{}"   """.format(i.from_time,emp),as_dict=1)
-					if len(jslg)!=0:
-						msg="From Time  ओवरलैप  है Job Card के साथ  - {}".format(jslg[0]['parent'])
-						frappe.throw(msg)
+		for_time=doc.time_logs[len(doc.time_logs)-1].from_time
+		ts=frappe.db.sql("""select  parent from `tabTimesheet Detail` where job_card!="{}" and "{}" between from_time and to_time and parent in (select name from `tabTimesheet` where employee="{}" and start_date="{}" ) """.format(doc.name,for_time,emp,today_date),as_dict=1)
+		if len(ts)!=0:
+			ts_name=frappe.get_doc("Timesheet",ts[0]['parent'])
+			if ts_name.employee==emp:
+				msg="From Time वरलैप  है Timesheet के साथ - {}".format(ts[0]['parent'])
+				frappe.throw(msg)
+		else:
+			jslg=frappe.db.sql("""select parent from `tabJob Card Time Log`  where parent!="{}" and "{}" between from_time and to_time  and employee IS NOT NULL and employee="{}"   """.format(doc.name,for_time,emp),as_dict=1)
+			if len(jslg)!=0:
+				msg="From Time  ओवरलैप  है Job Card के साथ  - {}".format(jslg[0]['parent'])
+				frappe.throw(msg)
 							
 @frappe.whitelist()
 def set_item_type(doc,method):
@@ -189,3 +194,66 @@ def make_work_orders(items, sales_order, company, project=None):
 		out.append(work_order)
 
 	return [p.name for p in out]
+
+
+
+
+
+
+@frappe.whitelist()
+def  date_sub_work_order(doc,method):
+	if doc.expected_delivery_date:
+		new_date=add_days(doc.expected_delivery_date,-2)
+		doc.set("expected_delivery_date",new_date)
+
+
+
+
+
+
+
+
+
+
+@frappe.whitelist()
+def  photo_shop_create(doc,method):
+	if doc.project:
+		ps = frappe.get_doc(dict(doctype='Photo Shoot',
+			item_code=doc.name,
+			photo_shoot_name=doc.item_name
+		)).insert()
+
+
+@frappe.whitelist()
+def  check_pattern_stage(doc,method):
+	if doc.default_pattern:
+		pt=frappe.get_doc("Pattern",doc.default_pattern)
+		if pt.workflow_state!="Approved":
+			frappe.throw("Please Approved Pattern First")
+
+
+
+
+
+
+
+
+
+@frappe.whitelist()
+def  wo_sequence_check_jc(doc,method):
+	if doc.get("__islocal"):
+		return
+	op=[]
+	if doc.operation and doc.work_order:
+		wc=frappe.get_doc("Work Order",doc.work_order)
+		for i in wc.operations:
+			op.append(i.operation)
+	if op.index(doc.operation)==0:
+		return
+	else:
+		idx=op.index(doc.operation)-1
+		op_name=op[idx]
+		flag=frappe.db.sql(""" select parent from `tabWork Order Operation` where operation="{}" and completed_qty!=1 and parent="{}"  """.format(op_name,doc.work_order),as_dict=1)
+		if len(flag)!=0:
+			#mgs="{},पहले ये complete होगा ".format(op_name)
+			frappe.throw("{},पहले ये complete होगा ".format(op_name))

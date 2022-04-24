@@ -3,6 +3,7 @@ from frappe.model.naming import make_autoname
 from frappe.utils import time_diff_in_hours
 from frappe.utils import today
 from frappe.utils import now
+from frappe import _, scrub
 
 
 #fetch images from project to salees order
@@ -345,6 +346,9 @@ def  check_to_time(doc,method):
 
 @frappe.whitelist()
 def  sheet_wise_pt_in_jc(doc,method):
+	if doc.get("__islocal"):
+		return
+
 	sheet_all=frappe.db.sql(""" select name,pattern_image,sheet_no from `tabPattern`  where item_code="{}"  """.format(doc.production_item),as_dict=1)
 	if sheet_all:
 		for  sheet in  sheet_all:
@@ -362,13 +366,13 @@ def  sheet_wise_pt_in_jc(doc,method):
 				if doc.operation=="Cutting":
 					doc.set("sheet_no",sheet['pattern_image'])
 				if doc.operation=="Marking":
-					 doc.set("sheet_n",sheet['pattern_image'])
+					 doc.set("sheet_no",sheet['pattern_image'])
 
 			elif sheet['pattern_image']!=None  and  sheet['sheet_no']==3:
 				if doc.operation=="Stitching":
-					doc.set("sheet_n",sheet['pattern_image'])
+					doc.set("sheet_no",sheet['pattern_image'])
 				if doc.operation=="Alteration":
-					doc.set("sheet_n",sheet['pattern_image'])
+					doc.set("sheet_no",sheet['pattern_image'])
 
 			elif sheet['pattern_image']!=None  and  sheet['sheet_no']==4:
 				if doc.operation=="Block Print":
@@ -517,14 +521,17 @@ def  check_to_time_jc(doc,method):
 def  check_to_time_jc_flag(doc,method):
 	if len(doc.employee)!=0:
 		doc.set("employeee",doc.employee[0].employee)
-	if doc.time_logs:
-		#if doc.time_logs[len(doc.time_logs)-1].to_time==None:
+	if doc.get("__islocal"):
+		return
 
+	if doc.time_logs and len(doc.employee)!=0:
 		if len(doc.time_logs)>1:
-			get_time=doc.time_logs[len(doc.time_logs)-1].from_time
-			flags=frappe.db.sql("""select parent from `tabJob Card Time Log` where parent!="{}"  and "{}" between from_time and to_time and employee="{}"  """.format(doc.name,get_time,doc.employeee),as_dict=1)
+			flags=frappe.db.sql("""select parent from `tabJob Card Time Log` where parent!="{}" and to_time is null and from_time is not null  and  employee="{}"  """.format(doc.name,doc.employee[0].employee),as_dict=1)
 			if not doc.get("__islocal") and len(flags)!=0 and "Managing Director" not  in frappe.get_roles(frappe.session.user):
-				frappe.throw("टास्क टाइम  ओवरलैप  हो  रहा  है ")
+				frappe.throw(_(" {}: एक Job card आपका  पहले  से चल  रहा  है ").format(flags[0]["parent"]))
+		ts_run=frappe.db.sql("""select  parent from `tabTimesheet Detail` where from_time is not null and to_time is null and parent in (select name from `tabTimesheet` where employee="{}") """.format(doc.employee[0].employee),as_dict=1)
+		if len(ts_run)!=0:
+			frappe.throw(_(" {}: एक Timesheet आपका  पहले  से चल  रहा  है  ").format(ts_run[0]["parent"]))
 
 
 

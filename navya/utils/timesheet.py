@@ -191,16 +191,19 @@ def salary_slip_days_validate_12(doc,method):
 
 @frappe.whitelist()
 def completed_qty_jc(doc,method):
-	not_updated=[]
-	for i in doc.time_logs:
-		if i.completed_qty==1:
-			not_updated.append('not update')
-	if len(not_updated)==0:
+	#frappe.throw("aaa")
+	if doc.total_completed_qty==0:
+		#frappe.throw("aa")
 		for idx in doc.time_logs:
-			if doc.time_logs[-1].idx==idx.idx:
-				idx.db_set("completed_qty",1, update_modified=False)
-				doc.set("status","Completed")
+			if len(doc.time_logs)==idx.idx and not idx.to_time:
+				frappe.throw("Check last row of time logs Table")
+			if len(doc.time_logs)==idx.idx:
+				idx.db_set("completed_qty",doc.for_quantity, update_modified=False)
+				#doc.set("status","Completed")
+				doc.db_set("status","Completed", update_modified=False)
 				wo=frappe.get_doc("Work Order",doc.work_order)
 				for i in  wo.operations:
 					if doc.operation==i.operation:
-						i.db_set("completed_qty",1, update_modified=False)
+						i.db_set("completed_qty",doc.for_quantity, update_modified=False)
+
+		doc.set("total_completed_qty",doc.for_quantity)
