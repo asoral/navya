@@ -525,13 +525,16 @@ def  check_to_time_jc_flag(doc,method):
 		return
 
 	if doc.time_logs and len(doc.employee)!=0:
+		frappe.logger().debug(f"pppppppppppppppppppppppp ")
 		if len(doc.time_logs)>1:
-			flags=frappe.db.sql("""select parent from `tabJob Card Time Log` where parent!="{}" and to_time is null and from_time is not null  and  employee="{}"  """.format(doc.name,doc.employee[0].employee),as_dict=1)
-			if not doc.get("__islocal") and len(flags)!=0 and "Managing Director" not  in frappe.get_roles(frappe.session.user):
-				frappe.throw(_(" {}: एक Job card आपका  पहले  से चल  रहा  है ").format(flags[0]["parent"]))
+			frappe.logger().debug(f"pppppppppppppppppppppppp {doc.employee[0].employee}")
+			flags=frappe.db.sql("""select parent from `tabJob Card Time Log` where parent!="{}" and   to_time is null and from_time is not null  and  employee="{}" and parent in (select name from `tabJob Card` where status!="Completed")  """.format(doc.name,doc.employee[0].employee),as_dict=1)
+			frappe.logger().debug(f"pppppppppppppppppppppppp1233  {flags} ")
+			if not doc.get("__islocal") and len(flags)!=0:
+				frappe.throw(_("पहले Job Card Number {} को बंद कीजिए").format(flags[0]["parent"]))
 		ts_run=frappe.db.sql("""select  parent from `tabTimesheet Detail` where from_time is not null and to_time is null and parent in (select name from `tabTimesheet` where employee="{}") """.format(doc.employee[0].employee),as_dict=1)
 		if len(ts_run)!=0:
-			frappe.throw(_(" {}: एक Timesheet आपका  पहले  से चल  रहा  है  ").format(ts_run[0]["parent"]))
+			frappe.throw(_("पहले Timesheet  {} को बंद कीजिए ").format(ts_run[0]["parent"]))
 
 
 

@@ -2,7 +2,8 @@
     "js/navay.min.js": [
        "public/js/custom_stock_cpntroller.js",
        "public/js/queries.js",
-       "public/js/customer_quick_entry.js"
+       "public/js/customer_quick_entry.js",
+       "api_folder/js/work_order_calendar.js"
 
     ]
 }

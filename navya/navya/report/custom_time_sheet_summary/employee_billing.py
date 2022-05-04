@@ -36,6 +36,13 @@ def get_columns():
                         "width": 150
                 },
                 {
+                    "label": _("Extra Time"),
+                    "fieldtype": "Data",
+                    "fieldname": "extra_time",
+                    "width": 150
+
+                },
+                {
                         "label": _("Project"),
                         "fieldtype": "Link",
                         "options":"Project",
@@ -260,7 +267,7 @@ def get_timesheets(filters):
 			record_filters.append(["sample", "is",'set'])
 			#timesheets = frappe.get_all("Timesheet", filters=record_filters, fields=["employee", "employee_name", "name","sample"])
 
-	timesheets = frappe.get_all("Timesheet", filters=record_filters, fields=["employee","item", "employee_name", "name","task","task_name",'event_name','job_card','drawing','pattern','sample','sales_order'])
+	timesheets = frappe.get_all("Timesheet", filters=record_filters, fields=["employee","item", "employee_name", "name","task","task_name",'event_name','job_card','drawing','pattern','sample','sales_order','extra_time'])
 	frappe.logger().debug(f"hello 1 {timesheets}")
 	timesheet_map = frappe._dict()
 	for d in timesheets:

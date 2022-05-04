@@ -45,9 +45,67 @@ def word_order_completed(wc=None):
 					emp=jc.employee[0].employee
 					tb=[{"from_time":f,"to_time":t,"completed_qty":jc.for_quantity}]	
 					jc.set("time_logs",tb)
-					jc.save()				
+					jc.save()
+					jc.submit()			
 
 				jc.db_set("total_completed_qty",jc.for_quantity, update_modified=False)
 				jc.db_set("status","Completed", update_modified=False)
 				frappe.db.commit()
+
+
+
+
+
+
+@frappe.whitelist()
+def completed_job_Cardisy(jc=None):
+	print(jc)
+	return 
+	check_type=type(jc)
+	if check_type!="list":
+
+		if jc:
+			jcdoc=frappe.get_doc("Job Card",jc)
+			for i in jcdoc.time_logs:
+				if len(jcdoc.time_logs)==i.idx:
+					i.db_set("completed_qty",jcdoc.for_quantity, update_modified=False)
+					wk=frappe.get_doc("Work Order",jcdoc.work_order)
+					for j in wk.operations:
+						if jcdoc.operation==j.operation:
+							j.db_set("completed_qty",jcdoc.for_quantity, update_modified=False)
+
+
+			jcdoc.db_set("total_completed_qty",jcdoc.for_quantity, update_modified=False)
+			jcdoc.db_set("status","Completed", update_modified=False)
+			frappe.db.commit()
+
+
+	if check_type=="list":
+		if jc:
+			for k in jc:
+				jcdoc=frappe.get_doc("Job Card",k)
+				if len(jcdoc.time_logs)!=0:
+					for i in jcdoc.time_logs:
+						if len(jcdoc.time_logs)==i.idx:
+							i.db_set("completed_qty",jcdoc.for_quantity, update_modified=False)
+							wk=frappe.get_doc("Work Order",jcdoc.work_order)
+							for j in wk.operations:
+								if jcdoc.operation==j.operation:
+									j.db_set("completed_qty",jcdoc.for_quantity, update_modified=False)
+				else:
+					p=str(jcdoc.posting_date)
+					f=p+" "+"09:04:00"
+					t=p+" "+"09:08:00"
+					emp=jcdoc.employee[0].employee
+					tb=[{"from_time":f,"to_time":t,"completed_qty":jcdoc.for_quantity}]
+					jcdoc.set("time_logs",tb)
+					jcdoc.save()
+
+
+				jcdoc.db_set("total_completed_qty",jcdoc.for_quantity, update_modified=False)
+				jcdoc.db_set("status","Completed", update_modified=False)
+				frappe.db.commit()
+
+
+
 

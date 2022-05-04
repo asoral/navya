@@ -69,7 +69,7 @@ def  check_pro_task(doc,method):
 	if len(doc.time_logs)!=0:
 		task=doc.time_logs[0].task
 		if task:
-			task_flag=frappe.db.sql(""" select project,item from `tabTask` where name="{}"  """.format(task),as_dict=1)
+			task_flag=frappe.db.sql(""" select project,item from `tabTask` where name="{}" and without_project=0  """.format(task),as_dict=1)
 			if len(task_flag)!=0:
 				if  task_flag[0]['item']==None and "Managing Director" not  in frappe.get_roles(frappe.session.user):
 					frappe.throw("टास्क मैं प्रोजेक्ट और आइटम  नहीं  है ")

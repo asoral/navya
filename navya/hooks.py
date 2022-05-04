@@ -91,7 +91,11 @@ doctype_list_js = {
 
         }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
-# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+doctype_calendar_js = {
+
+               "Work Order" :"api_folder/js/work_order_calendar.js"
+
+            }
 
 # Home Pages
 # ----------
@@ -152,6 +156,7 @@ doc_events = {
                 "after_insert":["navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc"],
                 "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project"],
 	},
+        #"validate":["navya.utils.api.set_shift_type"],
         "Scheduled Timer":{
 
                 "validate":["navya.utils.timesheet.make_timesheet_scheduled_timer"],
@@ -172,7 +177,8 @@ doc_events = {
         },
         "Sales Order":{
             "after_insert":["navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
-            "on_submit":["navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so"]
+            "on_submit":["navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so"],
+            "on_update":["navya.api_folder.py.api.update_delivery_date_work_order"]
         },
         "Job Card":{
 
@@ -180,9 +186,9 @@ doc_events = {
          "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
           "validate":["navya.utils.api.sheet_wise_pt_in_jc"],
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
-         "before_submit":["navya.utils.timesheet.completed_qty_jc"],
+         "before_submit":["navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
         #"validate":["navya.utils.api.check_to_time_jc_flag"],
-        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.timesheet_overlap_from","navya.api_folder.py.api.wo_sequence_check_jc"],
+        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc"],
             
 
             },
@@ -204,8 +210,8 @@ doc_events = {
             },
             "BOM":{
                 "before_insert":["navya.utils.utils.bom_save_on_project"],
-                "before_submit":["navya.api_folder.py.api.check_pattern_stage"],
-                "on_update":["navya.utils.api.make_item_price","navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
+                "before_submit":["navya.api_folder.py.api.check_pattern_stage","navya.utils.api.make_item_price"],
+                "on_update":["navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
 
             },
             "Photo Shoot":{
@@ -299,7 +305,11 @@ scheduler_events = {
                 ],
                 "5 0 * * *":[
                         "navya.utils.custom.send_email_pi"
-                    ]
+                    ],
+                "5 01 * * *":[
+                        "navya.api_folder.py.api.submit_timesheet_doc"
+
+                ]
 
 
 

@@ -7699,39 +7699,5 @@
   "property_type": "Text",
   "row_name": null,
   "value": "MAT-PAC-.YYYY.-"
- },
- {
-  "default_value": null,
-  "doc_type": "Sales Order",
-  "docstatus": 0,
-  "doctype": "Property Setter",
-  "doctype_or_field": "DocField",
-  "field_name": "naming_series",
-  "modified": "2022-04-23 16:56:15.215410",
-  "name": "Sales Order-naming_series-options",
-  "parent": null,
-  "parentfield": null,
-  "parenttype": null,
-  "property": "options",
-  "property_type": "Text",
-  "row_name": null,
-  "value": "SAL-ORD-.YYYY.-\nTesting-.####.-"
- },
- {
-  "default_value": null,
-  "doc_type": "Sales Order",
-  "docstatus": 0,
-  "doctype": "Property Setter",
-  "doctype_or_field": "DocField",
-  "field_name": "naming_series",
-  "modified": "2022-04-23 16:56:15.300784",
-  "name": "Sales Order-naming_series-default",
-  "parent": null,
-  "parentfield": null,
-  "parenttype": null,
-  "property": "default",
-  "property_type": "Text",
-  "row_name": null,
-  "value": "SAL-ORD-.YYYY.-"
  }
 ]

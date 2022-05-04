@@ -1,6 +1,7 @@
 import frappe
 from frappe.model.mapper import get_mapped_doc
 import json
+from frappe import _, throw
 from erpnext.controllers.item_variant import  create_multiple_variants
 from  erpnext.selling.doctype.sales_order.sales_order import  make_work_orders
 from frappe.utils import getdate, add_days, add_years, cstr
@@ -67,14 +68,13 @@ def timesheet_overlap_from(doc,method):
 		if len(ts)!=0:
 			ts_name=frappe.get_doc("Timesheet",ts[0]['parent'])
 			if ts_name.employee==emp:
-				msg="From Time वरलैप  है Timesheet के साथ - {}".format(ts[0]['parent'])
-				frappe.throw(msg)
+				#msg="From Time वरलैप  है Timesheet के साथ - {}".format(ts[0]['parent'])
+				frappe.throw("Timesheet Overlap : {}".format(ts[0]['parent']))
 		else:
 			jslg=frappe.db.sql("""select parent from `tabJob Card Time Log`  where parent!="{}" and "{}" between from_time and to_time  and employee IS NOT NULL and employee="{}"   """.format(doc.name,for_time,emp),as_dict=1)
 			if len(jslg)!=0:
-				msg="From Time  ओवरलैप  है Job Card के साथ  - {}".format(jslg[0]['parent'])
-				frappe.throw(msg)
-							
+				#msg="From Time  ओवरलैप  है Job Card के साथ  - {}".format(jslg[0]['parent'])
+				frappe.throw("Job Card Time Overlap : {}".format(jslg[0]['parent']))
 @frappe.whitelist()
 def set_item_type(doc,method):
 	if doc.item_code:
@@ -139,23 +139,6 @@ def filters_events_sales_order(doctype, txt, searchfield, page_len, start, filte
 		for tb in  tb_two:items.append(tb)
 	item=tuple(items)
 	return item
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 @frappe.whitelist()
@@ -256,4 +239,85 @@ def  wo_sequence_check_jc(doc,method):
 		flag=frappe.db.sql(""" select parent from `tabWork Order Operation` where operation="{}" and completed_qty!=1 and parent="{}"  """.format(op_name,doc.work_order),as_dict=1)
 		if len(flag)!=0:
 			#mgs="{},पहले ये complete होगा ".format(op_name)
-			frappe.throw("{},पहले ये complete होगा ".format(op_name))
+			frappe.throw("पहले  {}  complete   होगा  ".format(op_name))
+
+
+
+
+#update delivery date on work order
+@frappe.whitelist()
+def  update_delivery_date_work_order(date=None,so=None):
+	#frappe.throw("88")
+	wk=frappe.db.sql("""select name from `tabWork Order` where sales_order="{}" """.format(so),as_dict=1)
+	if len(wk)!=0:
+		frappe.throw("4444")
+		wo=frappe.get_doc("Work Order",wk[0]['name'])
+		if wo.docstatus!=5 and date:
+			frappe.throw("aaa")
+			wo.db_set("new_delivery_date",date, update_modified=False)
+
+
+
+
+
+
+#get events
+@frappe.whitelist()
+def get_events(start, end, filters=None):
+	"""Return events for Gantt / Calendar view rendering.
+
+        :param start: Start date-time.
+        :param end: End date-time.
+        :param filters: Filters (JSON).
+        """
+	from frappe.desk.calendar import get_event_conditions
+	conditions = get_event_conditions("Work Order", filters)
+
+	data = frappe.db.sql("""select SUBSTRING(item_name, 1, 15) ,planned_start_date,planned_end_date,status,produced_qty,qty,name,item_name,customer_name,
+			CONCAT_WS('\n',customer_name,item_name) as title
+			from `tabWork Order`  
+			where docstatus < 2
+                        	{conditions} 
+			""".format(conditions=conditions),as_dict=True, update={"allDay": 0})
+        
+	return data
+
+
+
+
+
+#timesheet
+@frappe.whitelist()
+def update_extra_time(doc,method):
+	if doc.extra_time:
+		ts=frappe.db.sql("""select name from `tabTimesheet` where job_card="{}"  """.format(doc.name),as_dict=1)
+		if len(ts)!=0:
+			ts_doc=frappe.get_doc("Timesheet",ts[0]['name'])
+			ts_doc.db_set("extra_time",doc.extra_time, update_modified=False)
+
+
+
+
+
+@frappe.whitelist()
+def submit_timesheet_doc():
+	ts=frappe.db.sql("""select name from `tabTimesheet` where docstatus=0   """,as_dict=1)
+	if len(ts)!=0:
+		for i in  ts:
+			doc=frappe.get_doc("Timesheet",i['name'])
+			hrs=0
+			for t in doc.time_logs:
+				ft=str(t.from_time)
+				fts=ft.split(" ")
+				to_time=fts[0]+" "+"20:00:00"
+				from frappe.utils import time_diff
+				hr=str(time_diff(to_time,ft))
+				ht_split=hr.split(":")
+				hrs +=int(ht_split[0])
+				t.db_set("to_time",to_time,update_modified=False)
+				t.db_set("hours",int(ht_split[0]),update_modified=False)
+
+			doc.db_set("total_hours",hrs,update_modified=False)
+			doc.submit()
+
+		frappe.db.commit()
