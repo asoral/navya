@@ -29,7 +29,7 @@ def make_timesheet(source_name, target_doc=None, ignore_permissions=False):
 def make_timesheet_job_card(doc,method):
 	#doc=frappe.get_doc("Job Card","PO-JOB02518")
 	frappe.logger().debug(f"testing  ----------")
-	if  doc.time_logs and doc.status=="Completed":
+	if  doc.time_logs and doc.status=="Completed" and doc.skip_timesheet==0:
 		try:
 			for  time in  doc.time_logs:
 				if  time.to_time!=None and time.from_time!=None and time.employee!=None:

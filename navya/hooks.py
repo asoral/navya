@@ -93,7 +93,8 @@ doctype_list_js = {
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 doctype_calendar_js = {
 
-               "Work Order" :"api_folder/js/work_order_calendar.js"
+               "Work Order" :"api_folder/js/work_order_calendar.js",
+               "Job Card" :"api_folder/js/job_card_calendar.js"
 
             }
 
@@ -178,17 +179,17 @@ doc_events = {
         "Sales Order":{
             "after_insert":["navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
             "on_submit":["navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so"],
-            "on_update":["navya.api_folder.py.api.update_delivery_date_work_order"]
+            #"on_update":[]
         },
         "Job Card":{
 
            "before_insert":["navya.utils.utils.update_employee_jobcard","navya.utils.utils.fetch_job_card","navya.utils.api.rename_job_card_emp"],
          "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
-          "validate":["navya.utils.api.sheet_wise_pt_in_jc"],
+          #"validate":["navya.utils.api.sheet_wise_pt_in_jc"],
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
          "before_submit":["navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
         #"validate":["navya.utils.api.check_to_time_jc_flag"],
-        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc"],
+        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc","navya.utils.api.sheet_wise_pt_in_jc"],
             
 
             },

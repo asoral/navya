@@ -350,40 +350,55 @@ def  sheet_wise_pt_in_jc(doc,method):
 		return
 
 	sheet_all=frappe.db.sql(""" select name,pattern_image,sheet_no from `tabPattern`  where item_code="{}"  """.format(doc.production_item),as_dict=1)
+	
 	if sheet_all:
+		#if doc.operation in ["Marking","Stitching","Alteration"] and sheet_all[0]['sheet_no']!=1:
+		#	frappe.throw("Defaut pattern not correct")
+
+		#if doc.operation in ["Marking","Stitching","Alteration"] and sheet_all[0]['sheet_no']!=1:
+		#	frappe.throw("Defaut pattern not correct")
 		for  sheet in  sheet_all:
 			if sheet['pattern_image']!=None  and  sheet['sheet_no']==1:
 				if doc.operation=="Marking":
+					doc.set("pattern_bom",sheet['name'])
 					doc.set("sheet_no",sheet['pattern_image'])
 
 				if doc.operation=="Stitching":
-					 doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("pattern_bom",sheet['name'])
+					doc.set("sheet_no",sheet['pattern_image'])
 
 				if doc.operation=="Alteration":
-					 doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("pattern_bom",sheet['name'])
 
 			elif sheet['pattern_image']!=None  and  sheet['sheet_no']==2:
 				if doc.operation=="Cutting":
+					doc.set("pattern_bom",sheet['name'])
 					doc.set("sheet_no",sheet['pattern_image'])
 				if doc.operation=="Marking":
-					 doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("pattern_bom",sheet['name'])
+					doc.set("sheet_no",sheet['pattern_image'])
 
 			elif sheet['pattern_image']!=None  and  sheet['sheet_no']==3:
 				if doc.operation=="Stitching":
 					doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("pattern_bom",sheet['name'])
 				if doc.operation=="Alteration":
 					doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("pattern_bom",sheet['name'])
 
 			elif sheet['pattern_image']!=None  and  sheet['sheet_no']==4:
 				if doc.operation=="Block Print":
 					doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("pattern_bom",sheet['name'])
 
 				if doc.operation=="Hand Embroidery":
 					doc.set("sheet_no",sheet['pattern_image'])
+					doc.set("pattern_bom",sheet['name'])
 
 				if doc.operation=="Hand Work without Adda":
 					doc.set("sheet_no",sheet['pattern_image'])
-
+					doc.set("pattern_bom",sheet['name'])
 
 
 @frappe.whitelist()
@@ -519,6 +534,7 @@ def  check_to_time_jc(doc,method):
 
 @frappe.whitelist()
 def  check_to_time_jc_flag(doc,method):
+	get_url=frappe.get_doc("Server Info","Server Info")
 	if len(doc.employee)!=0:
 		doc.set("employeee",doc.employee[0].employee)
 	if doc.get("__islocal"):
@@ -531,10 +547,12 @@ def  check_to_time_jc_flag(doc,method):
 			flags=frappe.db.sql("""select parent from `tabJob Card Time Log` where parent!="{}" and   to_time is null and from_time is not null  and  employee="{}" and parent in (select name from `tabJob Card` where status!="Completed")  """.format(doc.name,doc.employee[0].employee),as_dict=1)
 			frappe.logger().debug(f"pppppppppppppppppppppppp1233  {flags} ")
 			if not doc.get("__islocal") and len(flags)!=0:
-				frappe.throw(_("पहले Job Card Number {} को बंद कीजिए").format(flags[0]["parent"]))
+				#get_url=frappe.get_doc("Server Info","Server Info")
+				frappe.throw(_("पहले Job Card Number <a href='{}job-card/{}'>{}</a> को बंद कीजिए").format(get_url.url,flags[0]['parent'],flags[0]["parent"]))
 		ts_run=frappe.db.sql("""select  parent from `tabTimesheet Detail` where from_time is not null and to_time is null and parent in (select name from `tabTimesheet` where employee="{}") """.format(doc.employee[0].employee),as_dict=1)
 		if len(ts_run)!=0:
-			frappe.throw(_("पहले Timesheet  {} को बंद कीजिए ").format(ts_run[0]["parent"]))
+			
+			frappe.throw(_("पहले Timesheet  <a href='{}timesheet/{}'>{}</a> को बंद कीजिए ").format(get_url.url,ts_run[0]["parent"],ts_run[0]["parent"]))
 
 
 

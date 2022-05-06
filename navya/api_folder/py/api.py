@@ -321,3 +321,30 @@ def submit_timesheet_doc():
 			doc.submit()
 
 		frappe.db.commit()
+
+
+
+
+
+
+
+#get events
+@frappe.whitelist()
+def get_events_jc(start, end, filters=None):
+	"""Return events for Gantt / Calendar view rendering.
+
+        :param start: Start date-time.
+        :param end: End date-time.
+        :param filters: Filters (JSON).
+        """
+	from frappe.desk.calendar import get_event_conditions
+	conditions = get_event_conditions("Job Card", filters)
+
+	data = frappe.db.sql("""select SUBSTR(item_name, 5, 3) AS ExtractString ,name,customer_name,
+			CONCAT_WS('\n',customer_name,item_name) as title
+			from `tabJob Card`  
+			where docstatus < 2
+                        	{conditions} 
+			""".format(conditions=conditions),as_dict=True, update={"allDay": 0})
+        
+	return data
