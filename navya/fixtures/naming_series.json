@@ -1,0 +1,16 @@
+[
+ {
+  "current_value": 1529,
+  "docstatus": 0,
+  "doctype": "Naming Series",
+  "modified": "2022-05-10 18:37:21.788516",
+  "name": "Naming Series",
+  "parent": null,
+  "parentfield": null,
+  "parenttype": null,
+  "prefix": "PROJ-.####",
+  "select_doc_for_series": "Project",
+  "set_options": "PROJ-.####\nALT-.####\nPROJ-COLL-.####\nProj-.####\n",
+  "user_must_always_select": 0
+ }
+]

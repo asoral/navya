@@ -348,3 +348,33 @@ def get_events_jc(start, end, filters=None):
 			""".format(conditions=conditions),as_dict=True, update={"allDay": 0})
         
 	return data
+
+
+
+
+@frappe.whitelist()
+def timesheet_validate_project(doc,method):
+	if doc.time_logs:
+		for i in doc.time_logs:
+			if i.project:
+				pro=frappe.db.sql("""select name from `tabProject` where name="{}" and workflow_state="Authorized" """.format(i.project),as_dict=1)
+				if len(pro)!=0:
+					frappe.throw("Project is Completed")
+
+
+
+
+
+
+@frappe.whitelist()
+def set_item_group(doc,method):
+	if doc.variant_of:
+		tem=frappe.get_doc("Item",doc.variant_of)
+		if tem:
+			if tem.automate==1:
+				if frappe.db.exists("Item",doc.variant_of):
+					doc.set("item_group","Sample")
+				else:
+					frappe.throw("Item Group is not Sample")
+
+

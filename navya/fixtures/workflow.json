@@ -2226,7 +2226,7 @@
   "doctype": "Workflow",
   "document_type": "Drawing",
   "is_active": 1,
-  "modified": "2021-07-29 14:07:58.159013",
+  "modified": "2022-05-13 15:40:17.586899",
   "name": "Drawing Workflow",
   "override_status": 0,
   "parent": null,
@@ -2409,6 +2409,17 @@
     "state": "Acknowledged by Master"
    },
    {
+    "action": "Authorise",
+    "allow_self_approval": 1,
+    "allowed": "Sales Manager",
+    "condition": null,
+    "next_state": "Approved",
+    "parent": "Drawing Workflow",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Acknowledged by Master"
+   },
+   {
     "action": "Reject",
     "allow_self_approval": 1,
     "allowed": "Managing Director",
@@ -2445,6 +2456,17 @@
     "action": "Approve",
     "allow_self_approval": 1,
     "allowed": "Managing Director",
+    "condition": null,
+    "next_state": "Approved",
+    "parent": "Drawing Workflow",
+    "parentfield": "transitions",
+    "parenttype": "Workflow",
+    "state": "Acknowledge by Master"
+   },
+   {
+    "action": "Approve",
+    "allow_self_approval": 1,
+    "allowed": "Sales Manager",
     "condition": null,
     "next_state": "Approved",
     "parent": "Drawing Workflow",

@@ -36,6 +36,9 @@ fixtures = [
 	{
 		"dt": "Workflow State"
 	},
+        {
+                "dt":"Naming Series"
+        },
 	{
 		"dt": "Workflow Action Master"
 	},
@@ -44,9 +47,9 @@ fixtures = [
 
 
 	},
-        {
-                "dt": "DocType Link"
-        },
+       # {
+        #        "dt": "DocType Link"
+        #},
 
 	{
 		"dt": "Client Script"
@@ -198,7 +201,7 @@ doc_events = {
     
             },
         "Work Order":{
-                "before_insert": "navya.utils.utils.fetch_custom_attributes",
+                "before_insert":"navya.utils.utils.fetch_custom_attributes",
                 "after_insert":["navya.api_folder.py.api.date_sub_work_order"],
 
             },
@@ -329,7 +332,9 @@ override_whitelisted_methods = {
  	"frappe.desk.form.utils.utils.remove_attach": "navya.utils.utils.remove_attach",
         "erpnext.projects.doctype.task.task.make_timesheet":"navya.utils.timesheet.make_timesheet",
        "frappe.desk.reportview.get":"navya.utils.custom_filters.get",
-       "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders"
+       #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
+       "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",
+       "erpnext.manufacturing.doctype.production_plan.production_plan.get_open_sales_orders":"navya.api_folder.py.api.get_open_sales_orders",
 }
 #
 # each overriding function accepts a `data` argument;
@@ -345,6 +350,7 @@ override_doctype_class = {
         "Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
         "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
         "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
+        "Sales Order":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
        # "Asset Movement": "navyacustom.custom_asset_movement.CustomAssetMovement"
 }
 

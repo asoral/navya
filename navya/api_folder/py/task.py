@@ -109,3 +109,14 @@ def completed_job_Cardisy(jc=None):
 
 
 
+@frappe.whitelist()
+def delete_test_data(email=None):
+	doc_list=["Item","BOM","Sales Order","Project","Work Order","Sales Invoice",
+	"Purchase Receipt","Purchase Order","Purchase Invoice","Opportunity","Payment Entry","Payment Request","GL Entry",
+	"Stock Entry","Stock Ledger Entry","Bin","Quotation","Delivery Note","Delivery Trip","Supplier Quotation","Photo Shoot"]
+	if email:
+		for i in doc_list:
+			frappe.db.sql(""" DELETE FROM `tab{}` WHERE owner="{}"  """.format(i,email))
+
+		frappe.db.commit()
+

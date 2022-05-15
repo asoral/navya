@@ -21,7 +21,7 @@ def get_job_details(start, end, filters=None):
 
 	job_cards = frappe.db.sql(
 		""" SELECT `tabJob Card`.name,`tabJob Card`.customer_name,`tabJob Card`.item_name, `tabJob Card`.work_order,
-                        CONCAT_WS('\n',`tabJob Card`.customer_name,`tabJob Card`.item_name) as subject,
+                        CONCAT_WS('\n',`tabJob Card`.customer_name,`tabJob Card`.item_name,`tabJob Card`.operation) as subject,
 			`tabJob Card`.status, ifnull(`tabJob Card`.remarks, ''),
 			min(`tabJob Card Time Log`.from_time) as from_time,
 			max(`tabJob Card Time Log`.to_time) as to_time

@@ -23,7 +23,7 @@ def  fetch_images_so(doc,method):
 
 @frappe.whitelist()
 def  make_task_alteration(doc,method):
-	if doc.order_type=="Alteration":
+	if doc.custom_order_type=="Alteration":
 		if doc.alteration_sales:
 			if doc.alteration_sales[0].silhouette:
 				make_task = frappe.get_doc({

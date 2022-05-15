@@ -157,6 +157,7 @@ def make_template_item(doc,method):
 					"has_variants":1,
                         		"project":doc.name,
                         		"is_sub_contracted_item":1,
+					"automate":1,
 				})
 				
 				for  item_attribute in  doc.project_item_attribute:

@@ -72,3 +72,49 @@ def make_template_item_on_save(doc_name=None,doc_flag=None):
 							create_multiple_variants(parent,m_str)
 
 
+
+#make kit form  project
+@frappe.whitelist()
+def make_kit(name=None):
+	import random
+	if name:
+		doc=frappe.get_doc("Project",name)
+		if len(doc.project_attribute)!=0:
+			for i in  doc.project_attribute:
+				item_name=i.item_code
+				item_doc=frappe.get_doc("Item",i.item_code)
+				item_list=item_name.split("-")
+				kits=["MEMB","MHW","BDHW","BP"]
+				dics={}
+				dics['item_group']="Kit"
+				dics['doctype']="Item"
+				for k in kits:
+					if k in item_list:
+						if k=="BP":
+							att=item_doc.attributes+[{"attribute":"kit","attribute_value":"Fabrik with block print"}]
+							dics['item_code']=i.item_code+"-"+"k1"
+							dics['project']=name
+							dics['variant_of']=item_doc.variant_of
+							dics['attributes']=att
+							item=frappe.get_doc(dics)
+							item.insert()
+							#doc.set("temps",random.randint(0,22))
+						if k=="MEMB":
+							att=item_doc.attributes+[{"attribute":"kit","attribute_value":"Fabrik with print and machine embroidery"}]
+							dics['item_code']=i.item_code+"-"+"k2"
+							dics['project']=name
+							dics['variant_of']=item_doc.variant_of
+							dics['attributes']=att
+							item=frappe.get_doc(dics)
+							item.insert()
+							#doc.set("temps",random.randint(0,22))
+						if k=="MHW" or k=="BDHW":
+							att=item_doc.attributes+[{"attribute":"kit","attribute_value":"Fabrik with Print and Mchine Emb and Hand work"}]
+							dics['item_code']=i.item_code+"-"+"k3"
+							dics['project']=name
+							dics['variant_of']=item_doc.variant_of
+							dics['attributes']=att
+							item=frappe.get_doc(dics)
+							item.insert()
+							#doc.set("temps",random.randint(0,22))
+			return  1
