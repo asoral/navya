@@ -20,7 +20,6 @@
   "issue_clip",
   "issue",
   "text_images",
-  "section_break_12",
   "developer_response_section",
   "developer_status",
   "developer_query",
@@ -113,14 +112,8 @@
    "label": "Text Images"
   },
   {
-   "fieldname": "section_break_12",
-   "fieldtype": "Section Break"
-  },
-  {
-   "collapsible": 1,
    "fieldname": "developer_response_section",
-   "fieldtype": "Section Break",
-   "label": "Developer Response"
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "developer_status",
@@ -131,7 +124,7 @@
   {
    "fieldname": "developer_query",
    "fieldtype": "Small Text",
-   "label": "Developer Query"
+   "label": "Developer Answer"
   },
   {
    "fieldname": "developer_clip",
@@ -162,7 +155,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-03-05 14:57:44.805302",
+ "modified": "2022-05-30 19:59:19.825181",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

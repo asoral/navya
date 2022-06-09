@@ -72,7 +72,13 @@ fixtures = [
 
 
 # include js in page
-# page_js = {"page" : "public/js/file.js"}
+page_js = {
+        #"page" : "public/js/file.js"
+        #"pos":"pos/pos_controller.js",
+        "point-of-sale":"pos/point_of_sale.js",
+
+
+        }
 
 # include js in doctype views
 doctype_js = {
@@ -158,7 +164,7 @@ doc_events = {
     "Timesheet": {
 	        "before_submit":["navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source"],
                 "after_insert":["navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc"],
-                "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project"],
+                "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
         "Scheduled Timer":{
@@ -173,7 +179,7 @@ doc_events = {
 		"autoname":["navya.utils.api.so_project_name"],
                 #"before_insert":"navya.utils.utils.make_template_item",
                 "on_update":["navya.utils.api.fetch_images_so"],
-                #"validate":"navya.api_folder.py.project.make_template_item_on_save",
+                "validate":"navya.api_folder.py.project.make_template_item_on_save",
                 "after_insert":["navya.utils.custom.add_project_item","navya.utils.utils.make_template_item"],
 	},
         "Drawing":{
@@ -182,6 +188,7 @@ doc_events = {
         "Sales Order":{
             "after_insert":["navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
             "on_submit":["navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so"],
+            "on_update_after_submit":["navya.utils.custom.bom_approval_so"],
             #"on_update":[]
         },
         "Job Card":{
@@ -191,8 +198,8 @@ doc_events = {
           #"validate":["navya.utils.api.sheet_wise_pt_in_jc"],
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
          "before_submit":["navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
-        #"validate":["navya.utils.api.check_to_time_jc_flag"],
-        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc","navya.utils.api.sheet_wise_pt_in_jc"],
+        #"validate":["navya.api_folder.py.api.emp_name_set"],
+        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc","navya.utils.api.sheet_wise_pt_in_jc","navya.api_folder.py.api.emp_name_set","navya.api_folder.py.api.convert_into_extra_hrs"],
             
 
             },
@@ -218,7 +225,7 @@ doc_events = {
                 "on_update":["navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
 
             },
-            "Photo Shoot":{
+            "Photos Shoot":{
 
                 "autoname":"navya.utils.utils.auto_name_photo",
                 "validate":"navya.utils.utils.imageupload_photo",
@@ -230,13 +237,13 @@ doc_events = {
 
                 },
             "Pattern":{
-                    "before_insert":["navya.utils.api.sheet_no_validate","navya.api_folder.py.api.set_item_type"],
+                    "before_insert":["navya.utils.api.sheet_no_validate","navya.api_folder.py.api.set_item_type","navya.api_folder.py.api.set_pattern_so"],
                     "on_update":["navya.utils.api.update_patterns_job","navya.utils.custom.sheet_no_approved"],
 
                 },
             "Item":{
-                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.api.photo_shop_create"],
-                   #"validate":["navya.utils.custom.bom_copy"],
+                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.api.photo_shop_create","navya.api_folder.py.item.set_project_att"],
+                   "validate":["navya.api_folder.py.api.set_item_group"],
 
                 },
             "Purchase Order":{
@@ -334,7 +341,7 @@ override_whitelisted_methods = {
        "frappe.desk.reportview.get":"navya.utils.custom_filters.get",
        #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
        "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",
-       "erpnext.manufacturing.doctype.production_plan.production_plan.get_open_sales_orders":"navya.api_folder.py.api.get_open_sales_orders",
+       #"erpnext.manufacturing.doctype.production_plan.production_plan.get_open_sales_orders":"navya.api_folder.py.api.get_open_sales_orders",
 }
 #
 # each overriding function accepts a `data` argument;
@@ -350,7 +357,7 @@ override_doctype_class = {
         "Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
         "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
         "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
-        "Sales Order":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
+        "Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
        # "Asset Movement": "navyacustom.custom_asset_movement.CustomAssetMovement"
 }
 

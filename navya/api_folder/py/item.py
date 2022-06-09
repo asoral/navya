@@ -1,7 +1,7 @@
 import frappe
 import json
-from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant,
-			copy_attributes_to_variant,make_variant_item_code
+from erpnext.controllers.item_variant import (create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant,
+			copy_attributes_to_variant,make_variant_item_code)
 
 
 
@@ -29,5 +29,14 @@ def create_variant(item, args):
 	variant.set("attributes", variant_attributes)
 	copy_attributes_to_variant(template, variant)
 	make_variant_item_code(template.item_code, template.item_name, variant)
+	
 
 	return variant
+
+
+
+@frappe.whitelist()
+def set_project_att(doc,method):
+	if doc.project and doc.variant_of:
+		for i in  doc.attributes:
+			i.db_set("project",doc.project, update_modified=False)

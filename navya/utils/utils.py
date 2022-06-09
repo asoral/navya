@@ -161,10 +161,11 @@ def make_template_item(doc,method):
 				})
 				
 				for  item_attribute in  doc.project_item_attribute:
-					if item_attribute.attribute_choose==1 and item_attribute.attribute_values!=None:
+					if item_attribute.attribute_values!=None:
 						row=item.append('attributes', {})
 						frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
 						row.attribute=item_attribute.attribute
+						row.project_name=doc.name
 				item.insert()
 				template_dict.append({"item_code":item.name,"qty":1,"uom":"Nos","rate":1})
 				#row=doc.append('project_item', {})
@@ -177,7 +178,7 @@ def make_template_item(doc,method):
 				#makevariant
 				multiple_variant={}
 				for i in doc.project_item_attribute:
-					if i.attribute_choose==1 and i.attribute_values!=None:
+					if i.attribute_values!=None:
 						multiple_variant[i.attribute]=i.attribute_values.split(',')
 				
 				parent=item.name

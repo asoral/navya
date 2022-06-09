@@ -67,12 +67,15 @@ frappe.ui.form.on("Project Item Attribute", "attribute_choose", function(frm,cdt
     		        	var all_val=values.add_to.toString()
 				//-------------------
 				let silvit=[]
+				let attribute_add=[]
 				if(cur_frm.doc.__islocal==undefined){
         			let tb=cur_frm.doc.project_item_attribute
         			//for(var i in tb){
            				 silvit.push(row['attribute'])
+					//attribute_add.push(row['attribute_values'])
 				//}
 				console.log(silvit,397)
+				//console.log(attribute_add,398)
      				 let silvit_str=silvit.toLocaleString()
         			//cur_frm.set_value('attribute_text',undefined)
 				if (cur_frm.doc.attribute_text==undefined){
@@ -83,7 +86,17 @@ frappe.ui.form.on("Project Item Attribute", "attribute_choose", function(frm,cdt
         			 cur_frm.set_value('attribute_text',attr)
 					}
 				//---------------
-    		        	row['attribute_values']=all_val
+				if (row['attribute_values']!=undefined){
+				var att_splits=row['attribute_values']+","+all_val
+				var all_attribute=att_splits.split(",")
+				var check_duplicate=[...new Set(all_attribute)]
+				var final_attribute=check_duplicate.toString() 
+    		        	row['attribute_values']=final_attribute
+				}else{
+				//toString()
+                                	row['attribute_values']=all_val
+
+				}
         				console.log(all_val);
         			d.hide();
     }

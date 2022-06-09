@@ -216,10 +216,11 @@ def  add_so_in_pattern(doc,method):
 def  sheet_no_approved(doc,method):
 	if doc.workflow_state=="Approved":
 		sheet=doc.sheet_no
-		sheet_flag=frappe.db.sql(""" select name from `tabPattern` where sheet_no={} and item_code="{}" and workflow_state!="Approved"   """.format(sheet-1,doc.item_code),as_dict=1)
+		sheet_flag=frappe.db.sql(""" select name,workflow_state from `tabPattern` where sheet_no={} and item_code="{}" and workflow_state!="Cancelled"   """.format(sheet-1,doc.item_code),as_dict=1)
 		if len(sheet_flag)!=0:
-			msg="Sheet No {} is not approved.".format(sheet-1)
-			frappe.throw(msg)
+			if sheet_flag[0]['workflow_state']!="Approved":
+				msg="Sheet No {} is not approved.".format(sheet-1)
+				frappe.throw(msg)
 
 
 
@@ -382,6 +383,8 @@ def create_stock_entry_automate(doc,method):
 
 @frappe.whitelist()
 def set_silvit_no(doc,method):
-	data=frappe.db.sql(""" select max(silhouette_no) as sivit  from `tabSilhouette` """,as_dict=1)
-	int_data=int(data[0]['sivit'])
-	doc.set('silhouette_no',int_data+1)
+	data=frappe.db.sql(""" select silhouette_no   from `tabSilhouette` """,as_dict=1)
+	d=[]
+	for i in data:d.append(int(i['silhouette_no']))
+	d.sort()
+	doc.set('silhouette_no',d[-1])

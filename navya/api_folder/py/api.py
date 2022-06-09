@@ -201,7 +201,7 @@ def  date_sub_work_order(doc,method):
 @frappe.whitelist()
 def  photo_shop_create(doc,method):
 	if doc.project:
-		ps = frappe.get_doc(dict(doctype='Photo Shoot',
+		ps = frappe.get_doc(dict(doctype='Photos Shoot',
 			item_code=doc.name,
 			photo_shoot_name=doc.item_name
 		)).insert()
@@ -377,4 +377,37 @@ def set_item_group(doc,method):
 				else:
 					frappe.throw("Item Group is not Sample")
 
+
+
+
+
+
+
+
+
+#emp name set in job card
+@frappe.whitelist()
+def emp_name_set(doc,method):
+	if doc.employeee:
+		emp=frappe.db.sql("""select employee_name from `tabEmployee` where name="{}"  """.format(doc.employeee),as_dict=1)
+		if len(emp)!=0:
+			doc.set("employee_name",emp[0]['employee_name'])
+
+
+
+
+@frappe.whitelist()
+def set_pattern_so(doc,method):
+	item_in_so=frappe.db.sql("""select item_code,parent from `tabSales Order Item` where item_code="{}"  """.format(doc.item_code),as_dict=1)
+	if len(item_in_so)!=0:
+		doc.set("customer_order_number",item_in_so[0]['parent'])
+
+
+
+
+@frappe.whitelist()
+def convert_into_extra_hrs(doc,method):
+	if doc.extra_time:
+		hours=doc.extra_time/60
+		doc.set("extra_hours",round(hours,2))
 

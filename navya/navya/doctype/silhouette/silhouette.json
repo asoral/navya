@@ -18,12 +18,13 @@
    "fieldname": "silhouette_name",
    "fieldtype": "Data",
    "label": "Silhouette Name",
+   "read_only": 1,
    "unique": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2021-11-16 17:10:25.270548",
+ "modified": "2022-05-23 11:25:35.052979",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Silhouette",

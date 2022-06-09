@@ -113,10 +113,19 @@ def completed_job_Cardisy(jc=None):
 def delete_test_data(email=None):
 	doc_list=["Item","BOM","Sales Order","Project","Work Order","Sales Invoice",
 	"Purchase Receipt","Purchase Order","Purchase Invoice","Opportunity","Payment Entry","Payment Request","GL Entry",
-	"Stock Entry","Stock Ledger Entry","Bin","Quotation","Delivery Note","Delivery Trip","Supplier Quotation","Photo Shoot"]
+	"Stock Entry","Stock Ledger Entry","Bin","Quotation","Delivery Note","Delivery Trip","Supplier Quotation","Photos Shoot"]
 	if email:
 		for i in doc_list:
 			frappe.db.sql(""" DELETE FROM `tab{}` WHERE owner="{}"  """.format(i,email))
 
 		frappe.db.commit()
 
+
+
+@frappe.whitelist()
+def delete_draft_ts(doc,method):
+	ts=frappe.db.sql(""" select parent from `tabTimesheet Detail` where from_time is null and docstatus=0  """,as_dict=1)
+	if len(ts)!=0:
+		for i in ts:
+			tm=frappe.get_doc("Timesheet",i['parent'])
+			tm.delete()
