@@ -1,5 +1,6 @@
 {
  "actions": [],
+ "allow_rename": 1,
  "autoname": "field:developer_forum_subject",
  "creation": "2021-11-15 16:26:34.598260",
  "doctype": "DocType",
@@ -10,6 +11,7 @@
   "developer_forum_subject",
   "posting_date",
   "priority",
+  "estimate_time",
   "is_approved",
   "column_break_4",
   "raised_by",
@@ -24,10 +26,11 @@
   "developer_status",
   "developer_query",
   "developer_clip",
-  "developer_images",
   "column_break_18",
   "developer_date",
-  "total_time"
+  "total_time",
+  "section_break_22",
+  "developer_images"
  ],
  "fields": [
   {
@@ -51,7 +54,7 @@
    "fieldname": "priority",
    "fieldtype": "Select",
    "label": "Priority",
-   "options": "\nHigh\nLow\nMedium"
+   "options": "\nHigh\nLow\nMedium\n1\n2\n3\n4"
   },
   {
    "default": "0",
@@ -91,7 +94,6 @@
    "options": "Open\nClose\nOnhold\nReopen\nWe are testing"
   },
   {
-   "collapsible": 1,
    "fieldname": "issue__description_section",
    "fieldtype": "Section Break",
    "label": "Issue  Description"
@@ -109,7 +111,7 @@
   {
    "fieldname": "text_images",
    "fieldtype": "Text Editor",
-   "label": "Text Images"
+   "label": "Issue explanation"
   },
   {
    "fieldname": "developer_response_section",
@@ -124,7 +126,7 @@
   {
    "fieldname": "developer_query",
    "fieldtype": "Small Text",
-   "label": "Developer Answer"
+   "label": "Developer Query"
   },
   {
    "fieldname": "developer_clip",
@@ -134,7 +136,7 @@
   {
    "fieldname": "developer_images",
    "fieldtype": "Text Editor",
-   "label": "Developer Images"
+   "label": "Developer Answer"
   },
   {
    "fieldname": "column_break_18",
@@ -151,11 +153,20 @@
    "fieldtype": "Data",
    "label": "Total Hours",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_break_22",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "estimate_time",
+   "fieldtype": "Data",
+   "label": "Estimate Time"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-05-30 19:59:19.825181",
+ "modified": "2022-07-20 18:20:15.033721",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

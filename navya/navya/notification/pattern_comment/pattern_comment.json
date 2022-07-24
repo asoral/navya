@@ -1,0 +1,31 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "",
+ "creation": "2022-07-11 11:54:22.582423",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Pattern",
+ "enabled": 1,
+ "event": "Value Change",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "comment added",
+ "modified": "2022-07-12 18:40:43.220556",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Pattern Comment",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "sender": "Navya Sales",
+ "sender_email": "sales@navyacustom.com",
+ "subject": "Pattern Comment New",
+ "value_changed": "comment_"
+}

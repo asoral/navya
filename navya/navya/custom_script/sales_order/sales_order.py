@@ -14,15 +14,9 @@ def add_items_on_project(source_name, target_doc=None):
             }
          },
         "Sales Order Item": {
-            "doctype": "BOM Item",
+            "doctype": "Project Item",
             "field_map": {
-                "item_code": "item_code",
-                "item_name": "item_name",
-                "description": "description",
-                "qty": "qty",
-                "uom": "uom",
-                "rate":"rate",
-                "amount":"amount"
+                "item_code": "item_code"
             }
         }
     },target_doc)

@@ -9,7 +9,7 @@ from frappe.utils.background_jobs import enqueue
 
 
 @frappe.whitelist()
-def  get_value_attribute(att=None):
+def get_value_attribute(att=None):
 	values_list=[]
 	if  att!=None:
 		values=frappe.db.sql("""select * from `tabItem Attribute Value` where parent="{}"  """.format(att),as_dict=1)
@@ -23,16 +23,19 @@ def  get_value_attribute(att=None):
 
 
 @frappe.whitelist()
-def  bom_copy(doc,method):
+def bom_copy(doc,method):
 	if  doc.variant_of:
 		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  and is_default=1 limit 1  """.format(doc.variant_of),as_dict=1)
 		if len(get_bom_name)!=0:
+			frappe.logger().debug(f"pkijk----------oooooowwwooooo-------- {get_bom_name[0]['project']}")
 			bom=frappe.get_doc({
 				'doctype': 'BOM',
 				'item':doc.item_code,
 				"default_pattern":get_bom_name[0]['default_pattern'],
-				"project":get_bom_name[0]['project']
+				#"project":get_bom_name[0]['project']
 			})
+			if get_bom_name[0]['project']!=None:
+				bom.set("project",get_bom_name[0]['project'])
 
 			bom_tb=frappe.get_doc("BOM",get_bom_name[0]['name'])
 			
@@ -65,7 +68,7 @@ def  bom_copy(doc,method):
 			bom.insert()
 
 @frappe.whitelist()
-def  check_pro_task(doc,method):
+def check_pro_task(doc,method):
 	if len(doc.time_logs)!=0:
 		task=doc.time_logs[0].task
 		if task:
@@ -80,7 +83,7 @@ def  check_pro_task(doc,method):
 
 
 @frappe.whitelist()
-def  attribute_list(values=None):
+def attribute_list(values=None):
 	all_values=[]
 	if values!=None:
 		data=frappe.db.sql(""" select attribute_value from `tabItem Attribute Value` where parent="{}"  """.format(values),as_dict=1)
@@ -92,8 +95,8 @@ def  attribute_list(values=None):
 		return  all_values
 
 @frappe.whitelist()
-def  add_project_item(doc,method):
-	if doc.project_attribute:
+def add_project_item(doc,method):
+	if doc.project_attribute and doc.old_project==0:
 		for  v in  doc.project_attribute:
 			item_doc=frappe.get_doc("Item",v.item_code)
 			item_doc.db_set("project",doc.name, update_modified=False)
@@ -104,14 +107,14 @@ def  add_project_item(doc,method):
 
 
 @frappe.whitelist()
-def  make_empty_tb_js(doc,method):
+def make_empty_tb_js(doc,method):
 	doc.set("time_logs",[])
 
 
 
 
 @frappe.whitelist()
-def  make_validate_with_jc(doc,method):
+def make_validate_with_jc(doc,method):
 	if len(doc.time_logs)!=0:
 		from_time=doc.time_logs[0].from_time
 		flag_js=frappe.db.sql("""select parent  from `tabJob Card Time Log` where employee="{}" and  "{}" between from_time and to_time limit 1 """.format(doc.employee,from_time),as_dict=1)
@@ -124,7 +127,7 @@ def  make_validate_with_jc(doc,method):
 
 
 @frappe.whitelist()
-def  attendence_status_update_ts(doc,method):
+def attendence_status_update_ts(doc,method):
 	emp_absent=frappe.db.sql(""" select name from `tabAttendance` where status="Absent" and employee="{}" and attendance_date="{}"  """.format(doc.employee,doc.start_date),as_dict=1)
 	if len(emp_absent)!=0:
 		doc.set("attendance_status","Absent")
@@ -136,7 +139,7 @@ def  attendence_status_update_ts(doc,method):
 
 
 @frappe.whitelist()
-def  attendence_status_update_ts_from_att(doc,method):
+def attendence_status_update_ts_from_att(doc,method):
 	if doc.status=="Absent":
 		emp_absent=frappe.db.sql(""" select name from `tabTimesheet` where employee="{}" and start_date="{}"  """.format(doc.employee,doc.attendance_date),as_dict=1)
 		if len(emp_absent)!=0:
@@ -145,7 +148,7 @@ def  attendence_status_update_ts_from_att(doc,method):
 			frappe.db.commit()
 
 @frappe.whitelist()
-def  nine_hours_validation(doc,method):
+def nine_hours_validation(doc,method):
 	hours=doc.total_hours
 	if int(hours)>9 and "Managing Director" not in frappe.get_roles(frappe.session.user):
 		frappe.throw("आपके 9 से ज्यादा घंटा हो गया है")
@@ -153,7 +156,7 @@ def  nine_hours_validation(doc,method):
 
 
 @frappe.whitelist()
-def  work_order_start(doc,method):
+def work_order_start(doc,method):
 	if doc.work_order:
 		get_wo=frappe.get_doc("Work Order",doc.work_order)
 		if  get_wo.status=="Not Started":
@@ -165,7 +168,7 @@ def  work_order_start(doc,method):
 
 
 @frappe.whitelist()
-def  check_today_total_hrs(doc,method):
+def check_today_total_hrs(doc,method):
 	if doc.shift_time=="General":
 		total_hours=frappe.db.sql(""" select sum(total_hours) as "total" from `tabTimesheet` where start_date="{}" and docstatus=1 and employee="{}"  """.format(utils.today(),doc.employee),as_dict=1)
 		if len(total_hours)!=0:
@@ -179,7 +182,7 @@ def  check_today_total_hrs(doc,method):
 
 
 @frappe.whitelist()
-def  send_email_pi():
+def send_email_pi():
 	sender=frappe.db.sql(""" select email_id  from `tabEmail Account` where always_use_account_email_id_as_sender=1 limit 1  """,as_dict=1)
 	recipient=["amita@navya.biz"]
 	url="https://erp.navyacustom.com/app/purchase-invoice/"
@@ -204,7 +207,7 @@ def  send_email_pi():
 
 
 @frappe.whitelist()
-def  add_so_in_pattern(doc,method):
+def add_so_in_pattern(doc,method):
 	for item in doc.items:
 		frappe.db.sql("""  update `tabPattern` set customer_order_number="{}" where item_code="{}"  """.format(doc.name,item.item_code))
 	frappe.db.commit()
@@ -213,7 +216,7 @@ def  add_so_in_pattern(doc,method):
 
 
 @frappe.whitelist()
-def  sheet_no_approved(doc,method):
+def sheet_no_approved(doc,method):
 	if doc.workflow_state=="Approved":
 		sheet=doc.sheet_no
 		sheet_flag=frappe.db.sql(""" select name,workflow_state from `tabPattern` where sheet_no={} and item_code="{}" and workflow_state!="Cancelled"   """.format(sheet-1,doc.item_code),as_dict=1)
@@ -226,7 +229,7 @@ def  sheet_no_approved(doc,method):
 
 
 @frappe.whitelist()
-def  so_link_pattern(doc,method):
+def so_link_pattern(doc,method):
 	items=frappe.db.sql("""select item_code from `tabSales Order Item` where parent="{}"   """.format(doc.name),as_dict=1)
 	for item in items:
 		pattren=frappe.db.sql(""" select name from `tabPattern` where item_code="{}" and customer_order_number is null and docstatus=0  """.format(item['item_code']),as_dict=1)
@@ -246,7 +249,7 @@ def  so_link_pattern(doc,method):
 
 
 @frappe.whitelist()
-def   idx_row_job_card(cdt=None,cdn=None):
+def idx_row_job_card(cdt=None,cdn=None):
 	data=frappe.db.sql("""select idx from `tabJob Card Time Log` where name="{}"  """.format(cdn),as_dict=1)
 	if len(data)!=0:
 		if data[0]['idx']==1:
@@ -278,9 +281,9 @@ def set_items_project(doc,method):
 
 @frappe.whitelist()
 def bom_approval_so(doc,method):
-	items=frappe.db.sql("""select item_code from `tabSales Order Item` where parent="{}"   """.format(doc.name),as_dict=1)
-	for item in items:
-		bom=frappe.db.sql(""" select name from `tabBOM` where item="{}" and docstatus=0  """.format(item['item_code']),as_dict=1)
+	#items=frappe.db.sql("""select item_code from `tabSales Order Item` where parent="{}"   """.format(doc.name),as_dict=1)
+	for item in doc.items:
+		bom=frappe.db.sql(""" select name from `tabBOM` where item="{}" and docstatus=0  """.format(item.item_code),as_dict=1)
 		if len(bom)!=0:
 			for  b in  bom:
 				bm_doc=frappe.get_doc("BOM",b['name'])
@@ -383,8 +386,5 @@ def create_stock_entry_automate(doc,method):
 
 @frappe.whitelist()
 def set_silvit_no(doc,method):
-	data=frappe.db.sql(""" select silhouette_no   from `tabSilhouette` """,as_dict=1)
-	d=[]
-	for i in data:d.append(int(i['silhouette_no']))
-	d.sort()
-	doc.set('silhouette_no',d[-1])
+	data=frappe.db.sql(""" select max(CAST(silhouette_no AS int)) as sil from `tabSilhouette` """,as_dict=1)
+	doc.set('silhouette_no',data[0]['sil']+1)

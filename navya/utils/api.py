@@ -19,6 +19,10 @@ def  fetch_images_so(doc,method):
 		#frappe.db.commit()
 
 
+	if doc.unlock_attribute==1:
+		doc.db_set("unlock_attribute",0, update_modified=False)
+
+
 
 
 @frappe.whitelist()
@@ -84,7 +88,7 @@ def  make_pattren_from_variant(doc,method):
 					'item_code':doc.item_code,
 					"sheet_no":sheet_no,
                                         "created_on":"automated",
-					"naming_series":check_pattern_template[0]['name']+"-"
+					#"naming_series":check_pattern_template[0]['name']+"-"
 				})
 				approved_img=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no},fields = ['name','pattern_image'])
 				if approved_img:
@@ -174,7 +178,7 @@ def so_project_name(doc,method):
 
 
 @frappe.whitelist()
-def  make_item_price(doc,method):
+def make_item_price(doc,method):
 	frappe.logger().debug(f"api call make item------------------")
 	if doc.workflow_state=="Approved" and doc.with_operations==1 and doc.operations:
 		frappe.logger().debug(f"make item price approved-------------")
@@ -307,7 +311,7 @@ def submit_timesheet_bulk():
 
 
 @frappe.whitelist()
-def  timesheet_connection(doc,method):
+def timesheet_connection(doc,method):
 	if doc.task:
 		task_doc=frappe.get_doc("Task",doc.task)
 		doc.set("task_name",task_doc.subject)
@@ -332,7 +336,7 @@ def  timesheet_connection(doc,method):
 
 
 @frappe.whitelist()
-def  check_to_time(doc,method):
+def check_to_time(doc,method):
 	to_time_now=now()
 	for time in doc.time_logs:
 		if time.to_time==None:
@@ -345,11 +349,11 @@ def  check_to_time(doc,method):
 
 
 @frappe.whitelist()
-def  sheet_wise_pt_in_jc(doc,method):
+def sheet_wise_pt_in_jc(doc,method):
 	if doc.get("__islocal"):
 		return
 
-	sheet_all=frappe.db.sql(""" select name,pattern_image,sheet_no from `tabPattern`  where item_code="{}"  """.format(doc.production_item),as_dict=1)
+	sheet_all=frappe.db.sql(""" select *  from `tabPattern`  where item_code="{}" and workflow_state!="Cancelled"  """.format(doc.production_item),as_dict=1)
 	
 	if sheet_all:
 		#if doc.operation in ["Marking","Stitching","Alteration"] and sheet_all[0]['sheet_no']!=1:
@@ -400,9 +404,11 @@ def  sheet_wise_pt_in_jc(doc,method):
 					doc.set("sheet_no",sheet['pattern_image'])
 					doc.set("pattern_bom",sheet['name'])
 
+		doc.db_update()
+
 
 @frappe.whitelist()
-def  throw_pop_up_timesheet(doc,method):
+def throw_pop_up_timesheet(doc,method):
 	ts_task=frappe.get_all('Timesheet', filters ={'task':doc.task,'docstatus':0},fields = ['name'])
 	if len(ts_task)!=0 and doc.doctype=="Timesheet" and "Managing Director" not in frappe.get_roles(frappe.session.user):
 		frappe.throw("Timesheet Already Exists")
@@ -411,7 +417,7 @@ def  throw_pop_up_timesheet(doc,method):
 
 
 @frappe.whitelist()
-def  validate_before_submit(task=None):
+def validate_before_submit(task=None):
 	if task:
 		task_completed=frappe.get_all('Task', filters ={'name':task,'status':['not in',["Completed","Cancelled"]]},fields = ['name'])
 		if len(task_completed)!=0:
@@ -479,6 +485,16 @@ def set_source_timesheet(doc,method):
 
 	if doc.sales_order:
 		doc.set("source_type","Sales Order")
+
+	if doc.event:
+		doc.set("source_type","Event")
+
+	if doc.event_name:
+		doc.set("source_type","Events")
+
+	if doc.drawing:
+		doc.set("source_type","Drawing")
+
 
 
 

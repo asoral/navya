@@ -14,11 +14,9 @@ def set_items_on_project(source_name, target_doc=None):
             }
          },
         "Material Request Item": {
-            "doctype": "BOM Item",
+            "doctype": "Project Item",
             "field_map": {
-                "item_code": "item_code",
-                "qty": "qty",
-                "uom": "uom"
+                "item_code": "item_code"
             }
         }
         },target_doc)

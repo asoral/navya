@@ -270,7 +270,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-26 10:17:58.122326",
+ "modified": "2022-06-17 23:58:06.152785",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Print and Embroidery",
@@ -286,7 +286,9 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "select": 1,
    "share": 1,
+   "submit": 1,
    "write": 1
   }
  ],

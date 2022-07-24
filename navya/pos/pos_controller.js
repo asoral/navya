@@ -153,36 +153,84 @@ navya.pos_controller = class {
 			{
 				fieldtype: 'Link', label: __('Measurements'),
 				in_list_view: 1,
-				options: 'Measurements', fieldname: 'measurements', reqd: 1
+				options: 'Measurements', fieldname: 'parameter', reqd: 1
 				},
 			{
             label: 'Round',
             fieldname: 'round',
             in_list_view: 1,
-            fieldtype: 'Float'
+	    default:0,
+            fieldtype:'Float',
+		change: function () {
+                                        dialog.fields_dict.measurements_details.df.data.some(d => {
+                                                if (d.idx == this.doc.idx) {
+                                                        d.round = this.value;
+                                                        dialog.fields_dict.measurements_details.grid.refresh();
+                                                        return true;
+                                                }
+                                        });
+                                }
+
         },
         {
-        	label: 'Level',
-            fieldname: 'level',
+           label: 'Level',
+            fieldname:'label',
             in_list_view: 1,
-            fieldtype: 'Float'
+	    default:0,
+            fieldtype:'Float',
+	    change: function () {
+                                        dialog.fields_dict.measurements_details.df.data.some(d => {
+                                                if (d.idx == this.doc.idx) {
+                                                        d.level = this.value;
+                                                        dialog.fields_dict.measurements_details.grid.refresh();
+                                                        return true;
+                                                }
+                                        });
+                                }
+
         }
         
 		];
-		
+	
+
+		//silvit fetch
+		const fetch_measurements_list = () => {
+           		 const silhouette_name = dialog.fields_dict.silhouette.get_value();
+			const cus=me.frm.script_manager.frm.doc.customer
+			console.log("22",silhouette_name)
+            		if (!silhouette_name) return;
+            				frappe.db.get_doc("Customer",cus).then(({ measurement }) => {
+            				dialog.fields_dict.measurements_details.df.data = [];
+            				measurement.forEach(silvit => {
+            				const { parameter } = silvit;
+					const { round } =silvit;
+					const { label }=silvit;
+					console.log(silvit,3333)
+					//const { round } = silvit;
+				//	const { label } = silvit;
+            				dialog.fields_dict.measurements_details.df.data.push({ parameter,round,label});
+         		   	});
+            		dialog.fields_dict.measurements_details.grid.refresh();
+            			});
+        		}
+			//-------------------------
+
+
+
 		const dialog = new frappe.ui.Dialog({
 			title: __('Create Measurements'),
 			static: true,
 			fields: [
 				{
-		        	label: 'Silhouette',
-		                fieldname: 'silhouette',
-		                fieldtype: 'Link',
-			        options:"Silhouette",
-		                reqd: 1
-			},
+                  			  fieldtype: 'Link',
+                    			  label: __('Silhouette'),
+                    			   options: 'Silhouette',
+                    			  fieldname: 'silhouette',
+                    			  reqd: 1,
+                    			 onchange: () => fetch_measurements_list()
+                		},
 				{
-					fieldname: "measurements",
+					fieldname: "measurements_details",
 					fieldtype: "Table",
 					label: "Measurements",
 					cannot_add_rows: false,
@@ -194,7 +242,7 @@ navya.pos_controller = class {
 				
 
 			],
-			primary_action: async function({measurements}) {
+			primary_action: async function({measurements_details,silhouette}) {
 				console.log(me.frm.script_manager.frm.doc.customer)
 			
 				
@@ -202,8 +250,9 @@ navya.pos_controller = class {
 				frappe.call({
 						"method": "navya.pos.pos.save_measurements",
 						args: {
-							'customer':"me.frm.script_manager.frm.doc.customer",
-							"ms":measurements
+							'customer':me.frm.script_manager.frm.doc.customer,
+							"ms":measurements_details,
+							"silhouette":silhouette
 
 						},
 							callback:function(r){
@@ -217,7 +266,10 @@ navya.pos_controller = class {
 				
 				dialog.hide();
 			},
-			primary_action_label: __('Submit')
+			primary_action_label: __('Submit'),
+			secondary_action_label: __("Cancel"),
+               		secondary_action: () => dialog.hide(),
+			//dialog.find('button[data-fieldtype="Button"]').addClass('btn-danger');
 		});
 		dialog.show();
 		

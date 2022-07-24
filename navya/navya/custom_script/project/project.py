@@ -16,16 +16,10 @@ def set_items_on_sales_order(source_name, target_doc=None):
             }
 
          },
-        "BOM Item": {
+        "Project Item": {
             "doctype": "Sales Order Item",
             "field_map": {
-                "item_code": "item_code",
-                "item_name": "item_name",
-                "description": "description",
-                "qty": "qty",
-                "uom": "uom",
-                "rate":"rate",
-                "amount":"amount"
+                "item_code": "item_code"
             }
         }
         },target_doc)

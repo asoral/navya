@@ -12,10 +12,9 @@ from erpnext.controllers.item_variant import create_multiple_variants,generate_k
 
 @frappe.whitelist()
 def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_att=None):
+	#if doc.get("__islocal"):
+	#	return
 	frappe.logger("my").debug(f"checkt {type(tb_att)}")
-	#frappe.logger("my").debug(f"checkt {tb_att}")
-	#frappe.logger("my").debug(f"checkt {tb_att}")
-	#frappe.logger("my").debug(f"yuhs788s {type(doc_flag)}")
 	if doc_name and doc_flag=="1":
 		table_data=json.loads(tb_att)
 		multiple_dicts={}
@@ -149,12 +148,6 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 
 
 
-			#for q in multiple_dicts:
-			#	val=multiple_dicts[q]
-			#	for  n in  val:
-			#		if n in remove_duplicate_values:
-			#			val.remove(n)
-
 
 			frappe.logger("my").debug(f"ulile values88.... {multiple_dicts}")
 			if multiple_dicts:
@@ -187,8 +180,7 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 							'item_group':"Template",
 							"has_variants":1,
 		                        		"project":doc.name,
-                                                        "automate":1,
-		                        		"is_sub_contracted_item":1,
+                                                        "automate":1
 						})
 
 						#for  item_attribute in doc.project_item_attribute :
@@ -260,3 +252,217 @@ def make_kit(name=None):
 						item=frappe.get_doc(dics)
 						item.insert()
 		return 1
+
+
+
+
+
+
+@frappe.whitelist()
+def create_coll_pro(s_doc=None):
+	if s_doc==None:
+		return
+	old_doc=frappe.get_doc("Project",s_doc)
+	all_item=[]
+	itms=frappe.db.sql("""select item_code from `tabItem` where project="{}"  """.format(old_doc.name),as_dict=1)
+
+
+	if len(itms)!=0:
+		for i in itms:
+			all_item.append(i['item_code'])
+
+	frappe.logger("my").debug(f"att_to_add.sss... {all_item}")
+	#doc_dict={"doctype":"Project","naming_series":"PROJ-COLL-.####","project_template":old_doc.project_template,"project_name":old_doc.project_name+"-Coll","old_project":old_doc.name}
+	doc_dict={"doctype":"Project","naming_series":"Test-COLL-.####","project_template":old_doc.project_template,"project_name":old_doc.project_name+"-Coll","old_project":old_doc.name}
+	coll=frappe.get_doc(doc_dict)
+	for i in  old_doc.project_item_attribute:
+		row=coll.append('project_item_attribute', {})
+		row.attribute=i.attribute
+		row.attribute_values=i.attribute_values
+
+
+	for i in old_doc.project_silhoutte:
+		row=coll.append('project_silhoutte', {})
+		row.silhoutte=i.silhoutte
+		row.suggested_fabric=i.suggested_fabric
+		#row.buttons_and_trims=i.buttons_and_trims
+
+
+	if old_doc.image:
+		coll.set("image",old_doc.image)
+	coll.set("stop_automate",1)
+	coll.insert()
+	frappe.logger("my").debug(f"attsss.... {coll}")
+
+	if all_item:
+		for i in  all_item:
+			frappe.logger("my").debug(f"att_to_aaaaadd.... {coll.name}")
+			itm=frappe.get_doc("Item",i)
+			#itm.set("project",coll.name)
+			#itm.save()
+			itm.db_set("project",coll.name, update_modified=False)
+		#frappe.db.sql(""" update `tabItem`   set project="{}"  where item_code="{}"  """.format(coll.name,i))
+		#frappe.logger("my").debug(f"att_to_addwwwwww... {query}")
+		#frappe.db.sql(query)
+	#frappe.db.commit()
+	frappe.reload_doctype("Project")
+
+
+
+
+@frappe.whitelist()
+def changed_pro(doc,method):
+	all_item=[]
+#	if doc.old_project:
+#		for i in  doc.project_item:
+#			all_item.append(str(i.item_code))
+#
+		#for  i in  doc.project_attribute:all_item.append(str(i.item_code))
+
+		#for i in all_item:
+		#	frappe.logger("my").debug(f"atqqqqqqq.... {}")
+		#	frappe.db.sql(""" update `tabItem`   set project="{}"  where project="{}"  """.format(doc.name,doc.old_project))
+
+		#frappe.db.commit()
+
+
+@frappe.whitelist()
+def fetch_all_item_project(s_doc=None,old_pro=None):
+
+	#if doc.get("__islocal"):
+	#	return
+	if s_doc:
+		pro=frappe.get_doc("Project",s_doc)
+		all_item=[]
+		items=frappe.db.sql("""select name,variant_of,has_variants,stock_uom   from `tabItem` where project="{}"  """.format(s_doc),as_dict=1)
+		if len(items)!=0:
+			frappe.logger("my").debug(f"pppminea {items}")
+			pro.set('project_attribute',[])
+			pro.set('project_item',[])
+			for i in  items:
+				if i['has_variants']==1 and i['variant_of']==None:
+					frappe.logger("my").debug(f"pppminea 22")
+					row = pro.append('project_item', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+				elif  i['has_variants']==0 and i['variant_of']!=None:
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('project_attribute', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+
+		
+		#for i in  pro.project_item_attribute:
+		#	i.db_set("attribute_values",None, update_modified=False)
+
+		pro.save()
+		frappe.reload_doctype("Project")
+
+
+@frappe.whitelist()
+def fetch_attribute(att=None):
+	data=[]
+	if att:
+		atts=frappe.db.sql("""select attribute_value from `tabItem Attribute Value` where parent="{}"  """.format(att),as_dict=1)
+		if len(atts)!=0:
+			for i in atts:
+				data.append(i['attribute_value'])
+
+	return data
+
+
+
+
+
+#dialog silvit project
+@frappe.whitelist()
+def create_variant_add_silvit(doc,method):
+
+	if doc.get("__islocal"):
+		return
+
+	old_docs=doc.get_doc_before_save()
+	old=[]
+	new=[]
+	if len(old_docs.project_silhoutte)!=0:
+		for i in  old_docs.project_silhoutte:
+			old.append(i.silhoutte)
+		for i in doc.project_silhoutte:
+			new.append(i.silhoutte)
+
+
+		old=set(old)
+		new=set(new)
+		new_list=list(new-old)
+		if new_list:
+			doc=frappe.get_doc('Project',doc.name)
+			template_dict=[]
+			variant_dict=[]
+			p_name=doc.project_name.split(" ")
+			for i in new_list:
+				get_no=frappe.db.sql(""" select silhouette_no from `tabSilhouette`  where name="{}" """.format(i),as_dict=1)
+				p_name.insert(1,"-"+get_no[0]['silhouette_no'])
+				project_name_doc=" ".join(p_name)
+				item = frappe.get_doc({
+					'doctype': 'Item',
+					'item_code':project_name_doc+"-"+i,
+					'item_group':"Template",
+					"has_variants":1,
+                    			"project":doc.name,
+                    			"is_sub_contracted_item":1,
+					"automate":1,
+			})
+
+				for  item_attribute in  doc.project_item_attribute:
+					if item_attribute.attribute_values!=None:
+						row=item.append('attributes', {})
+						frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
+						row.attribute=item_attribute.attribute
+						row.project_name=doc.name
+				item.insert()
+				if item:
+					template_dict.append({"item_code":item.name,"qty":1,"uom":"Meter","rate":1})
+					multiple_variant={}
+
+
+					for i in doc.project_item_attribute:
+						if i.attribute_values!=None:
+							multiple_variant[i.attribute]=i.attribute_values.split(',')
+
+					m_str=json.dumps(multiple_variant)
+					create_multiple_variants(item.name,m_str)
+
+
+
+
+
+
+@frappe.whitelist()
+def  copy_attribute_child(doc,method):
+	if doc.project_item_attribute:
+		for i in doc.project_item_attribute:
+			if i.attribute_values!=None:
+				if i.created_attribute!=None:
+					old_att=i.created_attribute
+					old_b_1=old_att.split(",")
+					old_b_2=list(set(old_b_1))
+					old_b_3=i.attribute_values
+					old_b_4=old_b_3.split(",")
+					old_b_5=list(set(old_b_4))
+					old_b_6=old_b_2+old_b_5
+					old_b_7=list(set(old_b_6))
+					old_b_8=",".join(old_b_7)
+					frappe.logger("my").debug(f"old_b_8... {old_b_8}")
+					frappe.logger("my").debug(f"old_b_7... {old_b_7}")
+					frappe.logger("my").debug(f"old_b_3... {old_b_3}")
+					frappe.logger("my").debug(f"old_b_1... {old_b_1}")
+					#frappe.logger("my").debug(f"aaaausqqjhhhhs... {old_atts}")
+					i.db_set("created_attribute",old_b_8, update_modified=False)
+					#i.db_set("attribute_values",None, update_modified=False)
+				elif i.created_attribute==None:
+					i.db_set("created_attribute",i.attribute_values, update_modified=False)
+					#i.db_set("attribute_values",None, update_modified=False)

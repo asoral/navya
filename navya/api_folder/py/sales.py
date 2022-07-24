@@ -1,1 +1,54 @@
 import frappe
+
+@frappe.whitelist()
+def link_so_pttern(doc,method):
+	for i in doc.items:
+		frappe.db.sql("""update `tabPattern` set customer_order_number="{}" where item_code="{}" and workflow_state!="Cancelled"  """.format(doc.name,i.item_code))
+		frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def link_bom_checked(doc,method):
+	bom_list=[]
+	bom=frappe.db.sql("""select name from `tabBOM` where default_pattern="{}" """.format(doc.name),as_dict=1)
+	if len(bom)!=0:
+		for i in  bom:
+			bom_list.append(i['name'])
+
+	if len(bom_list)!=0:
+		b=",".join(bom_list)
+		msg="pattern is link with BOM :-".format(b)
+		frappe.throw(msg)
+
+
+
+
+@frappe.whitelist()
+def sheet_no_approved_before(doc,method):
+	sheet_not_approved=[]
+	old_item=[]
+	variant=[]
+	if doc.item_code:
+		vof=frappe.db.sql(""" select variant_of  from `tabItem` where item_code="{}"   """.format(doc.item_code),as_dict=1)
+		if len(vof)!=0:
+			variant.append(vof[0]['variant_of'])
+	if len(variant)!=0:
+		old_item.append(variant[0])
+		items=frappe.db.sql(""" select item_code  from `tabItem` where variant_of="{}"   """.format(variant[0]),as_dict=1)
+		if len(items)!=0:
+			for  i  in items:old_item.append(i['item_code'])
+
+	if len(old_item)!=0:
+		for i in  old_item:
+			if i!=doc.item_code:
+				sheet_flag=frappe.db.sql(""" select name  from `tabPattern` where name!="{}"  and  item_code="{}" and workflow_state not in ('Cancelled','Approved')  """.format(doc.name,i),as_dict=1)
+				if len(sheet_flag)!=0:
+					frappe.logger("my").debug(f"99999999-------- {sheet_flag}")
+					sheet_not_approved.append(sheet_flag[0]['name'])
+
+	if len(sheet_not_approved)!=0:
+		ptt=",".join(sheet_not_approved)
+		msg="Pattern is not approved for Item :- {}".format(ptt)
+		frappe.throw(msg)
+

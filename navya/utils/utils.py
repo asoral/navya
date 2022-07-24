@@ -141,7 +141,7 @@ def make_timesheet(doctype, docname):
 
 @frappe.whitelist()
 def make_template_item(doc,method):
-	if doc.project_silhoutte:
+	if doc.project_silhoutte and doc.stop_automate==0:
 		template_dict=[]
 		variant_dict=[]
 		for  pslvit in doc.project_silhoutte:
@@ -167,50 +167,37 @@ def make_template_item(doc,method):
 						row.attribute=item_attribute.attribute
 						row.project_name=doc.name
 				item.insert()
-				template_dict.append({"item_code":item.name,"qty":1,"uom":"Nos","rate":1})
-				#row=doc.append('project_item', {})
-				#row.item_code=item.item_code
-				#row.qty=1
-				#row.uom="Nos"
-				#row.rate=1
-
-				#doc.set("project_item",[{"item_code":item.name,"qty":1,"uom":"Nos","rate":1}])
-				#makevariant
+				#template_dict.append({"item_code":item.name,"qty":1,"uom":"Nos","rate":1})
 				multiple_variant={}
 				for i in doc.project_item_attribute:
 					if i.attribute_values!=None:
 						multiple_variant[i.attribute]=i.attribute_values.split(',')
-				
+
+				#multiple_variant['Custom']=['Custom x small','Custom small','Custom medium','Custom large','Custom x large','Custom xx large']
 				parent=item.name
 				m_str=json.dumps(multiple_variant)
 				if parent:
 					create_multiple_variants(parent,m_str)
 
 
-		#doc.set("project_item",template_dict)
-		#doc.db_set("project_item",template_dict, update_modified=False)
-		#variants=frappe.db.sql("""select name from `tabItem` where variant_of="{}"   """.format(parent),as_dict=1)
-		#v_list=[]
-		#if len(variants)!=0:
-		#	for v in variants:
-		#		row=doc.append('project_attribute', {})
-		#		row.item_code=v['name']
-		#		row.qty=1
-		#		row.uom="Nos"
-		#		row.rate=1
-				#v_list.append({"item_code":v['name'],"qty":1,"uom":"Nos","rate":1})
+	#get_all_item=frappe.db.sql("""select item_code,variant_of,has_variants  from `tabItem` where project="{}"  """.format(doc.name),as_dict=1)
+	#if len(get_all_item)!=0:
+	#	for i in get_all_item:
+	#		if i['has_variants']==1:
+	#			row=doc.append('project_item', {})
+	#			row.item_code=i['item_code']
 
-			#doc.db_set("project_attribute",v_list, update_modified=False)
-	
-	
-
+	#		else:
+	#			row=doc.append('project_attribute', {})
+	#			row.item_code=i['item_code']
+	doc.reload()
 
 @frappe.whitelist()
 def project_item_po(project=None):
 	if project:
 		item=frappe.db.sql("""select item_code,qty,uom,parent from `tabBOM Item` where parenttype="Project" and parent="{}"  """.format(project),as_dict=1)
-		if len(item)!=0:
-			return  item[0]
+		#if len(item)!=0:
+		#	return  item[0]
 
 
 
@@ -231,7 +218,7 @@ def time_update(doc,method):
 
 @frappe.whitelist()
 def get_item_bom_project(doctype, txt, searchfield, page_len, start, filters):
-	return frappe.db.sql(""" select item_code from `tabBOM Item`  where parenttype="Project" and parent="{}"    """.format(filters.get("project")))
+	return frappe.db.sql(""" select item_code from `tabProject Item`  where parenttype="Project" and parent="{}"    """.format(filters.get("project")))
 
 
 
@@ -239,14 +226,14 @@ def get_item_bom_project(doctype, txt, searchfield, page_len, start, filters):
 def bom_save_on_project(doc,method):
 	if doc.project and doc.amended_from==None:
 		frappe.logger().debug(f"daaa----------ooooooooooo-------- {doc.name}")
-		pro=frappe.get_doc("Project",doc.project)
-		for project in  pro.project_item:
-			frappe.logger().debug(f"wwwoooo-------- {doc.name}")
-			if project.item_code == doc.item and project.bom_no==None:
-				frappe.logger().debug(f"pkijk----------ooooooooooo-------- {doc.name}")
-				project.set("bom_no",doc.name)
-
-		pro.save()
+		if doc.project:
+			pro=frappe.get_doc("Project",doc.project)
+			for project in  pro.project_item:
+				frappe.logger('my').debug(f"wwwoooo-------- {doc.name}")
+				if project.item_code == doc.item and project.bom_no==None:
+					frappe.logger().debug(f"pkijk----------ooooooooooo-------- {doc.name}")
+					project.set("bom_no",doc.name)
+			pro.save()
 
 
 
@@ -475,7 +462,8 @@ def stock_from_events(source_name, target_doc=None):
             			"field_map": {
                					"item_code":"item_code",
 						"qty":"qty",
-						"uom":"uom"
+						"uom":"uom",
+                                                "source_warehouse":"s_warehouse"
 				}
             		},
 				"Event Child 2": {
@@ -483,7 +471,8 @@ def stock_from_events(source_name, target_doc=None):
            				 "field_map": {
 						"item_code":"item_code",
                                                 "qty":"qty",
-                                                "uom":"uom"               					 
+                                                "uom":"uom",
+                                                "source_warehouse":"s_warehouse"
 
            		 }
 

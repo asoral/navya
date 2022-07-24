@@ -127,5 +127,27 @@ def delete_draft_ts(doc,method):
 	ts=frappe.db.sql(""" select parent from `tabTimesheet Detail` where from_time is null and docstatus=0  """,as_dict=1)
 	if len(ts)!=0:
 		for i in ts:
-			tm=frappe.get_doc("Timesheet",i['parent'])
-			tm.delete()
+			#tm=frappe.get_doc("Timesheet",i['parent'])
+			frappe.db.delete('Timesheet',i['parent'])
+
+
+
+
+@frappe.whitelist()
+def create_copy_task_template(doc,method):
+	if doc.copy_task==1:
+		get_temp=frappe.get_doc('Project Template',doc.project_template)
+		if len(get_temp.tasks)!=0:
+			#for i in  get_temp.tasks:
+			tk={"doctype":"Task", "project":doc.name,"subject":"No Task"}
+			tasks=frappe.get_doc(tk)
+			tasks.insert()
+		doc.db_set("copy_task",0, update_modified=False)
+
+	if doc.is_urgent==1:
+		task_list=frappe.db.sql("""select  name from `tabTask` where project="{}"   """.format(doc.name),as_dict=1)
+		if len(task_list)!=0:
+			for  j in task_list:
+				tks=frappe.get_doc("Task",j['name'])
+				tks.db_set("is_urgent",1, update_modified=False)
+		

@@ -398,7 +398,7 @@ def emp_name_set(doc,method):
 
 @frappe.whitelist()
 def set_pattern_so(doc,method):
-	item_in_so=frappe.db.sql("""select item_code,parent from `tabSales Order Item` where item_code="{}"  """.format(doc.item_code),as_dict=1)
+	item_in_so=frappe.db.sql("""select item_code,parent from `tabSales Order Item` where item_code="{}" and docstatus=1  """.format(doc.item_code),as_dict=1)
 	if len(item_in_so)!=0:
 		doc.set("customer_order_number",item_in_so[0]['parent'])
 
@@ -408,6 +408,121 @@ def set_pattern_so(doc,method):
 @frappe.whitelist()
 def convert_into_extra_hrs(doc,method):
 	if doc.extra_time:
-		hours=doc.extra_time/60
+		hours=abs(float(doc.extra_time))/60
 		doc.set("extra_hours",round(hours,2))
+
+
+
+
+
+@frappe.whitelist()
+def sheet_no_approved_manual(item_code=None,sheet=None,data=None):
+		sheet=int(sheet)
+		if int(data)==4 and sheet!=1:
+			sheet_flag=frappe.db.sql(""" select name,workflow_state from `tabPattern` where sheet_no={} and item_code="{}" and workflow_state!="Cancelled"   """.format(sheet-1,item_code),as_dict=1)
+			if len(sheet_flag)!=0:
+				if sheet_flag[0]['workflow_state']!="Approved":
+					return 1
+				else:
+					return 2
+			else:
+				return 3
+		else:
+			return 4
+
+
+
+@frappe.whitelist()
+def make_timesheet_photos(source_name, target_doc=None):
+	target_doc = get_mapped_doc("Photos Shoot", source_name,
+		{"Photos Shoot": {
+			"doctype": "Timesheet",
+					"field_map": {
+					"name":"photos_shoot"
+   			},
+
+		#}
+
+	 }}, target_doc)
+	target_doc.append(
+			"time_logs",
+		{
+			"activity_type":"Execution",
+			},
+		)
+
+	return target_doc
+
+
+
+
+
+
+@frappe.whitelist()
+def make_po(source_name, target_doc=None):
+	target_doc = get_mapped_doc("Job Card", source_name,
+		{"Job Card": {
+			"doctype": "Purchase Order",
+					"field_map": {
+					"name":"job_card"
+   			},
+
+		#}
+
+	 }}, target_doc)
+	target_doc.append(
+			"items",
+		{
+			"idx":0,
+			},
+		)
+
+	return target_doc
+
+
+
+@frappe.whitelist()
+def ptrn_sheet3_approved(doc,method):
+	if doc.sheet_no==3:
+		sample=frappe.db.sql("""select workflow_state from `tabSample` where item_code="{}"  """.format(doc.item_code),as_dict=1)
+		if len(sample)!=0:
+			if sample[0]['workflow_state']!="Approved":
+				frappe.throw("Sample not approved for sheet no 3")
+
+		else:
+			frappe.throw("Sample not created for sheet no 3")
+
+
+
+
+
+@frappe.whitelist()
+def project_to_mr(source_name, target_doc=None):
+	mr=frappe.get_doc("Project",source_name)
+	target_doc = get_mapped_doc("Project", source_name,
+                {"Project": {
+                        "doctype":"Material Request",
+                                "field_map": {
+                                        "name":"project",
+                                        "New added rack  - NAVYA":"set_warehouse",
+   					}
+
+                     #    },
+
+	}}, target_doc)
+
+	for i in mr.project_attribute:
+		target_doc.append(
+			"items",
+
+		{
+			"item_code":i.item_code,
+                        "warehouse":"New added rack  - NAVYA",
+
+		},
+
+		)
+	return target_doc
+
+
 

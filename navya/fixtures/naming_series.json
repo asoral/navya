@@ -1,16 +1,16 @@
 [
  {
-  "current_value": 1536,
+  "current_value": 1538,
   "docstatus": 0,
   "doctype": "Naming Series",
-  "modified": "2022-06-03 17:12:32.292128",
+  "modified": "2022-06-16 10:15:09.215735",
   "name": "Naming Series",
   "parent": null,
   "parentfield": null,
   "parenttype": null,
   "prefix": "PROJ-.####",
-  "select_doc_for_series": "Project",
-  "set_options": "PROJ-.####\nALT-.####\nPROJ-COLL-.####\nProj-.####\nTest-.####",
+  "select_doc_for_series": "Sales Order",
+  "set_options": "SAL-ORD-.YYYY.-\nTest-ORD-.YYYY.-",
   "user_must_always_select": 0
  }
 ]

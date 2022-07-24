@@ -24,37 +24,27 @@ class CustomPayrollEntry(PayrollEntry):
 		today_date=utils.today()
 		emp_flag=[]
 		split_date=today_date.split("-")
-		end_date=split_date[0]+"-"+split_date[1]+"-"+"12"
+		end_date=utils.today()
 		start_date=split_date[0]+"-"+split_date[1]+"-"+"01"
 		#frappe.logger().debug(f"llllllllllll---{employees} {start_date}  {end_date}")
 		frappe.logger().debug(f"pkaaaaaaaaaaaaaaaaaaaaaa   {employees}")
 		#frappe.throw("aaaaa")
-		
+
 		#for  emp in employees:
-		#	data=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" """.format(emp, start_date,end_date),as_dict=1 )
-		#	data_date=[]
-		#	if len(data)!=0:
-				#for  dt in data:
-				#	data_date.append(str(dt['start_date']))
-		#		frappe.logger().debug(f"pkaaaaaaaaaaaa   {data_date}")
-		#		data_set=list(set(data_date))
-				#frappe.logger().debug(f"pkaaaaaaaaaalenghth   {}")
-		#		if len(data) <13:
-		#			frappe.logger().debug(f"llllllllllll{len(data_set)}  {emp}")
-					#emps=str(emp)
-		#			emp_flag.append(emp)
-		#			employees.remove(emp)
+		#	data=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" """.format(emp, start_date,end_date),as_dict=1)
+		#	if len(data)>=12:
+		#		ok="okay"
+
 		#	else:
 		#		emps=str(emp)
-		#		employees.remove(emp)
-	
+		#		emp_flag.append(emps)
+		#		employees.remove(emps)
+
+		#if emp_flag:
+		#	msg="Some Employees {}  have not completed 12 days of this months".format(",".join(emp_flag))
+		#	frappe.msgprint(msg)
 
 
-		if emp_flag:
-			msg="Some Employees {}  have not completed 12 days of this months".format(",".join(emp_flag))
-			frappe.msgprint(msg)
-
-		#frappe.throw("a")
 		if employees:
 			args = frappe._dict({
 				"salary_slip_based_on_timesheet": self.salary_slip_based_on_timesheet,

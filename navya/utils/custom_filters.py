@@ -18,9 +18,11 @@ def get():
 	args = get_form_params()
 	#custom code
 	logged_user=frappe.get_roles(frappe.session.user)
-	admin_roles=['Administrator','Managing Director','Amintegral item manager','Projects Manager','Project Assistant']
+	admin_roles=['Administrator','Managing Director','Amintegral item manager','Projects Manager','Project Assistant',"Custom Account"]
 	admin_roles_sales=['Sales Partner']
-	if not list(set(admin_roles).intersection(logged_user)) and logged_user!="Sales Partner":
+	logged_user_dict,admin_roles_dict=set(logged_user),set(admin_roles)
+	super_role=list(admin_roles_dict.intersection(logged_user_dict))
+	if not super_role  and "Sales Partner" not in logged_user:
 		if args['doctype']=="Task":
 			employee=frappe.db.sql("""select  name from `tabEmployee` where user_id="{}"   """.format(frappe.session.user),as_dict=1)
 			#print(employee)

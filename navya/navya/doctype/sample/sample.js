@@ -27,6 +27,10 @@ frappe.ui.form.on('Sample', {
 	},
 
 	refresh: function(frm){
+		if(cur_frm.doc.__islocal==1){
+			cur_frm.doc.samples[0].idx=1
+
+		}
 		// frm.set_df_property("file", "reqd", frm.doc.__islocal ? 0 : 1)
 		if (frm.doc.rate && frm.doc.qty){
 			frm.set_value("total_amount", frm.doc.rate * frm.doc.qty)

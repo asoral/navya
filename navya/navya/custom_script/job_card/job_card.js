@@ -127,18 +127,37 @@ frappe.ui.form.on("Job Card", "before_save", function(frm) {
 
 
 //--------------
-//  frappe.ui.form.on("Job Card",{
-// 		refresh: function(frm,cdt,cdn) {
-// 		    if(cur_frm.doc.docstatus!=1){
+  frappe.ui.form.on("Job Card",{
+ 		refresh: function(frm,cdt,cdn) {
+ 		    if(cur_frm.doc.docstatus!=1){
 		    
-// 		   frm.add_custom_button(__('Timesheet'), function() {
-// 				frappe.route_options = {
-// 					job_card: frm.doc.name
-// 				}
-// 				frappe.set_route('Form',"Timesheet","new-timesheet");
-// 			});
-			
-// 		    }
-// 		}
+ 		   frm.add_custom_button(__('Timesheet'), function() {
+ 				frappe.route_options = {
+ 					job_card: frm.doc.name
+ 				}
+ 				frappe.set_route('Form',"Timesheet","new-timesheet");
+ 			});
+			 		    }
+ 		}
 		
-// })
+ })
+
+
+
+frappe.ui.form.on('Job Card', {
+        	refresh(frm) {
+	             if(cur_frm.doc.__islocal===undefined){
+		            cur_frm.add_custom_button(__('Purchase Order'),
+		        function() {
+		            	frappe.model.open_mapped_doc({
+				            method:"navya.api_folder.py.api.make_po",
+			                frm:cur_frm
+			            })
+			        }, __("Make"));
+
+	}
+	}
+
+
+	})
+

@@ -128,44 +128,44 @@ frappe.ui.form.on("Sales Order", "validate", function(frm,cdt,cdn) {
 
 
 
-// frappe.ui.form.on("Sales Order", "delivery_type", function(frm,cdt,cdn) {
-//         if (cur_frm.doc.delivery_type=="Will come for trial") {
-//             console.log('aaa')
-//             frappe.model.set_value(cdt, cdn, "delivery_warehouse","New added rack");
+frappe.ui.form.on("Sales Order", "delivery_type", function(frm,cdt,cdn) {
+    //    if (cur_frm.doc.delivery_type=="Will come for trial") {
+            console.log('aaa')
+           // frappe.model.set_value(cdt, cdn, "delivery_warehouse","New added rack");
         
-// 		    	$.each(frm.doc.items || [], function(i, d) {
-// 		            	if(!d.warehouse) d.warehouse = frm.doc.delivery_warehouse;
-// 		});
+//		    	$.each(frm.doc.items || [], function(i, d) {
+//		            	if(!d.warehouse) d.warehouse = frm.doc.delivery_warehouse;
+//		});
 		    
-//         }else if(cur_frm.doc.delivery_type=="Courier"){
-// 					frappe.model.set_value(cdt, cdn, "delivery_warehouse","Courier Station");
-// 					$.each(frm.doc.items || [], function(i, d) {
-// 		            	if(!d.warehouse) d.warehouse = frm.doc.delivery_warehouse;
-// 		});
+        //}else if(cur_frm.doc.delivery_type=="Courier"){
+				//	frappe.model.set_value(cdt, cdn, "delivery_warehouse","Courier Station");
+				//	$.each(frm.doc.items || [], function(i, d) {
+		            	//if(!d.warehouse) d.warehouse = frm.doc.delivery_warehouse;
+	//	});
 		
-		
-// 		}
-//     });
-// // })
+	//	
+	//	}
+    });
+// })
 
 
 
-// frappe.ui.form.on("Sales Order Item", {
-// 	item_code: function(frm,cdt,cdn) {
-// 		var row = locals[cdt][cdn];
-// 		if (frm.doc.delivery_warehouse) {
-// 			row.warehouse = frm.doc.delivery_warehouse;
-// 			refresh_field("warehouse", cdn, "items");
-// 		} else {
-// 			frm.script_manager.copy_from_first_row("items", row, ["warehouse"]);
-// 		}
-// 	},
-// 	delivery_date: function(frm, cdt, cdn) {
-// 		if(!frm.doc.delivery_warehouse) {
-// 			erpnext.utils.copy_value_in_all_rows(frm.doc, cdt, cdn, "items", "delivery_warehouse");
-// 		}
-// 	}
-// });
+frappe.ui.form.on("Sales Order Item", {
+	item_code: function(frm,cdt,cdn) {
+		var row = locals[cdt][cdn];
+		if (frm.doc.delivery_warehouse) {
+			row.warehouse = frm.doc.delivery_warehouse;
+			refresh_field("warehouse", cdn, "items");
+		} else {
+			frm.script_manager.copy_from_first_row("items", row, ["warehouse"]);
+		}
+	},
+	delivery_date: function(frm, cdt, cdn) {
+		if(!frm.doc.delivery_warehouse) {
+			erpnext.utils.copy_value_in_all_rows(frm.doc, cdt, cdn, "items", "delivery_warehouse");
+		}
+	}
+});
 
 
 frappe.ui.form.on('Sales Order', {
@@ -183,62 +183,62 @@ frappe.ui.form.on('Sales Order', {
 })
 
 
-// frappe.ui.form.on("Sales Order",{
-// 	customer: function(frm,cdt,cdn) {
+frappe.ui.form.on("Sales Order",{
+	customer: function(frm,cdt,cdn) {
 	   
-// 	    let child_doc = locals[cdt][cdn];
-// 	if (cur_frm.doc.__islocal!=undefined ){
-// 	    cur_frm.clear_table("measurements");
-// 		frappe.call({
-// 			method: "frappe.client.get",
-// 			args: {
-// 				doctype: "Customer",
-// 				filters: {"name":cur_frm.doc.customer},
-// 				fields: ['*']
-// 			},
-// 			callback: function(r) {
-// 			    console.log(r.message,'dd')
-// 				frappe.model.set_value(cdt, cdn, "silhouette", r.message.silhouette);
-// 			    var i=-1;
-// 			 //   for (var i=0, l=r.message.length; i<=l-1; i++){
-// 			 //            var childTable = cur_frm.add_child("items");
-// 			 //            childTable.item_code=r.message[i].name
-// 			 //            cur_frm.refresh_fields("items");
+	    let child_doc = locals[cdt][cdn];
+	if (cur_frm.doc.__islocal!=undefined ){
+	    cur_frm.clear_table("measurements");
+		frappe.call({
+			method: "frappe.client.get",
+			args: {
+				doctype: "Customer",
+				filters: {"name":cur_frm.doc.customer},
+				fields: ['*']
+			},
+			callback: function(r) {
+			    console.log(r.message,'dd')
+				frappe.model.set_value(cdt, cdn, "silhouette", r.message.silhouette);
+			    var i=-1;
+			 //   for (var i=0, l=r.message.length; i<=l-1; i++){
+			 //            var childTable = cur_frm.add_child("items");
+			 //            childTable.item_code=r.message[i].name
+			 //            cur_frm.refresh_fields("items");
 			    
 			        
-// 			 //   }
+			 //   }
 			 
-// 			 $.each(r.message.measurement, function(i,row) {  
+			 $.each(r.message.measurement, function(i,row) {  
 			           
-//         		        var child_add = cur_frm.add_child("measurements");
-// 				        child_add.parameter= row.parameter;
-// 				        child_add.round=row.round;
-// 				        child_add.label=row.label;
+        		        var child_add = cur_frm.add_child("measurements");
+				        child_add.parameter= row.parameter;
+				        child_add.round=row.round;
+				        child_add.label=row.label;
 				       
 				        
-// 				        console.log(row)
-// 			        	//frappe.model.set_value(child_doc.doctype, child_doc.name, "item_code", row.);
+				        console.log(row)
+			        	//frappe.model.set_value(child_doc.doctype, child_doc.name, "item_code", row.);
 	        	              
-// 			});
-//                         frm.refresh_fields("measurements");
+			});
+                        frm.refresh_fields("measurements");
 			
-// 			 }
+			 }
 			
 		
-// 			})
-// 			}
-// 			var tbl = frm.doc.measurements || [];
-//             var k = tbl.length;
-//             while (k--)
-//                 {
-//                      if(tbl[k].parameter ===undefined)
-//                  {
-//                      cur_frm.get_field("measurements").grid.grid_rows[k].remove();
-//               }
-//             }
+			})
+			}
+			var tbl = frm.doc.measurements || [];
+            var k = tbl.length;
+            while (k--)
+                {
+                     if(tbl[k].parameter ===undefined)
+                 {
+                     cur_frm.get_field("measurements").grid.grid_rows[k].remove();
+              }
+            }
 
-// 	}
-// })
+	}
+})
 
 
 
@@ -621,3 +621,4 @@ frappe.ui.form.on('Sales Order', {
 	      }
       
       })
+

@@ -9,7 +9,8 @@
   "item_name",
   "qty",
   "rate",
-  "bag_no"
+  "bag_no",
+  "source_warehouse"
  ],
  "fields": [
   {
@@ -44,12 +45,19 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Bag No"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "label": "Source Warehouse",
+   "options": "Warehouse"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2021-12-10 11:40:26.759807",
+ "modified": "2022-06-27 10:54:14.687952",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Event Child 2",

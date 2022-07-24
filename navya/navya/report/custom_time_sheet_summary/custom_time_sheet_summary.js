@@ -11,6 +11,23 @@ frappe.query_reports["Custom time sheet summary"] = {
 			options: "Employee"
 		},
 		{
+			"fieldname":"filter_based_range",
+			"label": __("Filter Based"),
+			"fieldtype": "Select",
+			"options": ["Date Default", "Date Range"],
+			"default": ["Date Default"],
+			"reqd": 1,
+			on_change: function() {
+				let filter_based_on = frappe.query_report.get_filter_value('filter_based_range');
+				frappe.query_report.toggle_filter_display('from_date', filter_based_on === 'Date Default');
+				frappe.query_report.toggle_filter_display('to_date', filter_based_on === 'Date Default');
+				frappe.query_report.toggle_filter_display('filter_based_on', filter_based_on === 'Date Range');
+				//frappe.query_report.toggle_filter_display('period_end_date', filter_based_on === 'Fiscal Year');
+
+				frappe.query_report.refresh();
+			}
+		},
+		{
                         fieldname: "project",
                         label: __("Project"),
                         fieldtype: "Link",
@@ -46,8 +63,9 @@ frappe.query_reports["Custom time sheet summary"] = {
                         label: __("Select Range"),
                         fieldtype: "Select",
                         options: "Today\nYesterday\nThis week\nLast week\nCurrent Month\nLast Month\nYear",
-                        "default":"Today"
-                        //"on_change":frappe.query_report.refresh()
+                        "default":"Today",
+			"hidden": 1
+			//"on_change":frappe.query_report.refresh()
                 },
 
 

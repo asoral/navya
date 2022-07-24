@@ -300,7 +300,7 @@
   }
  ],
  "max_attachments": 7,
- "modified": "2021-12-16 11:29:24.335148",
+ "modified": "2022-06-16 09:28:17.132612",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
@@ -316,6 +316,18 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Sales Manager",
    "share": 1,
    "write": 1
   }

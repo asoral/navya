@@ -4,11 +4,13 @@
 import frappe
 from frappe.model.document import Document
 from frappe.model.naming import make_autoname
+import random
 
 class Pattern(Document):
 	def autoname(self):
 		if self.parent_pattern:
-			self.name = "S"+str(self.sheet_no)+'-'+self.parent_pattern
+			num=random.randint(0,100)
+			self.name = "S"+str(self.sheet_no)+'-'+self.parent_pattern+'-'+str(num)
 
 	def validate(self):
 		if self.parent_pattern:

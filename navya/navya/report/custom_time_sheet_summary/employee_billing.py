@@ -15,8 +15,9 @@ def execute(filters=None):
 	frappe.logger().debug(f"filtersssssss: {filters}")
 	columns = get_columns()
 	today_date=today()
-	filters.from_date=today_date
-	filters.to_date=today_date
+	if filters.filter_based_range=="Date Default":
+		filters.from_date=today_date
+		filters.to_date=today_date
 	data = get_data(filters)
 	return columns, data
 
@@ -89,12 +90,6 @@ def get_columns():
                         "width": 150
                 },
 
-		#{
-		#	"label": _("Billing Amount"),
-		#	"fieldtype": "Currency",
-		#	"fieldname": "amount",
-		#	"width": 150
-		#},
 		
 		{
 			"label": _("Pattern"),
@@ -151,7 +146,15 @@ def get_columns():
                         "fieldname": "employee_name",
                         "hidden": 1,
                         "width": 200
+                },
+		{
+                        "label": _("Developer Forum"),
+                        "fieldtype": "Link",
+                        "options":"Developer Forum",
+                        "fieldname":"developer_forum",
+                        "width": 150
                 }
+
 
 
 
@@ -208,7 +211,7 @@ def get_data(filters):
 					"employee_name": timesheets.get(ts).employee_name,
 					"timesheet": ts,
 					#"total_billable_hours": total_billing_hours,
-					"total_hours": total_hours,
+					"total_hours":total_hours,
 					#"amount": total_amount,
 					"job_card":timesheets.get(ts).job_card,
 					"task":timesheets.get(ts).task,
@@ -220,7 +223,9 @@ def get_data(filters):
 					"to_time":timesheet_details.get(ts)[0]['to_time'],
 					"project":timesheet_details.get(ts)[0]['project'],
 					"sales_order":timesheets.get(ts).sales_order,
-					"item":timesheets.get(ts).item
+					"item":timesheets.get(ts).item,
+                                        "extra_time":timesheets.get(ts).extra_time,
+					"developer_forum":timesheets.get(ts).developer_forum
 			})
 
 
@@ -267,7 +272,7 @@ def get_timesheets(filters):
 			record_filters.append(["sample", "is",'set'])
 			#timesheets = frappe.get_all("Timesheet", filters=record_filters, fields=["employee", "employee_name", "name","sample"])
 
-	timesheets = frappe.get_all("Timesheet", filters=record_filters, fields=["employee","item", "employee_name", "name","task","task_name",'event_name','job_card','drawing','pattern','sample','sales_order','extra_time'])
+	timesheets = frappe.get_all("Timesheet", filters=record_filters, fields=["employee","item", "employee_name", "name","task","task_name",'event_name','job_card','drawing','pattern','sample','sales_order','extra_time','developer_forum'])
 	frappe.logger().debug(f"hello 1 {timesheets}")
 	timesheet_map = frappe._dict()
 	for d in timesheets:
