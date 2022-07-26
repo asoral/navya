@@ -3,14 +3,14 @@
   "current_value": 1538,
   "docstatus": 0,
   "doctype": "Naming Series",
-  "modified": "2022-06-16 10:15:09.215735",
+  "modified": "2022-07-16 10:16:25.020581",
   "name": "Naming Series",
   "parent": null,
   "parentfield": null,
   "parenttype": null,
   "prefix": "PROJ-.####",
-  "select_doc_for_series": "Sales Order",
-  "set_options": "SAL-ORD-.YYYY.-\nTest-ORD-.YYYY.-",
+  "select_doc_for_series": "Project",
+  "set_options": "PROJ-.####\nALT-.####\nPROJ-COLL-.####\nProj-.####\nTest-.####\nTest-COLL-.####",
   "user_must_always_select": 0
  }
 ]
