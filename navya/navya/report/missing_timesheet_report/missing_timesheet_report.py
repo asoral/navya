@@ -48,7 +48,7 @@ def get_data(filters):
 				emp=frappe.db.get_list('Employee', pluck='name')
 				emp=list(set(emp))
 		#if not emp_filter:
-		for i in ["2022-06-02"]:
+		for i in  dd:
 				for e in emp:
 						end_point_date=[]
 						start_point_date=[]
