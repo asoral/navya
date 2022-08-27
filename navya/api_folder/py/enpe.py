@@ -110,7 +110,7 @@ def remove_emp_108hours_oneemp(doc,method):
 			hours=frappe.db.sql("""select sum(total_hours) as hrs,employee from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" and docstatus=1 """.format(i,start_date,end_date),as_dict=1)
 			if len(hours)!=0:
 				if hours[0]['hrs']!=None:
-					if int(hours[0]['hrs'])<109:
+					if int(hours[0]['hrs'])<108:
 						frappe.throw('108 hours not complete of this month')
 				else:
 					frappe.throw("108 hours not complete of this month")

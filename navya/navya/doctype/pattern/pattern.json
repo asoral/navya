@@ -25,6 +25,7 @@
   "old_parent",
   "column_break_11",
   "revision_no",
+  "sample_not",
   "sheet_no",
   "project",
   "project_name",
@@ -39,7 +40,10 @@
   "location",
   "custodian",
   "section_break_28",
-  "patterns"
+  "patterns",
+  "sizes_section_section",
+  "sizes",
+  "pattern_sample"
  ],
  "fields": [
   {
@@ -136,6 +140,7 @@
    "default": "1",
    "fieldname": "sheet_no",
    "fieldtype": "Int",
+   "in_standard_filter": 1,
    "label": "Sheet No",
    "read_only": 1
   },
@@ -220,8 +225,10 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "patterns",
    "fieldtype": "Table",
+   "ignore_user_permissions": 1,
    "label": "Patterns",
    "options": "Child Patterns"
   },
@@ -261,6 +268,30 @@
    "fieldtype": "Select",
    "options": "\nP-Garara\nP-Shirt\nP-Swim Suit\nP-Belt\nP-Cardigan\nP-Shift\nP-Mask\nP-Tunic\nP-Jumpsuit\nP-Saree\nP-Lahenga\nP-Dhoti Pant\nP-Coat/Cape/Jacket\nP-Blouse\nP-Skirt\nP-Pant/Culotte\nP-Gown\nP-Dress\nP-Top\nP-Kurta",
    "read_only": 1
+  },
+  {
+   "fieldname": "sizes_section_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "sizes",
+   "fieldtype": "Table",
+   "label": "Different Sizes",
+   "options": "Pattern Size"
+  },
+  {
+   "default": "0",
+   "fieldname": "sample_not",
+   "fieldtype": "Check",
+   "label": "Sample not required",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "pattern_sample",
+   "fieldtype": "Table",
+   "label": "Pattern Sample",
+   "options": "Pattern Sample"
   }
  ],
  "image_field": "pattern_image",
@@ -270,7 +301,17 @@
  "links": [
   {
    "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Sales Order",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Movement",
    "link_fieldname": "pattern"
   },
   {
@@ -280,7 +321,17 @@
   },
   {
    "group": "Reference",
+   "link_doctype": "Asset Movement",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
    "link_doctype": "Item",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Timesheet",
    "link_fieldname": "pattern"
   },
   {
@@ -294,13 +345,113 @@
    "link_fieldname": "pattern"
   },
   {
+   "group": "Reference",
+   "link_doctype": "Asset Maintenance",
+   "link_fieldname": "pattern"
+  },
+  {
    "group": "Activity",
    "link_doctype": "Timesheet",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Maintenance",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Movement",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Timesheet",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Maintenance",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Timesheet",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Timesheet",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Movement",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Asset Maintenance",
+   "link_fieldname": "pattern"
+  },
+  {
+   "group": "Reference",
+   "link_doctype": "Item",
    "link_fieldname": "pattern"
   }
  ],
  "max_attachments": 7,
- "modified": "2022-06-16 09:28:17.132612",
+ "modified": "2022-08-13 12:16:22.298903",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
@@ -336,5 +487,7 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "title_field": "pattern_name",
- "track_changes": 1
+ "track_changes": 1,
+ "track_seen": 1,
+ "track_views": 1
 }

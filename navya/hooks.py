@@ -162,9 +162,9 @@ doc_events = {
 # 		"on_trash": "method"
 #	}
     "Timesheet": {
-	        "before_submit":["navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source"],
-                "after_insert":["navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc"],
-                "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.check_source_type"],
+	        "before_submit":["navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.salary_slip.overtime_hours_ts","navya.api_folder.py.timesheet.item_required_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
+                "after_insert":["navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc","navya.api_folder.py.timesheet.set_from_time_slot"],
+                "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces","navya.api_folder.py.timesheet.today_day"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
         "Scheduled Timer":{
@@ -190,12 +190,13 @@ doc_events = {
             "after_insert":["navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
             "on_submit":["navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "on_update_after_submit":["navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
-            #"on_update":[]
+            "on_update":["navya.api_folder.py.sales.set_so_link_item"]
         },
         "Job Card":{
 
            "before_insert":["navya.utils.utils.update_employee_jobcard","navya.utils.utils.fetch_job_card","navya.utils.api.rename_job_card_emp"],
-         "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
+       # "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
+        #"on_update":["navya.api_folder.py.job_card.craete_timesheet_jc"],
          "after_insert":["navya.utils.api.sheet_wise_pt_in_jc"],
           #"validate":["navya.utils.api.sheet_wise_pt_in_jc"],
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
@@ -241,13 +242,14 @@ doc_events = {
                 },
             "Pattern":{
                     "before_insert":["navya.utils.api.sheet_no_validate","navya.api_folder.py.api.set_item_type","navya.api_folder.py.api.set_pattern_so"],
-                    "on_update":["navya.utils.api.update_patterns_job","navya.utils.custom.sheet_no_approved"],
+                    #"on_update":["navya.utils.custom.sheet_no_approved"],
                     "before_cancel":["navya.api_folder.py.sales.link_bom_checked"],
-                    "after_insert":["navya.api_folder.py.test.create_template_ptt"],
+                   # "validate":["navya.api_folder.py.pattern.sheet_not_duplicate"],
+                    "before_submit":["navya.api_folder.py.pattern.sample_not_approved","navya.api_folder.py.pattern.add_size_from_ppt"],
 
                 },
             "Item":{
-                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.api.photo_shop_create","navya.api_folder.py.item.set_project_att"],
+                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.api.photo_shop_create","navya.api_folder.py.item.set_project_att","navya.api_folder.py.item.create_item_price"],
                    "validate":["navya.api_folder.py.api.set_item_group"],
 
                 },
@@ -267,7 +269,7 @@ doc_events = {
                     "before_insert":["navya.utils.custom.attendence_status_update_ts_from_att"],
                 },
                "Customer":{
-		    #"after_insert":"ulearn_app.utils.api.automate_customer_contact",
+		    "before_insert":["navya.api_folder.py.customer.set_silvit_cus"],
 		    #"on_update":"navya.utils.custom.automate_customer_contact",
                 },
                "Training Program":{
@@ -281,10 +283,18 @@ doc_events = {
                     },
 
                "Salary Slip":{
-                        #navya.utils.timesheet.salary_slip_days_validate_12
-                        "before_insert":["navya.api_folder.py.per_level.new_from_not_create"],
+                        "after_insert":["navya.api_folder.py.per_level.new_from_not_create"],
                         "on_update":["navya.api_folder.py.per_level.not_allow_to_edit"],
                     },
+               "Payroll Entry":{
+                        #"validate":["navya.api_folder.py.enpe.remove_emp_108hours"],
+
+                       },
+
+		"Timesheet Missing":{
+			#"before_insert":["navya.api_folder.py.miss.check_slot_time"]
+
+		},
 
 
 
@@ -327,7 +337,11 @@ scheduler_events = {
                 "5 01 * * *":[
                         "navya.api_folder.py.api.submit_timesheet_doc"
 
-                ]
+                ],
+                "35 21 * * *":[
+                        "navya.api_folder.py.miss.automate_timesheet"
+
+                    ],
 
 
 
@@ -348,6 +362,7 @@ override_whitelisted_methods = {
        "frappe.desk.reportview.get":"navya.utils.custom_filters.get",
        #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
        "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",
+       # "erpnext.payroll.doctype.payroll_entry.payroll_entry.fill_employee_details":"navya.api_folder.py.enpe.fill_employee_details",
        #"erpnext.manufacturing.doctype.production_plan.production_plan.get_open_sales_orders":"navya.api_folder.py.api.get_open_sales_orders",
 }
 #
@@ -355,7 +370,7 @@ override_whitelisted_methods = {
 # generated from the base implementation of the doctype dashboard,
 # along with any modifications made in other Frappe apps
 override_doctype_dashboards = {
-       # "Job Card":"navya.api_folder.py.job_card_dashboard.get_data",
+       "Job Card":"navya.api_folder.py.job_card_dashboard.get_data",
 }
 
 

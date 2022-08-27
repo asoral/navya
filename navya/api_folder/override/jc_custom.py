@@ -172,11 +172,118 @@ class CustomJobCard(JobCard):
 		self.save()
 
 
-
-
+#-----------------
 
 @frappe.whitelist()
 def make_timesheet(from_time=None,to_time=None,employee=None,jc=None,time_in_mins=None):
+	check_hours=int(time_in_mins/60.0)
+	if from_time and to_time and employee:
+		f=str(from_time).split(" ")
+		t=str(to_time).split(" ")
+		f1=f[1].split(":")
+		t1=t[1].split(":")
+		digit=[]
+		smin=int(t1[1])
+		digit.append(int(f1[0]))
+		digit.append(int(t1[0]))
+		dicts=[]
+		if digit[0]<14 and digit[1]>13:
+			d={}
+			from frappe import utils
+			tday=utils.today()
+			d['from_time']=from_time
+			d['to_time']=tday+" "+"13:30:00"
+			dicts.append(d)
+			f={}
+			f['from_time']=tday+" "+"14:00:00"
+			f['to_time']=to_time
+			dicts.append(f)
+
+		if digit[1]==13 and smin>30:
+			d={}
+			from frappe import utils
+			tday=utils.today()
+			d['from_time']=from_time
+			d['to_time']=tday+" "+"13:30:00"
+			dicts.append(d)
+
+
+		if len(dicts)!=0:
+			for p in dicts:
+				try:
+					make_timesheet = frappe.get_doc({
+						"doctype":"Timesheet",
+						"job_card":jc,
+						"employee":employee,
+					})
+					row=make_timesheet.append('time_logs', {})
+					row.activity_type="Job Card"
+					#frappe.logger().debug(f"0000000000=================")
+					if int(check_hours)>9:
+						split_time=p['to_time'].split(" ")
+						add_to_time=split_time[0]+" "+"07:30:00"
+						get_hours=time_diff_in_hours(add_to_time,p['from_time'])
+						row.hours=get_hours
+						row.to_time=add_to_time
+					else:
+						get_hours=time_diff_in_hours(p['to_time'],p['from_time'])
+						row.hours=get_hours
+						row.to_time=p['to_time']
+
+					row.from_time=p['from_time']
+					row.completed=1
+					row.job_card=jc
+					row.source_type="scheduled"
+					make_timesheet.insert()
+					make_timesheet.submit()
+
+				except  Exception as e:
+					pass
+
+		if len(dicts)==0:
+				try:
+					make_timesheet = frappe.get_doc({
+						"doctype":"Timesheet",
+						"job_card":jc,
+						"employee":employee,
+					})
+					row=make_timesheet.append('time_logs', {})
+					row.activity_type="Job Card"
+					#frappe.logger().debug(f"0000000000=================")
+					if int(check_hours)>9:
+						split_time=to_time.split(" ")
+						add_to_time=split_time[0]+" "+"07:30:00"
+						get_hours=time_diff_in_hours(add_to_time,from_time)
+						row.hours=get_hours
+						row.to_time=add_to_time
+					else:
+						get_hours=time_diff_in_hours(to_time,from_time)
+						row.hours=get_hours
+						row.to_time=to_time
+
+					row.from_time=from_time
+					row.completed=1
+					row.job_card=jc
+					row.source_type="scheduled"
+					make_timesheet.insert()
+					make_timesheet.submit()
+
+				except  Exception as e:
+					pass
+
+
+
+
+
+
+
+
+
+#---------------
+
+
+@frappe.whitelist()
+def make_timesheet_old(from_time=None,to_time=None,employee=None,jc=None,time_in_mins=None):
 	check_hours=int(time_in_mins/60.0)
 	if from_time and to_time and employee:
 		try:

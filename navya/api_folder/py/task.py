@@ -149,5 +149,5 @@ def create_copy_task_template(doc,method):
 		if len(task_list)!=0:
 			for  j in task_list:
 				tks=frappe.get_doc("Task",j['name'])
-				tks.db_set("is_urgent",1, update_modified=False)
+				#tks.db_set("is_urgent",1, update_modified=False)
 		

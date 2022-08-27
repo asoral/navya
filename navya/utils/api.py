@@ -90,9 +90,25 @@ def  make_pattren_from_variant(doc,method):
                                         "created_on":"automated",
 					#"naming_series":check_pattern_template[0]['name']+"-"
 				})
-				approved_img=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no},fields = ['name','pattern_image'])
-				if approved_img:
-					make_pattern.set('pattern_image',approved_img[0]['pattern_image'])
+				temp_prt=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no},fields = ['name','pattern_image'])
+				if len(temp_prt)!=0:
+					if temp_prt[0]['pattern_image']!=None:
+						make_pattern.set('pattern_image',temp_prt[0]['pattern_image'])
+						get_doc=frappe.get_doc("Pattern",temp_prt[0]['name'])
+						siz=get_doc.sizes
+						ptr=get_doc.patterns
+						if len(ptr)!=0:
+							for p in ptr:
+								rows=make_pattern.append("patterns",{})
+								rows.size=p.size
+								rows.pattern_attachment=p.pattern_attachment
+								rows.fabric_1=p.fabric_1
+								rows.fabric_2=p.fabric_2
+						if len(siz)!=0:
+							for s in  siz:
+								row=make_pattern.append("sizes",{})
+								row.size=s.size
+								row.image_ptrn=s.image_ptrn
 				make_pattern.insert()
 	#else:
 	#	if doc.variant_of:
@@ -410,7 +426,7 @@ def sheet_wise_pt_in_jc(doc,method):
 @frappe.whitelist()
 def throw_pop_up_timesheet(doc,method):
 	ts_task=frappe.get_all('Timesheet', filters ={'task':doc.task,'docstatus':0},fields = ['name'])
-	if len(ts_task)!=0 and doc.doctype=="Timesheet" and "Managing Director" not in frappe.get_roles(frappe.session.user):
+	if len(ts_task)!=0 and doc.doctype=="Timesheet" and doc.without_source==0:
 		frappe.throw("Timesheet Already Exists")
 
 
@@ -444,9 +460,13 @@ def rename_job_card_emp(doc,method):
 
 @frappe.whitelist()
 def timesheet_validate_doc(doc,method):
-	if doc.employee:
-		ts_draft=frappe.get_all('Timesheet', filters ={'employee':doc.employee,'docstatus':0},fields = ['name'])
-		if len(ts_draft)!=0 and "Managing Director" not in frappe.get_roles(frappe.session.user):
+	from frappe import utils
+	if doc.employee and doc.start_date==utils.today():
+		#from frappe import utils
+		ts_draft=frappe.get_all('Timesheet', filters ={'employee':doc.employee,'docstatus':0,"start_date":utils.today()},fields = ['name'])
+		frappe.logger("my").debug(f"pppppppppwwwpppppphpours {ts_draft}")
+		frappe.logger("my").debug(f"pppppppppwwwpppppphpours {utils.today()}")
+		if len(ts_draft)!=0 and doc.without_source==0:
 			frappe.throw("Timesheet already in Draft")
 
 @frappe.whitelist()
@@ -474,6 +494,9 @@ def create_planner_work(doc,method):
 def set_source_timesheet(doc,method):
 	if doc.task:
 		doc.set("source_type","Task")
+
+	if doc.maintenance_visit:
+		doc.set("source_type","Maintenance Visit")
 
 	if doc.job_card:
 		doc.set("source_type","Job Card")
@@ -510,8 +533,14 @@ def set_shift_type(doc,method):
 		frappe.logger().debug(f"jkkkkkkk-------- {emp}")
 		if  doc.employee in emp:
 			frappe.logger().debug(f"pkkkkkkk----{emp}")
-			#doc.set("shift_time","overtime")
-			doc.db_set("shift_time","overtime", update_modified=False)
+			from frappe import utils
+			to_time_now=utils.now()
+			split=to_time_now.split(" ")
+			get_time_split=split[1].split(":")
+			hour=int(get_time_split[0])
+			minute=int(get_time_split[1])
+			if hour>=19:
+				doc.db_set("shift_time","overtime", update_modified=False)
 
 
 @frappe.whitelist()
@@ -566,9 +595,8 @@ def  check_to_time_jc_flag(doc,method):
 				#get_url=frappe.get_doc("Server Info","Server Info")
 				frappe.throw(_("पहले Job Card Number <a href='{}job-card/{}'>{}</a> को बंद कीजिए").format(get_url.url,flags[0]['parent'],flags[0]["parent"]))
 		ts_run=frappe.db.sql("""select  parent from `tabTimesheet Detail` where from_time is not null and to_time is null and parent in (select name from `tabTimesheet` where employee="{}") """.format(doc.employee[0].employee),as_dict=1)
-		if len(ts_run)!=0:
-			
-			frappe.throw(_("पहले Timesheet  <a href='{}timesheet/{}'>{}</a> को बंद कीजिए ").format(get_url.url,ts_run[0]["parent"],ts_run[0]["parent"]))
+		#if len(ts_run)!=0:
+			#frappe.throw(_("पहले Timesheet  <a href='{}timesheet/{}'>{}</a> को बंद कीजिए ").format(get_url.url,ts_run[0]["parent"],ts_run[0]["parent"]))
 
 
 

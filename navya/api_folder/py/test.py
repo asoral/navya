@@ -299,3 +299,47 @@ def missing_date_slot():
 					if len(dext)==0:
 						docs.insert()
 					frappe.db.commit()
+
+
+
+
+@frappe.whitelist()
+def create_var():
+	#from erpnext.controllers.item_variant import *
+	item=frappe.db.sql("""select item_code from `tabItem` where variant_of is not  null and variant_of!="1310 P197"   """,as_dict=1)
+	for i in item:
+		print(i,"22")
+		#dfg=frappe.db.sql("""select name from `tabItem` where item_code='{}'  """.format(i['item_code']),as_dict=1)
+		if i['item_code'] not in ['1083 P-176 AW19DS67.1-BLU-C-LINN-0-DR-12','-247SS18DBPP09.1-MLT C-M-CHA-HHE-BP-K3','0032','1310 P197-C-CCREP-PCHPNK-BP-K1P-0','-275SH103W/O380-WHI-C-DFIT -MD','-275SH103W/O380-WHI-C-DFIT -MD-8','1025 A.W19DS47-WHI-C-NEO-8','1111 P-146 NAVF20-WHI-C-CHA-BP-DR','822 NAF19DBPDHE08.2B-TRNLON-TUR-M-BP']:
+			doc=frappe.get_doc("Item",i['item_code'])
+			v={}
+			kits=[]
+			for j in doc.attributes:
+				#if j.attribute_value=="Complete garment":
+				if j.attribute not in ["kit"]:
+					v[j.attribute]=j.attribute_value
+				else:
+					kits.append("aaa")
+					v["kit"]="Complete garment"
+					#v['Custom']='Custom Size'
+
+				if  j.attribute=="Custom length":
+					v['Custom length']=0.26
+					#v['Approx Custom Size']=7.0
+
+				if  j.attribute=="Serial":
+					v['Serial']=1.0
+				if j.attribute=="Approx Custom Size":
+					v['Approx Custom Size']=7.0
+
+
+
+			if len(kits)!=0:
+				print(v)
+				tm=frappe.db.sql("""select item_code from `tabItem` where item_code="{}" """.format(doc.variant_of),as_dict=1)
+				if len(v)!=0 and len(tm)!=0 and doc.variant_of!="-247SS18DBPP09.1":
+					import json
+					d=json.dumps(v)
+					print(doc.item_code,"aa")
+					create_variant(tm[0]['item_code'],d)
+					frappe.db.commit()

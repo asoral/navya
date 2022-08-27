@@ -22,7 +22,7 @@ def check_slot_time(doc,method):
 def automate_timesheet():
 	from frappe import utils
 	t_day=utils.today()
-	t_day='2022-08-04'
+	t_day='2022-08-09'
 	emp=[]
 	name=[]
 	emps=frappe.db.sql("""select employee,name from `tabTimesheet` where start_date="{}" and docstatus=1  """.format(t_day),as_dict=1)
@@ -95,10 +95,14 @@ def automate_timesheet():
 					else:
 						d={}
 						d['from_time']=t_day+" "+"14:00:00"
-						d['to_time']=t_day+" "+"19:00:00"
+						d['to_time']=t_day+" "+"19:30:00"
 						from_time_final.append(d)
-					for g in from_time_final:
-						df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day}
+
+
+
+					from_time_finals=[dict(t) for t in {tuple(d.items()) for d in from_time_final}]
+					for g in from_time_finals:
+						df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day,"missing":1}
 						tin=frappe.get_doc(df)
 						row=tin.append("time_logs",{})
 						row.from_time=g['from_time']
@@ -112,15 +116,18 @@ def automate_timesheet():
 
 				if int(sort_start_digit[0])>13:
 					from_time_final=[]
-					if int(sort_start_digit[0])!=19:
+					if int(sort_start_digit[0]) not in [19,20,21,22]:
 						d={}
 						d['employee']=i
 						d['from_time']=t_day+" "+sort_start[0]
 						d['to_time']=t_day+" "+"19:30:00"
 						from_time_final.append(d)
 
-					for g in from_time_final:
-						df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day}
+
+
+					from_time_finals=[dict(t) for t in {tuple(d.items()) for d in from_time_final}]
+					for g in from_time_finals:
+						df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day,"missing":1}
 						tin=frappe.get_doc(df)
 						row=tin.append("time_logs",{})
 						row.from_time=g['from_time']
@@ -142,7 +149,7 @@ def automate_timesheet():
 						d['from_time']=t_day+" "+sort_start[0]
 						d['to_time']=t_day+" "+"13:30:00"
 						from_time_final.append(d)
-				if int(sort_start_digit[1])>13 and int(sort_start_digit[1]) not in [14,19]:
+				if int(sort_start_digit[1])>13 and int(sort_start_digit[1]) not in [14,19,20,21,22]:
 					d={}
 					d['from_time']=t_day+" "+sort_start[1]
 					d['to_time']=t_day+" "+"19:30:00"
@@ -152,16 +159,29 @@ def automate_timesheet():
 					d['from_time']=t_day+" "+"14:00:00"
 					d['to_time']=t_day+" "+"19:30:00"
 					from_time_final.append(d)
-				for g in from_time_final:
-					df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day}
+
+
+				from_time_finals=[dict(t) for t in {tuple(d.items()) for d in from_time_final}]
+				for g in from_time_finals:
+					df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day,"missing":1}
 					tin=frappe.get_doc(df)
 					row=tin.append("time_logs",{})
 					row.from_time=g['from_time']
 					row.to_time=g['to_time']
+					diff=str(time_diff(g['to_time'],g['from_time']))
+					diffs=diff.split(":")
+					h_str=float(diffs[0]+"."+diffs[1])
+					row.hours=h_str
 					print(df,"2")
 					print(g,"2g")
-					tin.insert()
-					frappe.db.commit()
+
+					if int(diffs[0])==0:
+						if int(diffs[1])>27:
+							tin.insert()
+							frappe.db.commit()
+					else:
+						tin.insert()
+						frappe.db.commit()
 
 			if len(sort_end_digit)==3 and len(sort_start_digit)==3:
 				from_time_final=[]
@@ -170,25 +190,35 @@ def automate_timesheet():
 					d['from_time']=t_day+" "+sort_start[0]
 					d['to_time']=t_day+" "+sort_end[1]
 					from_time_final.append(d)
-				if  int(sort_start_digit[1])!=int(sort_end_digit[2]) and int(sort_end_digit[2])!=19:
+				if  int(sort_start_digit[1])!=int(sort_end_digit[2]) and int(sort_end_digit[2]) not in [19,20,21,22]:
 					d={}
 					d['from_time']=t_day+" "+sort_start[1]
 					d['to_time']=t_day+" "+sort_end[2]
 					from_time_final.append(d)
 
-				if  int(sort_start_digit[2])!=int(sort_end_digit[2]) and int(sort_start_digit[2])!=19:
+				if  int(sort_start_digit[2])!=int(sort_end_digit[2]) and int(sort_start_digit[2]) not in [19,20,21,22]:
 					d={}
 					d['from_time']=t_day+" "+sort_start[2]
 					d['to_time']=t_day+" "+"19:30:00"
 					from_time_final.append(d)
-
-				for g in from_time_final:
-					df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day}
+				from_time_finals=[dict(t) for t in {tuple(d.items()) for d in from_time_final}]
+				for g in from_time_finals:
+					df={"doctype":"Timesheet", "employee":i,"start_date":t_day,"end_date":t_day,"missing":1}
 					tin=frappe.get_doc(df)
 					row=tin.append("time_logs",{})
 					row.from_time=g['from_time']
 					row.to_time=g['to_time']
+					diff=str(time_diff(g['to_time'],g['from_time']))
+					diffs=diff.split(":")
+					h_str=float(diffs[0]+"."+diffs[1])
+					row.hours=h_str
 					print(df,"df3")
 					print(g,"g3")
-					tin.insert()
-					frappe.db.commit()
+					if int(diffs[0])==0:
+						if int(diffs[1])>27:
+							tin.insert()
+							frappe.db.commit()
+
+					else:
+						tin.insert()
+						frappe.db.commit()

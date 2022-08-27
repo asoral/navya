@@ -153,7 +153,22 @@ frappe.ui.form.on('Job Card', {
 				            method:"navya.api_folder.py.api.make_po",
 			                frm:cur_frm
 			            })
-			        }, __("Make"));
+	
+		        }, __("Make"));
+
+			//-----------
+			cur_frm.add_custom_button(__('Issue'),
+                        	function() {
+                                	frappe.model.open_mapped_doc({
+                                        	    method:"navya.api_folder.py.job_card.make_issue_jc",
+                                        	    frm:cur_frm
+                                    })
+                                }, __("Make"));
+
+
+
+
+		//--------
 
 	}
 	}

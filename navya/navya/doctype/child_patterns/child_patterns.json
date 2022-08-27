@@ -5,6 +5,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "size",
   "pattern_name",
   "pattern_attachment",
   "created_by",
@@ -15,11 +16,11 @@
  ],
  "fields": [
   {
+   "allow_on_submit": 1,
    "columns": 2,
    "fetch_from": "parent.drawing_name",
    "fieldname": "pattern_name",
    "fieldtype": "Data",
-   "in_list_view": 1,
    "label": "Pattern Name",
    "read_only": 1
   },
@@ -27,7 +28,6 @@
    "columns": 2,
    "fieldname": "created_by",
    "fieldtype": "Link",
-   "in_list_view": 1,
    "label": "Created By",
    "options": "User"
   },
@@ -36,10 +36,10 @@
    "default": "Today",
    "fieldname": "created_on",
    "fieldtype": "Date",
-   "in_list_view": 1,
    "label": "Created On"
   },
   {
+   "allow_on_submit": 1,
    "columns": 1,
    "default": "0",
    "fieldname": "is_approved",
@@ -49,6 +49,7 @@
    "permlevel": 1
   },
   {
+   "allow_on_submit": 1,
    "columns": 3,
    "fieldname": "pattern_attachment",
    "fieldtype": "Attach",
@@ -63,13 +64,21 @@
    "fieldname": "comment",
    "fieldtype": "Small Text",
    "label": "Comment"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "size",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Size",
+   "options": "\nExtra Small\nSmall\nMedium\nLarge\nExtra Large\nCustom Small\nCustom Medium\nDouble XL\nTriple XL\nFour XL\nCustom\nCustom X small"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
  "max_attachments": 7,
- "modified": "2022-01-04 21:06:43.353518",
+ "modified": "2022-08-02 16:50:35.374977",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Child Patterns",

@@ -40,3 +40,23 @@ def set_project_att(doc,method):
 	if doc.project and doc.variant_of:
 		for i in  doc.attributes:
 			i.db_set("project",doc.project, update_modified=False)
+
+
+
+@frappe.whitelist(allow_guest=True)
+def set_price_tag(item_code=None):
+	if item_code!=None:
+		rate=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and item_code="{}" ORDER BY creation DESC limit 1""".format(item_code),as_dict=1)
+		if len(rate)!=0:
+			return  rate[0]['price_list_rate']
+		else:
+			return 0
+
+@frappe.whitelist(allow_guest=True)
+def create_item_price(doc,method):
+	if doc.variant_of:
+		price=frappe.db.sql("""select name,price_list_rate,price_list from `tabItem Price` where item_code='{}' and workflow_state="Approved"  ORDER BY creation DESC limit 1""".format(doc.variant_of),as_dict=1)
+		if len(price)!=0:
+			d={"doctype":"Item Price", "item_code":doc.item_code,"price_list_rate":price[0]['price_list_rate'],"price_list":price[0]['price_list'],"workflow_state":"Approved"}
+			ip=frappe.get_doc(d)
+			ip.insert()

@@ -1,0 +1,179 @@
+import frappe
+import datetime
+from frappe.utils import add_days, getdate, formatdate, get_first_day, date_diff,time_diff
+
+
+
+@frappe.whitelist()
+def add_deductions(doc,method):
+	#if not doc.hour_rate:
+	#	return
+
+
+
+	hours=(doc.hour_rate/2)*25
+	#if not doc.payroll_entry:
+	#	return
+
+	#comp=frappe.db.sql("""select name from `tabSalary Component` where name="Deduction for tea." """,as_dict=1)
+	#if len(comp)!=0:
+	row=doc.append("deductions",{})
+	row.salary_component="Deduction for tea."
+	row.amount=hours
+
+	emp=frappe.db.sql("""select name from  `tabEmployee` where off_weekday="namazi" and employee="{}"  """.format(doc.employee),as_dict=1)
+	if len(emp)!=0:
+		amount=doc.hour_rate*4
+		row=doc.append("deductions",{})
+		row.salary_component="Deduction for namaaz"
+		row.amount=amount
+
+	check_advance=frappe.db.sql(""" select sum(advance_amount) as adm from `tabEmployee Advance` where posting_date="{}" and employee="{}"   """.format(doc.start_date,doc.employee),as_dict=1)
+	if  len(check_advance)!=0 and check_advance[0]['adm']!=None:
+		row=doc.append("deductions",{})
+		row.salary_component="Advance Payment"
+		row.amount=check_advance[0]['adm']
+
+
+@frappe.whitelist()
+def add_deductions_emp_changes_pe(doc,mthod):
+	data=[]
+	if doc.employee==None:
+		return
+
+
+	salary_struct=frappe.db.sql("""select salary_structure from `tabSalary Structure Assignment` where employee="{}" """.format(doc.employee),as_dict=1)
+	if len(salary_struct)==0:
+		return
+
+
+	get_rate=frappe.db.sql("""select hour_rate from `tabSalary Structure` where name="{}" """.format(salary_struct[0]['salary_structure']),as_dict=1)
+	if len(get_rate)==0:
+		return
+
+
+	hour_rate=get_rate[0]['hour_rate']
+	hours=(hour_rate/2)*25
+	import datetime
+	import dateutil.relativedelta
+	d = datetime.datetime.strptime(doc.start_date, "%Y-%m-%d")
+	d2 = d - dateutil.relativedelta.relativedelta(months=1)
+	d3=str(d2).split(" ")
+	dd=d3[0]
+	print(dd,"dd")
+	comp=frappe.db.sql("""select name from `tabSalary Component` where name="Deduction for tea." """,as_dict=1)
+	if len(comp)!=0:
+		d={}
+		d["salary_component"]="Deduction for tea."
+		d["amount"]=hours
+		d['date']=dd
+		data.append(d)
+
+
+	emps=frappe.db.sql("""select name from  `tabEmployee` where off_weekday="namazi" and employee="{}"  """.format(doc.employee),as_dict=1)
+	if len(emps)!=0:
+		d={}
+		amount=hour_rate*4
+		d["salary_component"]="Deduction for namaaz"
+		d["amount"]=amount
+		data.append(d)
+
+
+	check_advance=frappe.db.sql(""" select sum(advance_amount) as adm from `tabEmployee Advance` where posting_date="{}" and employee="{}"   """.format(dd,doc.employee),as_dict=1)
+	if  check_advance[0]['adm']!=None:
+		d={}
+		d["salary_component"]="Advance Payment"
+		d["amount"]=check_advance[0]['adm']
+		data.append(d)
+
+	if len(data)!=0:
+		#frappe.throw("aaaa")
+		for i in data:
+			row=doc.append("deductions",{})
+			row.salary_component=i['salary_component']
+			row.amount=i['amount']
+
+		#doc.save()
+
+
+
+
+@frappe.whitelist()
+def add_deductions_emp_changes(emp=None,start_date=None):
+	data=[]
+	if emp==None:
+		return
+
+
+
+	salary_struct=frappe.db.sql("""select salary_structure from `tabSalary Structure Assignment` where employee="{}" """.format(emp),as_dict=1)
+	if len(salary_struct)==0:
+		return
+
+
+	get_rate=frappe.db.sql("""select hour_rate from `tabSalary Structure` where name="{}" """.format(salary_struct[0]['salary_structure']),as_dict=1)
+	if len(get_rate)==0:
+		return
+
+	hour_rate=get_rate[0]['hour_rate']
+	hours=(hour_rate/2)*25
+	import datetime
+	import dateutil.relativedelta
+	d = datetime.datetime.strptime(start_date, "%Y-%m-%d")
+	d2 = d - dateutil.relativedelta.relativedelta(months=1)
+	d3=str(d2).split(" ")
+	dd=d3[0]
+	print(dd,"dd")
+	comp=frappe.db.sql("""select name from `tabSalary Component` where name="Deduction for tea." """,as_dict=1)
+	if len(comp)!=0:
+		d={}
+		d["salary_component"]="Deduction for tea."
+		d["amount"]=hours
+		d['date']=dd
+		data.append(d)
+
+	emps=frappe.db.sql("""select name from  `tabEmployee` where off_weekday="namazi" and employee="{}"  """.format(emp),as_dict=1)
+	if len(emps)!=0:
+		d={}
+		amount=hour_rate*4
+		d["salary_component"]="Deduction for namaaz"
+		d["amount"]=amount
+		data.append(d)
+
+
+	check_advance=frappe.db.sql(""" select sum(advance_amount) as adm from `tabEmployee Advance` where posting_date="{}" and employee="{}"   """.format(dd,emp),as_dict=1)
+	if  check_advance[0]['adm']!=None:
+		d={}
+		d["salary_component"]="Advance Payment"
+		d["amount"]=check_advance[0]['adm']
+		data.append(d)
+
+
+	return  data
+
+@frappe.whitelist()
+def overtime_hours_ts(doc,method):
+	return
+	n =datetime.datetime.now()
+	t_day=n.strftime("%A")
+	to_time=str(doc.time_logs[0].to_time).split(" ")
+	time_split=to_time[1].split(":")
+	from frappe import utils
+	if int(time_split[0])>19:
+		t_time=str(doc.time_logs[0].to_time)
+		f_time=utils.today()+" "+"19:35:00"
+		get_hours=time_diff(t_time,f_time)
+		hrsplit=str(get_hours).split(":")
+		hrs=float(hrsplit[0]+"."+hrsplit[1])
+		frappe.logger("my").debug(f"pppppppppwwwpppppphpours {get_hours}")
+		frappe.logger("my").debug(f"pppppppppwwwpptmeepppphpours {f_time,t_time}")
+		sas=frappe.db.sql("""select salary_structure  from `tabSalary Structure Assignment` where docstatus=1 and employee="{}"  """.format(doc.employee),as_dict=1)
+		if len(sas)!=0:
+			rate=frappe.db.sql("""select hour_rate from `tabSalary Structure` where  name="{}" """.format(sas[0]['salary_structure']),as_dict=1)
+			if len(rate)!=0 and t_day!="Sunday":
+				amount=rate[0]['hour_rate']*hrs
+				frappe.logger("my").debug(f"pppppppppwwwpppppp {amount}")
+				doc.set("over_amount",amount)
+				doc.set("ohrs",hrs)
+				doc.set("day",t_day)
+

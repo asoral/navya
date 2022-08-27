@@ -29,31 +29,31 @@ def execute(filters=None):
 		to_day_week_last=add_days(td,-days_last[t_day])
 		from_day_week_last=add_days(to_day_week_last,-5)
 		current_from_day_week=add_days(td,-days_current[t_day])
-		if filters.filter_based_on=="Today":
+		if filters.range_fixed=="Today":
 			filters['from_date']=td
 			filters['to_date']=td
-		elif filters.filter_based_on=="Current Month":
+		elif filters.range_fixed=="Current Month":
 			start_date=str(get_first_day(td))
 			filters['from_date']=start_date
 			filters['to_date']=td
-		elif filters.filter_based_on=="Year":
+		elif filters.range_fixed=="Year":
 			fy=get_fiscal_year()
 			start_year=fy.get('year_start_date')
 			finish_year = fy.get('year_end_date')
 			filters['from_date']=start_year
 			filters['to_date']=finish_year
 	
-		elif filters.filter_based_on=="Yesterday":
+		elif filters.range_fixed=="Yesterday":
 			ld=add_days(td,-1)
 			filters['from_date']=ld
 			filters['to_date']=ld
 
-		elif filters.filter_based_on=="Last week":
+		elif filters.range_fixed=="Last week":
 			ld=add_days(td,-10)
 			filters['from_date']=from_day_week_last
 			filters['to_date']=to_day_week_last
 
-		elif filters.filter_based_on=="This week":
+		elif filters.range_fixed=="This week":
 			filters['from_date']=current_from_day_week
 			filters['to_date']=td
 

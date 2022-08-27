@@ -162,6 +162,8 @@ def get_columns():
 	]
 
 def get_data(filters):
+	if not filters.filter_based_range:
+		frappe.msgprint(_("Please select any filter"))
 	data = []
 	if(filters.from_date > filters.to_date):
 		frappe.msgprint(_("From Date can not be greater than To Date"))
@@ -249,8 +251,12 @@ def get_timesheets(filters):
 			#frappe.throw("sdsd")
 			#frappe.logger().debug(f"doctyeeee: {filters.doctype}")
 			record_filters.append(["job_card", "is","set"])
+
 		elif filters.doctype=="Sales Order":
 			record_filters.append(["sales_order", "is",'set'])
+
+		elif filters.doctype=="Item":
+			record_filters.append(["item", "is",'set'])
 			#timesheets = frappe.get_all("Timesheet", filters=record_filters, fields=["employee", "employee_name", "name","job_card"])
 		elif filters.doctype=="Drawing":
 			#frappe.logger().debug(f"doctyeeee: {filters.doctype}")

@@ -18,7 +18,7 @@ def link_bom_checked(doc,method):
 
 	if len(bom_list)!=0:
 		b=",".join(bom_list)
-		msg="pattern is link with BOM :-".format(b)
+		msg="pattern is linked with BOM :-".format(b)
 		frappe.throw(msg)
 
 
@@ -51,4 +51,15 @@ def sheet_no_approved_before(doc,method):
 		ptt=",".join(sheet_not_approved)
 		msg="Pattern is not approved for Item :- {}".format(ptt)
 		frappe.throw(msg)
+
+
+
+
+@frappe.whitelist()
+def set_so_link_item(doc,method):
+	if not doc.get("__islocal"):
+		if doc.items:
+			for item in  doc.items:
+				item_doc=frappe.get_doc("Item",item.item_code)
+				item_doc.db_set("sales_order",doc.name, update_modified=False)
 

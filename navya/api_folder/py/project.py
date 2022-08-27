@@ -388,7 +388,8 @@ def create_variant_add_silvit(doc,method):
 	old_docs=doc.get_doc_before_save()
 	old=[]
 	new=[]
-	if len(old_docs.project_silhoutte)!=0:
+	a=1
+	if a==1:
 		for i in  old_docs.project_silhoutte:
 			old.append(i.silhoutte)
 		for i in doc.project_silhoutte:

@@ -23,24 +23,24 @@ frappe.ui.form.on('Pattern', {
 		}				
 	},
 	refresh: function(frm){
-		
 		if(frm.doc.__islocal!=1){
 			frm.add_custom_button(__("Add Sheet"), function() {
-				
 				//frappe.db.get_value("Pattern",{"item_code":frm.doc.item_code},['sheet_no','workflow_state','name'], resp=> {
  	        //console.log(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>",resp.name)
 					//frappe.throw("block")
  	   // })
-			//frm.add_custom_button(__("Add Sheet"), function() {	
-				let fn = function(newdoc){
+			//frm.add_custom_button(__("Add Sheet"), function() {
+					let fn = function(newdoc){
 					newdoc.is_group = 0
 					newdoc.parent_pattern = frm.doc.parent_pattern ? frm.doc.parent_pattern: frm.doc.name
 					newdoc.sheet_no = frm.doc.sheet_no+1
+					newdoc.sizes=[]
                    			newdoc.patterns = ""
 					}
 						frm.copy_doc(fn,1)
 						frappe.utils.play_sound("click")
 			//})
+			cur_frm.doc.sizes=[]
 			})
 		}
 		

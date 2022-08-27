@@ -1,0 +1,72 @@
+# Copyright (c) 2022, Indictrans and contributors
+# For license information, please see license.txt
+
+# import frappe
+
+def execute(filters=None):
+	columns, data = [], []
+	return columns, data
+
+
+
+
+
+
+
+
+
+def get_data(filters):
+	data = []
+	if filters.from_date > filters.to_date:
+		frappe.msgprint(_("From Date can not be greater than To Date"))
+		return data
+
+
+	record_filters = [
+		["start_date", "<=", filters.to_date],
+		["end_date", ">=", filters.from_date],
+		["docstatus", "=", 1],
+
+	]
+
+
+	if "employee" in filters:
+		record_filters.append(["employee", "=", filters.employee])
+
+
+	
+
+
+def get_columns():
+	return [
+		{
+			"label": _("Employee ID"),
+			"fieldtype": "Link",
+			"fieldname": "employee",
+			"options": "Employee",
+			"width": 300,
+		},
+		{
+			"label": _("Employee Name"),
+			"fieldtype": "data",
+			"fieldname": "employee_name",
+			"hidden": 1,
+			"width": 200,
+		},
+		{
+			"label": _("Total Hours"),
+			"fieldtype": "Float",
+			"fieldname": "hours",
+			"width": 150,
+		},
+			{
+			"label": _("Item"),
+			"fieldtype": "Link",
+			"fieldname": "item",
+			"options": "Item",
+			"width": 300,
+		},
+	]
+
+
+
