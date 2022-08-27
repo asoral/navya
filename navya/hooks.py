@@ -25,50 +25,6 @@ app_include_js = "/assets/js/navay.min.js"
 # web_include_js = "/assets/navya/js/navya.js"
 #fixtures = [ 'Custom Field', 'Property Setter', 'Workflow', 'Workflow State', 'Workflow Action','Print Format']
 
-fixtures = [
-	{
-		"dt": "Custom Field",
-		# 'filters': [['dt', 'in', ['Shift Request', 'Shift Permission', 'Employee', 'Project', 'Location', 'Employee Checkin', 'Shift Assignment', 'Shift Type', 'Operations Site']]]
-	},
-	{
-		"dt": "Property Setter"
-	},
-	{
-		"dt": "Workflow State"
-	},
-        {
-                "dt":"Naming Series"
-        },
-	{
-		"dt": "Workflow Action Master"
-	},
-	{
-		"dt": "Workflow"
-
-
-	},
-       # {
-        #        "dt": "DocType Link"
-        #},
-
-	{
-		"dt": "Client Script"
-		#'filters': [['dt', 'in', ['Stock Entry', 'Warehouse',
-		#'Payment Entry', 'Payment Request', 'Purchase Receipt', 'Purchase Order']]]
-	},
-	{
-		"dt": "Print Format"
-	},
-	{
-		"dt": "Role"
-		#"filters": [["name", "in",["Operations Manager", "Shift Supervisor", "Site Supervisor", "Projects Manager"]]]
-	},
-	{
-		"dt": "Custom DocPerm"
-		#"filters": [["role", "in",["Operations Manager", "Shift Supervisor", "Site Supervisor", "Projects Manager"]]]
-	}
-]
-
 
 
 # include js in page
