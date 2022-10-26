@@ -503,7 +503,7 @@ frappe.ui.form.on("Project", "validate", function(frm) {
 
 
 
-        		        var list_abbr=['Size','Colour','Fabric','Handwork']
+        		        var list_abbr=['Size','Colour','Fabric','Handwork','Custom']
 				        for (let i = 0; i < list_abbr.length; i++){
 				               // if(list_abbr[i] in r.message){
 				                     var child_add = cur_frm.add_child("project_item_attribute");

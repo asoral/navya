@@ -63,3 +63,11 @@ def set_so_link_item(doc,method):
 				item_doc=frappe.get_doc("Item",item.item_code)
 				item_doc.db_set("sales_order",doc.name, update_modified=False)
 
+
+
+
+
+@frappe.whitelist()
+def advance_calculate(doc,method):
+	cal=(doc.total*50)/100
+	doc.set("advance_required",cal)

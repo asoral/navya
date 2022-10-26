@@ -66,6 +66,7 @@ frappe.ui.form.on('Events', {
 										child_add.rate=row.rate
 										child_add.qty=row.qty
 										
+										
 				                                        });
 				                                  	frm.refresh_fields("event_item");
 				                                  	//--------
@@ -77,6 +78,7 @@ frappe.ui.form.on('Events', {
 										child_adds.item_name=row.item_name
                                                                                 child_adds.rate=row.rate 
                                                                                 child_adds.qty=row.qty
+										
 				                                        });
 				                                  	frm.refresh_fields("event_items");
 
@@ -100,3 +102,81 @@ frappe.ui.form.on('Events', {
 	})
 
 //---------------
+
+frappe.ui.form.on('Events', {
+        	refresh(frm) {
+	             
+		            cur_frm.add_custom_button(__('Fetch By Group'),
+				    //$(".awesomplete").hide();
+		        function() {
+				//$(".awesomplete").hide()
+		            	let d=new frappe.ui.form.MultiSelectDialog({
+						doctype: "Item",
+						target:cur_frm,
+						setters: {
+								item_group:null
+				                    },
+						add_filters_group: 1,
+				        	columns: ["item_code","item_group"],
+
+						action(selections,args) {
+							//$(".awesomplete").hide()
+							console.log(selections,args.item_group);
+							frappe.call({
+								"method": "navya.api_folder.py.events.fetch_qty_price",
+                                args: {
+                                    "names":selections
+
+        	                        },
+	                	                    callback:function(r){
+
+
+	                	      if(args.item_group=="Sample"){
+								$.each(r.message, function(i,row) {  
+									console.log(row)
+									var child_add = cur_frm.add_child("event_item");
+				                   	child_add.item_code= row.item_code
+				                   	child_add.qty=row.qty
+				                   	child_add.rate=row.rate
+							child_add.item_name=row.item_name
+				                   });
+								frm.refresh_fields("event_item");
+													
+
+								
+						}
+
+						//---
+						if(args.item_group=="Ready Stock"){
+								$.each(selections, function(i,row) {  
+									console.log(row)
+									var child_add = cur_frm.add_child("event_items");
+				                   	child_add.item_code= row.item_code
+				                   	child_add.qty=row.qty
+				                   	child_add.rate=row.rate
+							child_add.item_name=row.item_name
+				                   
+				                   });
+								frm.refresh_fields("event_items");
+													
+
+								
+						}
+
+
+	                	                    }
+	                	             })
+							
+						$(".modal").modal("hide");
+						}
+						
+					});
+					
+				//d.hide();
+			        }, __("Get Item from"));
+			
+		//	$(".awesomplete").hide()
+	}
+	
+	
+	})

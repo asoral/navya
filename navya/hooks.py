@@ -31,7 +31,7 @@ app_include_js = "/assets/js/navay.min.js"
 page_js = {
         #"page" : "public/js/file.js"
         #"pos":"pos/pos_controller.js",
-        "point-of-sale":"pos/point_of_sale.js",
+        #"point-of-sale":"pos/point_of_sale.js",
 
 
         }
@@ -145,6 +145,7 @@ doc_events = {
         "Sales Order":{
             "after_insert":["navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
             "on_submit":["navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
+            "before_submit":["navya.api_folder.py.sales.advance_calculate"],
             "on_update_after_submit":["navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "on_update":["navya.api_folder.py.sales.set_so_link_item"]
         },
@@ -180,7 +181,7 @@ doc_events = {
             },
             "BOM":{
                 "before_insert":["navya.utils.utils.bom_save_on_project","navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.bom.bom_copy_template"],
-                "before_submit":["navya.api_folder.py.api.check_pattern_stage","navya.utils.api.make_item_price","navya.navya.custom_script.bom.bom.sheet_approved"],
+                "before_submit":["navya.api_folder.py.api.check_pattern_stage","navya.utils.api.make_item_price","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
                 "on_update":["navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
 
 
@@ -201,12 +202,12 @@ doc_events = {
                     #"on_update":["navya.utils.custom.sheet_no_approved"],
                     "before_cancel":["navya.api_folder.py.sales.link_bom_checked"],
                    # "validate":["navya.api_folder.py.pattern.sheet_not_duplicate"],
-                    "before_submit":["navya.api_folder.py.pattern.sample_not_approved","navya.api_folder.py.pattern.add_size_from_ppt"],
+                    "before_submit":["navya.api_folder.py.pattern.pattern_not_Approved_sheets","navya.api_folder.py.pattern.add_size_from_ppt"],
 
                 },
             "Item":{
-                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.api.photo_shop_create","navya.api_folder.py.item.set_project_att","navya.api_folder.py.item.create_item_price"],
-                   "validate":["navya.api_folder.py.api.set_item_group"],
+                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.item.set_project_att"],
+                   #"validate":[],
 
                 },
             "Purchase Order":{
@@ -251,6 +252,17 @@ doc_events = {
 			#"before_insert":["navya.api_folder.py.miss.check_slot_time"]
 
 		},
+                "Events":{
+                    "validate":["navya.api_folder.py.events.images_fetch_events"],
+
+                },
+                "Payment Entry":{
+                        "before_submit":["navya.api_folder.py.est.fetch_advance_in_esitmate"],
+                    },
+                "Image View":{
+                    "after_delete":["navya.api_folder.py.events.delete_from_events"],
+
+                    },
 
 
 
@@ -332,7 +344,7 @@ override_doctype_dashboards = {
 
 
 override_doctype_class = {
-        "Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
+        #"Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
         "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
         "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
         "Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",

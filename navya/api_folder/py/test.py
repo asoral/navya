@@ -9,7 +9,7 @@ from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
 from frappe import utils
-from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
+from erpnext.controllers.item_variant import *
 
 
 
@@ -343,3 +343,21 @@ def create_var():
 					print(doc.item_code,"aa")
 					create_variant(tm[0]['item_code'],d)
 					frappe.db.commit()
+
+
+
+
+@frappe.whitelist()
+def old_create_item_variant(a=None,b=None):
+	item=frappe.db.sql("""select item_code from `tabItem` where has_variants=1   ORDER BY creation DESC """,as_dict=1)
+	items=item[int(a):int(b)]
+	d={'Custom':['Custom small','Custom medium','Custom large','Custom x small']}
+	count=0
+	for i in items:
+		print(i)
+		count+=1
+		print(count)
+		if i['item_code'] not in ["1355 -40 P430 cross pleat pant ? -Speciality Pants","hello","1519 -36 Gathered Mock Halter -Cross Body Pouch"]:
+			create_multiple_variants(i['item_code'],d)
+			frappe.db.commit()
+	print(count)

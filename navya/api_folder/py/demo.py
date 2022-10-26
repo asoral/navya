@@ -1,3 +1,4 @@
+
 import frappe
 
 
@@ -169,3 +170,25 @@ def bom_copy():
 					bom.insert()
 					frappe.db.commit()
 
+
+
+
+
+@frappe.whitelist(allow_guest=True)
+def create_item_price_all():
+	gt=frappe.db.sql("""select name from `tabItem` where variant_of is not null  """,as_dict=1)
+	for  i in gt:
+		print(i['name'],222)
+		if i['name'] not in ["0032 -103 DS18DBPF02.1-MLT C-S-MDAL","Item 0032","0008 P-1214 W/0271 -204-C-MUL-MDAL-0","Item 0032","0587SS18DBPP02.1-TUR-M-CHA\\","0008 P-1214 W/0271 -204-C-BLU-CTON-0"]:
+			if frappe.db.exists("Item",i['name']):
+				tyu=frappe.db.sql("""select name from `tabItem Price` where item_code='{}' """.format(i['name']),as_dict=1)
+				if len(tyu)==0:
+					doc=frappe.get_doc("Item",i['name'])
+					if doc.variant_of:
+						price=frappe.db.sql("""select name,price_list_rate,price_list from `tabItem Price` where item_code='{}' and workflow_state="Approved"  ORDER BY creation DESC limit 1""".format(doc.variant_of),as_dict=1)
+						if len(price)!=0:
+							d={"doctype":"Item Price", "item_code":doc.item_code,"price_list_rate":price[0]['price_list_rate'],"price_list":price[0]['price_list']}
+							ip=frappe.get_doc(d)
+							ip.insert()
+							ip.db_set("workflow_state","Approved", update_modified=False)
+							frappe.db.commit()

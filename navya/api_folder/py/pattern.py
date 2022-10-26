@@ -49,3 +49,21 @@ def add_size_from_ppt(doc,method):
 					row.fabric_2=i.fabric_1
 
 		#doc.patterns=[]
+
+
+
+
+
+@frappe.whitelist()
+def pattern_not_Approved_sheets(doc,method):
+	sheets=[]
+	if doc.sheet_no!=1:
+		sheetno=doc.sheet_no-1
+		ptt=frappe.db.sql("""select sheet_no from `tabPattern` where name!="{}" and item_code="{}" and docstatus!=2 and workflow_state!="Approved" and sheet_no="{}"   """.format(doc.name,doc.item_code,sheetno),as_dict=1)
+		if len(ptt)!=0:
+			for  i in   ptt:
+				sheets.append(str(i['sheet_no']))
+	if sheets:
+		sheet=",".join(sheets)
+		msg="sheet :-{} are not approved for this Item.".format(sheet)
+		frappe.throw(msg)

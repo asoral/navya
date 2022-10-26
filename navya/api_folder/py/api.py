@@ -211,7 +211,7 @@ def  photo_shop_create(doc,method):
 def  check_pattern_stage(doc,method):
 	if doc.default_pattern:
 		pt=frappe.get_doc("Pattern",doc.default_pattern)
-		if pt.workflow_state!="Approved":
+		if pt.workflow_state!="Approved" and doc.pattern_not_required==0:
 			frappe.throw("Please Approved Pattern First")
 
 
@@ -274,7 +274,7 @@ def get_events(start, end, filters=None):
 	conditions = get_event_conditions("Work Order", filters)
 
 	data = frappe.db.sql("""select SUBSTRING(item_name, 1, 15) ,planned_start_date,planned_end_date,status,produced_qty,qty,name,item_name,customer_name,
-			CONCAT_WS('\n',customer_name,item_name) as title
+			CONCAT_WS('\n',customer_name,item_name,expected_delivery_date) as title
 			from `tabWork Order`  
 			where docstatus < 2
                         	{conditions} 

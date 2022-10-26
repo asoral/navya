@@ -20,8 +20,8 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 )
 from erpnext.accounts.utils import get_fiscal_year
-from erpnext.hr.doctype.employee.employee import get_holiday_list_for_employee
-from erpnext.payroll.doctype.payroll_entry.payroll_entry import *
+from erpnext.setup.doctype.employee.employee import get_holiday_list_for_employee
+from hrms.payroll.doctype.payroll_entry.payroll_entry import *
 
 
 @frappe.whitelist()
@@ -114,3 +114,53 @@ def remove_emp_108hours_oneemp(doc,method):
 						frappe.throw('108 hours not complete of this month')
 				else:
 					frappe.throw("108 hours not complete of this month")
+
+
+
+
+
+
+@frappe.whitelist()
+def deduction_108hours_sp(name=None):
+	if name:
+		doc=frappe.get_doc("Salary Slip",name)
+
+	else:
+		return 
+	emp_not=[]
+	from frappe import utils
+	from frappe.utils import add_days, getdate, formatdate,get_first_day
+	end_date=utils.today()
+	start_date=str(get_first_day(end_date))
+	if doc.employee:
+		hours=frappe.db.sql("""select sum(total_hours) as hrs from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" and docstatus=1 """.format(doc.employee,start_date,end_date),as_dict=1)
+		if len(hours)!=0:
+			if hours[0]['hrs']!=None:
+				frappe.logger("my").debug(f"hoursi....")
+				if int(hours[0]['hrs'])<109:
+					less_hours=108-hours[0]['hrs']
+					row=doc.append("deductions", {})
+					ded_amount=less_hours*doc.hour_rate
+					if frappe.db.exists("Salary Component","Security Deduction"):
+						frappe.logger("my").debug(f"new675.... {ded_amount}")
+						#check_se=frappe.db.sql("""select name from `tabSalary Detail` where parent="{}" and salary_component="Security Deduction"   """.format(doc.name),as_dict=1)
+						#if len(check_se)!=0:
+						#	frappe.db.sql("""update `tabSalary Detail` set amount="{}" where parent="{}" and salary_component="Security Deduction" """.format(ded_amount,doc.name))
+						#	frappe.db.commit()
+							#for k in doc.deductions:
+								#if k.salary_component=="Security Deduction":
+									#k.set("amount",ded_amount)
+						#else:
+						row.salary_component="Security Deduction"
+						row.amount=ded_amount
+						doc.set("security_hours",less_hours)
+						doc.save()
+					else:
+						frappe.throw("Salary Component not exists")
+				else:
+					print()
+		else:
+			frappe.throw("108 hours is not completed of this months")
+
+
+

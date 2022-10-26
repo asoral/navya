@@ -1,5 +1,7 @@
 import frappe
 import datetime
+from frappe import utils
+from frappe.utils import add_days, getdate, formatdate,get_first_day
 from frappe.utils import add_days, getdate, formatdate, get_first_day, date_diff,time_diff
 
 
@@ -99,7 +101,7 @@ def add_deductions_emp_changes_pe(doc,mthod):
 
 
 @frappe.whitelist()
-def add_deductions_emp_changes(emp=None,start_date=None):
+def add_deductions_emp_changes(emp=None,start_date=None,end_date=None):
 	data=[]
 	if emp==None:
 		return
@@ -115,8 +117,22 @@ def add_deductions_emp_changes(emp=None,start_date=None):
 	if len(get_rate)==0:
 		return
 
+
+
+	#return emp,start_date,end_date
+	hrr=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between "{}"  and "{}"  """.format(emp,start_date,end_date),as_dict=1)
+	if len(hrr)!=0:
+		hrss=len(hrr)
+		#return hrss
+	else:
+		hrss=0
+		#return 'hrss'
+
+
+	#return hrss
+	frappe.logger().debug(f"pppppppppppppppppppppppp {hrss}")
 	hour_rate=get_rate[0]['hour_rate']
-	hours=(hour_rate/2)*25
+	hours=(hour_rate/2)*hrss
 	import datetime
 	import dateutil.relativedelta
 	d = datetime.datetime.strptime(start_date, "%Y-%m-%d")
@@ -147,6 +163,28 @@ def add_deductions_emp_changes(emp=None,start_date=None):
 		d["salary_component"]="Advance Payment"
 		d["amount"]=check_advance[0]['adm']
 		data.append(d)
+
+	#108 hours
+	end_date=utils.today()
+	start_date=str(get_first_day(end_date))
+	hours_se=frappe.db.sql("""select sum(total_hours) as hrs from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" and docstatus=1 """.format(emp,start_date,end_date),as_dict=1)
+	if len(hours_se)!=0:
+		if hours_se[0]['hrs']!=None:
+			frappe.logger("my").debug(f"hoursi....")
+			if int(hours_se[0]['hrs'])<109:
+				less_hours=108-hours_se[0]['hrs']
+				#row=doc.append("deductions", {})
+				ded_amount=less_hours*hour_rate
+				if frappe.db.exists("Salary Component","Security Deduction"):
+					frappe.logger("my").debug(f"new675.... {ded_amount}")
+					d={}
+					d["salary_component"]="Security Deduction"
+					d["amount"]=ded_amount
+					d['less_hours']=less_hours
+					data.append(d)
+
+	return  data
+
 
 
 	return  data

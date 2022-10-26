@@ -57,6 +57,8 @@ def create_item_price(doc,method):
 	if doc.variant_of:
 		price=frappe.db.sql("""select name,price_list_rate,price_list from `tabItem Price` where item_code='{}' and workflow_state="Approved"  ORDER BY creation DESC limit 1""".format(doc.variant_of),as_dict=1)
 		if len(price)!=0:
-			d={"doctype":"Item Price", "item_code":doc.item_code,"price_list_rate":price[0]['price_list_rate'],"price_list":price[0]['price_list'],"workflow_state":"Approved"}
+			d={"doctype":"Item Price", "item_code":doc.item_code,"price_list_rate":price[0]['price_list_rate'],"price_list":price[0]['price_list']}
 			ip=frappe.get_doc(d)
 			ip.insert()
+			ip.db_set("workflow_state","Approved",update_modified=False)
+			#frappe.db.commit()
