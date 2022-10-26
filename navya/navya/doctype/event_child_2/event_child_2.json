@@ -8,12 +8,15 @@
   "item_code",
   "item_name",
   "qty",
+  "qty_sent",
   "rate",
+  "event_price",
   "bag_no",
   "source_warehouse"
  ],
  "fields": [
   {
+   "columns": 1,
    "fieldname": "item_code",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -21,6 +24,7 @@
    "options": "Item"
   },
   {
+   "columns": 4,
    "fetch_from": "item_code.item_name",
    "fieldname": "item_name",
    "fieldtype": "Data",
@@ -29,18 +33,25 @@
    "read_only": 1
   },
   {
+   "columns": 1,
+   "default": "1",
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "QTY"
+   "label": "QTY",
+   "read_only": 1
   },
   {
+   "columns": 1,
+   "default": "0",
    "fieldname": "rate",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Item Price"
+   "label": "Item Price",
+   "read_only": 1
   },
   {
+   "columns": 1,
    "fieldname": "bag_no",
    "fieldtype": "Int",
    "in_list_view": 1,
@@ -52,12 +63,27 @@
    "fieldtype": "Link",
    "label": "Source Warehouse",
    "options": "Warehouse"
+  },
+  {
+   "columns": 1,
+   "fieldname": "qty_sent",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "QTY SENT"
+  },
+  {
+   "columns": 1,
+   "fieldname": "event_price",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Event Price",
+   "permlevel": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2022-06-27 10:54:14.687952",
+ "modified": "2022-10-17 19:23:07.077530",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Event Child 2",
@@ -65,5 +91,6 @@
  "permissions": [],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

@@ -1,0 +1,62 @@
+import frappe
+
+
+@frappe.whitelist()
+def create_item_from_kit(start,end):
+	item=frappe.db.sql("""select item_code from `tabItem` where has_variants=0 and variant_of is not null  """,as_dict=1)
+	alls=[]
+	for i in item:alls.append(i['item_code'])
+	ranges=alls[int(start):int(end)]
+	print(len(alls))
+	m=0
+	for k in ranges:
+		print(k)
+		m+=m+1
+		print(m)
+		if k not in ["6666","-247SS18DBPP09.1-MLT C-M-CHA-HHE-BP-K3","0032",'0587SS18DBPP02.1-TUR-M-CHA\']:
+			docs=frappe.get_doc("Item",k)
+			d={'doctype':"Item","kit_item":1,"kit_for":k,"item_group":docs.item_group,"stock_uom":"Meter","item_code":k+"-Kit","image":docs.image}
+			n=frappe.get_doc(d)
+			e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(k),as_dict=1)
+			if len(e)==0:
+				n.insert()
+				frappe.db.commit()
+
+
+@frappe.whitelist()
+def create_item():
+	item=frappe.db.sql("""select parent from `tabItem Variant Attribute` where parenttype="Item" and attribute="Custom" and variant_of is not null  """,as_dict=1)
+	alls=[]
+	for i in item:
+		if frappe.db.exists("Item",i['parent']):
+			doc=frappe.get_doc("Item",i['parent'])
+			if doc.item_group!="Customise":
+				alls.append(i['parent'])
+
+	for j in alls:
+		print(j)
+		if j not in  ["1554 -51 Foil Jacqard-Bell Bottom Pants"]:
+			frappe.db.sql("""update `tabItem` set item_group="Customise" where item_code="{}" """.format(j))
+			frappe.db.commit()
+@frappe.whitelist()
+def image_addd(start,end):
+	g=frappe.db.sql("""select item_code from `tabItem` where image is null and has_variants=0 and variant_of is not null  """,as_dict=1)
+	a=[]
+	for i in g:
+		#print(i)
+		a.append(i['item_code'])
+	al=a[int(start):int(end)]
+	l=len(a)
+	print(l)
+	for k in al:
+		print(k)
+		vo=frappe.db.sql("""select variant_of from `tabItem` where item_code="{}" """.format(k),as_dict=1)
+		file=frappe.db.sql("""select  file_url from `tabFile` where attached_to_name="{}" ORDER BY creation limit 2""".format(vo[0]['variant_of']),as_dict=1)
+		if len(file)!=0:
+			if file[0]['file_url']!=None:
+				if frappe.db.exists("Item",k) and k not in ['new pardep template','1548 -22 Roll Collar -Skirt-CL']:
+					print(file[0]['file_url'])
+					d=frappe.get_doc("Item",k)
+					d.set("image",file[0]['file_url'])
+					d.save()
+					frappe.db.commit()

@@ -68,13 +68,14 @@ def  update_patterns_all(doc,method):
 def  make_pattren_from_variant(doc,method):
 	if not doc.variant_of:
 		return
-	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of},fields = ['name','sheet_no'])
+
+	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,"workflow_state":"Approved"},fields = ['name','sheet_no'])
 	variant_exits_sheet=[]
 	#frappe.logger().debug(f"variant_exits_sheet--------------- {variant_exits_sheet}")
 	if check_pattern_template:
 		sheet_no_temp=[num for num in range(1,len(check_pattern_template)+1)]
 		for sheet_num in sheet_no_temp:
-			sheet_exits_variant=frappe.get_all('Pattern', filters ={'item_code':doc.item_code,'sheet_no':sheet_num},fields = ['project','sheet_no'])
+			sheet_exits_variant=frappe.get_all('Pattern', filters ={'item_code':doc.item_code,'sheet_no':sheet_num,"workflow_state":"Approved"},fields = ['project','sheet_no'])
 			if not sheet_exits_variant:
 				frappe.logger().debug(f"jjjjjjjjjjjjjjjjjjjj---------- {sheet_num}")
 				variant_exits_sheet.append(sheet_num)
@@ -90,7 +91,7 @@ def  make_pattren_from_variant(doc,method):
                                         "created_on":"automated",
 					#"naming_series":check_pattern_template[0]['name']+"-"
 				})
-				temp_prt=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no},fields = ['name','pattern_image'])
+				temp_prt=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no,"workflow_state":"Approved"},fields = ['name','pattern_image'])
 				if len(temp_prt)!=0:
 					if temp_prt[0]['pattern_image']!=None:
 						make_pattern.set('pattern_image',temp_prt[0]['pattern_image'])
@@ -205,7 +206,8 @@ def make_item_price(doc,method):
 			cost_multiply=doc.total_cost*3
 
 		gst=(cost_multiply*12)/100
-		gst_cost=round(gst+cost_multiply)
+		import math
+		gst_cost=math.ceil(gst+cost_multiply)
 		price_exists=frappe.get_all('Item Price', filters ={'item_code':doc.item,'bom_name':doc.name},fields = ['name'])
 		if not price_exists:
 			frappe.logger().debug(f"price exists------------------")
@@ -304,6 +306,7 @@ def submit_timesheet_bulk():
 		frappe.logger().debug(f"sarukhs--- --{ts_draft} ---------- ")
 		for ts in ts_draft:
 			ts_doc=frappe.get_doc('Timesheet',ts['name'])
+			ts_doc.set("without_source",1)
 			for td in ts_doc.time_logs:
 				hours=time_diff_in_hours(to_time_now,td.from_time)
 				if td.from_time:

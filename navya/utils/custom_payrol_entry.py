@@ -1,7 +1,9 @@
 import frappe
 from frappe import _
-from erpnext.payroll.doctype.payroll_entry.payroll_entry import PayrollEntry
-from erpnext.payroll.doctype.payroll_entry.payroll_entry import get_existing_salary_slips
+from frappe import utils
+from frappe.utils import add_days, getdate, formatdate,get_first_day
+from hrms.payroll.doctype.payroll_entry.payroll_entry import PayrollEntry
+from hrms.payroll.doctype.payroll_entry.payroll_entry import get_existing_salary_slips
 
 
 class CustomPayrollEntry(PayrollEntry):
@@ -43,15 +45,21 @@ def create_salary_slips_for_employees(employees, args, publish_progress=True):
 	salary_slips_not_created = []
 	for emp in employees:
 		if emp not in salary_slips_exists_for:
-			args.update({"doctype": "Salary Slip", "employee": emp,})
+			args.update({"doctype": "Salary Slip", "employee":emp,})
 			ss = frappe.get_doc(args)
 			ss.insert()
 			#new code here
-			tb=add_deductions_emp_changes_pe(emp,args['start_date'])
+			se_amt=[]
+			tb=add_deductions_emp_changes_pe(emp,args['start_date'],args['end_date'])
 			for j in tb:
 				row=ss.append("deductions",{})
 				row.salary_component=j['salary_component']
 				row.amount=j['amount']
+				if j['salary_component']=="Security Deduction":
+					se_amt.append(j['less_hours'])
+
+			if se_amt:
+				ss.set("security_hours",se_amt[0])
 
 			ss.save()
 
@@ -83,7 +91,7 @@ def create_salary_slips_for_employees(employees, args, publish_progress=True):
 
 
 @frappe.whitelist()
-def add_deductions_emp_changes_pe(emp=None,start_date=None):
+def add_deductions_emp_changes_pe(emp=None,start_date=None,end_date=None):
 	data=[]
 	if emp==None:
 		return
@@ -97,8 +105,14 @@ def add_deductions_emp_changes_pe(emp=None,start_date=None):
 	if len(get_rate)==0:
 		return
 
+	hrr=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between "{}"  and "{}"  """.format(emp,start_date,end_date),as_dict=1)
+	if len(hrr)!=0:
+		hrss=len(hrr)
+	else:
+		hrss=0
+
 	hour_rate=get_rate[0]['hour_rate']
-	hours=(hour_rate/2)*25
+	hours=(hour_rate/2)*hrss
 	import datetime
 	import dateutil.relativedelta
 	d = datetime.datetime.strptime(start_date, "%Y-%m-%d")
@@ -129,5 +143,24 @@ def add_deductions_emp_changes_pe(emp=None,start_date=None):
 		d["salary_component"]="Advance Payment"
 		d["amount"]=check_advance[0]['adm']
 		data.append(d)
+
+	#108 hours
+	end_date=utils.today()
+	start_date=str(get_first_day(end_date))
+	hours_se=frappe.db.sql("""select sum(total_hours) as hrs from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" and docstatus=1 """.format(emp,start_date,end_date),as_dict=1)
+	if len(hours_se)!=0:
+		if hours_se[0]['hrs']!=None:
+			frappe.logger("my").debug(f"hoursi....")
+			if int(hours_se[0]['hrs'])<109:
+				less_hours=108-hours_se[0]['hrs']
+				#row=doc.append("deductions", {})
+				ded_amount=less_hours*hour_rate
+				if frappe.db.exists("Salary Component","Security Deduction"):
+					frappe.logger("my").debug(f"new675.... {ded_amount}")
+					d={}
+					d["salary_component"]="Security Deduction"
+					d["amount"]=ded_amount
+					d['less_hours']=less_hours
+					data.append(d)
 
 	return  data

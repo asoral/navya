@@ -451,10 +451,11 @@
   }
  ],
  "max_attachments": 7,
- "modified": "2022-08-13 12:16:22.298903",
+ "modified": "2022-09-19 11:31:28.325650",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
+ "naming_rule": "By \"Naming Series\" field",
  "nsm_parent_field": "parent_pattern",
  "owner": "Administrator",
  "permissions": [
@@ -486,6 +487,7 @@
  "search_fields": "pattern_name",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "title_field": "pattern_name",
  "track_changes": 1,
  "track_seen": 1,

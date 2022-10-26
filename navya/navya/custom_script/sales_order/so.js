@@ -15,57 +15,8 @@ frappe.ui.form.on("Sales Order", "transaction_date", function(frm){
   var delivery_date = frappe.datetime.add_days(frm.doc.transaction_date, 21); 
   frm.set_value("delivery_date", delivery_date);
  });
- 
-frappe.ui.form.on("Sales Order",{
-	silhouette: function(frm,cdt,cdn) {
-	    cur_frm.clear_table("measurements")
-	    let child_doc = locals[cdt][cdn];
-		//if (cur_frm.doc.__islocal!=undefined){
-		frappe.call({
-			method: "frappe.client.get_list",
-			args: {
-				doctype: "Measurements",
-				filters: {"silhouette":cur_frm.doc.silhouette},
-				fields: ['name']
-			},
-			callback: function(r) {
-			    console.log(r.message,'dd')
-			    var i=-1;
-			 //   for (var i=0, l=r.message.length; i<=l-1; i++){
-			 //            var childTable = cur_frm.add_child("items");
-			 //            childTable.item_code=r.message[i].name
-			 //            cur_frm.refresh_fields("items");
-			    
-			        
-			 //   }
-			 
-			 $.each(r.message, function(i,row) {  
-			            frm.refresh_field("measurements")
-        		        var child_add = cur_frm.add_child("measurements");
-				        child_add.parameter= row.name;
-				        console.log(row)
-			        	//frappe.model.set_value(child_doc.doctype, child_doc.name, "item_code", row.);
-	        	              
-			});
-                        frm.refresh_fields("measurements");
-			
-			 }
-			
-		
-			})
-		//	}
-			var tbl = frm.doc.measurements || [];
-            var k = tbl.length;
-            while (k--)
-                {
-                     if(tbl[k].parameter ===undefined)
-                 {
-                     cur_frm.get_field("measurements").grid.grid_rows[k].remove();
-              }
-            }
 
-	}
-})
+
 
 
 frappe.ui.form.on("Sales Order", "validate", function(frm,cdt,cdn) {
@@ -183,65 +134,6 @@ frappe.ui.form.on('Sales Order', {
 })
 
 
-frappe.ui.form.on("Sales Order",{
-	customer: function(frm,cdt,cdn) {
-	   
-	    let child_doc = locals[cdt][cdn];
-	if (cur_frm.doc.__islocal!=undefined ){
-	    cur_frm.clear_table("measurements");
-		frappe.call({
-			method: "frappe.client.get",
-			args: {
-				doctype: "Customer",
-				filters: {"name":cur_frm.doc.customer},
-				fields: ['*']
-			},
-			callback: function(r) {
-			    console.log(r.message,'dd')
-				frappe.model.set_value(cdt, cdn, "silhouette", r.message.silhouette);
-			    var i=-1;
-			 //   for (var i=0, l=r.message.length; i<=l-1; i++){
-			 //            var childTable = cur_frm.add_child("items");
-			 //            childTable.item_code=r.message[i].name
-			 //            cur_frm.refresh_fields("items");
-			    
-			        
-			 //   }
-			 
-			 $.each(r.message.measurement, function(i,row) {  
-			           
-        		        var child_add = cur_frm.add_child("measurements");
-				        child_add.parameter= row.parameter;
-				        child_add.round=row.round;
-				        child_add.label=row.label;
-				       
-				        
-				        console.log(row)
-			        	//frappe.model.set_value(child_doc.doctype, child_doc.name, "item_code", row.);
-	        	              
-			});
-                        frm.refresh_fields("measurements");
-			
-			 }
-			
-		
-			})
-			}
-			var tbl = frm.doc.measurements || [];
-            var k = tbl.length;
-            while (k--)
-                {
-                     if(tbl[k].parameter ===undefined)
-                 {
-                     cur_frm.get_field("measurements").grid.grid_rows[k].remove();
-              }
-            }
-
-	}
-})
-
-
-
 
 // frappe.ui.form.on("Sales Order",{
 // 	refresh: function(frm,cdt,cdn) {
@@ -318,18 +210,11 @@ frappe.ui.form.on("Sales Order",{
 				fields: ['*']
 			},
 			callback: function(r) {
-			    console.log(r.message,'dd')
+				//console.log(r.message,'customer mesuaremnt')
 			    console.log(r.message.measurement,'dd')
 				frappe.model.set_value(cdt, cdn, "silhouette", r.message.silhouette);
 			    var i=-1;
-			 //   for (var i=0, l=r.message.length; i<=l-1; i++){
-			 //            var childTable = cur_frm.add_child("items");
-			 //            childTable.item_code=r.message[i].name
-			 //            cur_frm.refresh_fields("items");
-			    
-			        
-			 //   }
-			 
+				var mrs=["Shoulder","Upper Bust","Cross Back","Cross front","Bust","Under Bust","Waist","Abdomen","Armhole","Bicep","Sleeve Length","Jacket Length","Bottom Waist","Hip","Crouch","Upper Thigh","Lower Thigh","knee","Ankle Mori","Bottom Length","Full Outfit Length","Top Length","Kurta Length"];		 
 			 $.each(r.message.measurement, function(i,row) {  
 			           
         		        var child_add = cur_frm.add_child("measurements");
@@ -338,7 +223,7 @@ frappe.ui.form.on("Sales Order",{
 				        child_add.label=row.label;
 				       
 				        
-				        console.log(row)
+				        //console.log(row)
 			        	//frappe.model.set_value(child_doc.doctype, child_doc.name, "item_code", row.);
 	        	              
 			});
@@ -413,7 +298,7 @@ frappe.ui.form.on("Sales Order", "validate", function(frm){
 
 
 
-
+/*
 frappe.ui.form.on("Sales Order", "refresh", function(frm,cdt,cdn) {
   if(frappe.user.has_role("Sales Partner")==true){
       frappe.call({
@@ -447,7 +332,7 @@ frappe.ui.form.on("Sales Order", "refresh", function(frm,cdt,cdn) {
 			};
 		};
   }else{
-  
+ 		if(cur_frm.doc.item_template==undefined){ 
   		 frm.fields_dict['items'].grid.get_field('item_code').get_query = function(frm, cdt, cdn) {
 			var child = locals[cdt][cdn];
 			return{
@@ -458,6 +343,7 @@ frappe.ui.form.on("Sales Order", "refresh", function(frm,cdt,cdn) {
 				}
 			};
 		};
+		}
   		
   
   
@@ -465,7 +351,7 @@ frappe.ui.form.on("Sales Order", "refresh", function(frm,cdt,cdn) {
 });
 
 
-
+*/
 
 frappe.ui.form.on('Sales Order', {
 	refresh(frm,cdt,cdn) {
@@ -475,9 +361,9 @@ frappe.ui.form.on('Sales Order', {
              frm.add_custom_button(__("ItemView"), function () {
                                        
                                             
-                                          // frappe.route_options = {
-                                                //"project": frm.doc.name
-                                        //};
+		     		frappe.route_options = {
+                                               "sales_order":frm.doc.name
+                                       };
                                         frappe.set_route("List", "Item", "image");
                                         //cur_frm.reload_doc()
                                       

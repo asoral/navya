@@ -9,11 +9,13 @@
  "field_order": [
   "section_break_1",
   "developer_forum_subject",
-  "posting_date",
   "priority",
+  "doctypes",
+  "posting_date",
   "estimate_time",
   "is_approved",
   "column_break_4",
+  "issue_type",
   "raised_by",
   "assigned_to",
   "developer_name",
@@ -24,7 +26,6 @@
   "text_images",
   "developer_response_section",
   "html_17",
-  "doctypes",
   "developer_status",
   "developer_query",
   "developer_clip",
@@ -60,7 +61,7 @@
    "fieldname": "priority",
    "fieldtype": "Select",
    "label": "Priority",
-   "options": "\nHigh\nLow\nMedium\n1\n2\n3\n4"
+   "options": "\nHigh\nLow\nMedium\nUrgent\n1\n2\n3\n4"
   },
   {
    "default": "0",
@@ -177,6 +178,7 @@
   {
    "fieldname": "doctypes",
    "fieldtype": "Link",
+   "in_filter": 1,
    "in_global_search": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
@@ -207,14 +209,24 @@
    "fieldname": "signature",
    "fieldtype": "Signature",
    "label": "Signature"
+  },
+  {
+   "fieldname": "issue_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Issue type",
+   "options": "\nBug\nNew development\nNotification\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-08-25 12:28:01.916797",
+ "modified": "2022-10-08 13:02:50.874322",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",
+ "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
   {
@@ -232,6 +244,7 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1,
  "track_seen": 1,
  "track_views": 1

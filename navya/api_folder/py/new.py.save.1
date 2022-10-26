@@ -1,0 +1,16 @@
+import frappe
+from erpnext.controllers.item_variant import *
+
+
+@frappe.whitelist()
+def create_item():
+	d=frappe.db.sql("""select item_code from `tabItem` where variant_of is not null  and has_variants=0 """,as_dict=1)
+	for i in  d:
+		k={'Custom':['Custom small','Custom medium','Custom large','Custom x small']}
+		jk=frappe.get_doc("Item",i['item_code'])
+		for m in  jk.attributes:
+			l={}
+			l[m.attribute]=m.attribute_value
+			k.update(l)
+		ceate_multiple_variants(jk.variant_of,k)
+		frappe.db.commit()

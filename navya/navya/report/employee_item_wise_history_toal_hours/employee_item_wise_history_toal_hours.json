@@ -1,0 +1,67 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2022-09-16 18:33:36.560614",
+ "disable_prepared_report": 1,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": "Amintegral",
+ "modified": "2022-09-16 18:33:36.560614",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Employee Item Wise History Toal Hours",
+ "owner": "pawasthy11@gmail.com",
+ "prepared_report": 0,
+ "query": "",
+ "ref_doctype": "Timesheet",
+ "report_name": "Employee Item Wise History Toal Hours",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "Purchase User"
+  },
+  {
+   "role": "Sales User"
+  },
+  {
+   "role": "Maintenance User"
+  },
+  {
+   "role": "Manufacturing User"
+  },
+  {
+   "role": "Stock User"
+  },
+  {
+   "role": "Item Manager"
+  },
+  {
+   "role": "Stock Manager"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Amintegral item manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "Project Assistant"
+  },
+  {
+   "role": "Sales Partner"
+  },
+  {
+   "role": "Item Supervisor"
+  },
+  {
+   "role": "Employee Self Service"
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+import  frappe
+import math
+
+
+@frappe.whitelist()
+def  images_fetch_events(doc,method):
+	if not doc.get("__islocal"):
+		all_item=[]
+		all_item.append(doc.name)
+		#events=frappe.get_doc("Events",name)
+		if doc.event_item:
+			for tb1 in   doc.event_item:
+				all_item.append(tb1.item_code)
+		if doc.event_items:
+			for tb2 in doc.event_items:
+				all_item.append(tb2.item_code)
+		#if doc.events_product:
+		#	for tb3 in doc.events_product:
+		#		all_item.append(tb3.item_code)
+		all_items=list(set(all_item))
+		for im in all_items:
+			imgs=[]
+			img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"  """.format(im),as_dict=1)
+			if len(img_file)!=0:
+				for m in  img_file:
+					imgs.append(m['file_url'])
+
+
+			if imgs:
+				for img in imgs:
+					exits_img=frappe.db.sql("""select name from `tabImage View` where item="{}" and event="{}" and image="{}" """.format(im,doc.name,img),as_dict=1)
+					if len(exits_img)==0:
+						title=[]
+						dc={"doctype":"Image View","event":doc.name,"image":img,"item":im}
+						tab1=frappe.db.sql("""select parent from `tabEvent Item` where parent="{}" and item_code="{}"  """.format(doc.name,im),as_dict=1)
+						if len(tab1)!=0:
+							dc['events']="Table No.1"
+
+						tab2=frappe.db.sql("""select parent from `tabEvent Child 2` where parent="{}" and item_code="{}"  """.format(doc.name,im),as_dict=1)
+						if len(tab2)!=0:
+							dc['events']="Table No.2"
+						ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(im),as_dict=1)
+
+						if len(ip)!=0:
+							dc['item_price']=math.ceil(ip[0]['price_list_rate'])
+							title.append(str(math.ceil(ip[0]['price_list_rate'])))
+						if title:
+							#title.append(im)
+						dc['item_name']="\n".join(title)
+
+						idc=frappe.get_doc(dc)
+						idc.insert()
+			
+
+@frappe.whitelist()
+def  images_fetch_events_cs(name=None):
+	if name!=None:
+		all_item=[]
+		all_item.append(name)
+		events=frappe.get_doc("Events",name)
+		if events.event_item:
+			for tb1 in   events.event_item:
+				all_item.append(tb1.item_code)
+		if events.event_items:
+			for tb2 in events.event_items:
+				all_item.append(tb2.item_code)
+		#if events.events_product:
+		#	for tb3 in events.events_product:
+		#		all_item.append(tb3.item_code)
+
+		all_items=list(set(all_item))
+		for im in all_items:
+			imgs=[]
+			img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"  """.format(im),as_dict=1)
+			if len(img_file)!=0:
+				for m in  img_file:
+					imgs.append(m['file_url'])
+
+			if imgs:
+				for img in imgs:
+					exits_img=frappe.db.sql("""select name from `tabImage View` where item="{}" and event="{}" and image="{}" """.format(im,name,img),as_dict=1)
+					if len(exits_img)==0:
+						title=[]
+						dc={"doctype":"Image View","event":name,"image":img,"item":im}
+						tab1=frappe.db.sql("""select parent from `tabEvent Item` where parent="{}" and item_code="{}"  """.format(name,im),as_dict=1)
+						if len(tab1)!=0:
+							dc['events']="Table No.1"
+
+						tab2=frappe.db.sql("""select parent from `tabEvent Child 2` where parent="{}" and item_code="{}"  """.format(name,im),as_dict=1)
+						if len(tab2)!=0:
+							dc['events']="Table No.2"
+
+						ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(im),as_dict=1)
+						if len(ip)!=0:
+							dc['item_price']=math.ceil(ip[0]['price_list_rate'])
+							title.append(math.ceil(ip[0]['price_list_rate']))
+						if title:
+							#title.append(im)
+							dc['item_name']="\n".join(title)
+
+						idc=frappe.get_doc(dc)
+						idc.insert()
+

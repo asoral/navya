@@ -54,7 +54,7 @@ frappe.views.ImageView.prototype.item_html = function(item){
 							</a>
 						</span>
 					</div>
-					${details}
+					"pardeep"
 				</div>
 			</div>
 		`;

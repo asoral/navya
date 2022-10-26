@@ -18,13 +18,20 @@ frappe.query_reports["Item wise timesheet summary"] = {
 			options: "Item",
 			//reqd: 1
 		},
+		{
+			fieldname: "item_type",
+			label: __("Item Type"),
+			fieldtype: "Select",
+			options:[' ','variant',"template","Enabled"]
+			//reqd: 1
+		},
 
 		{
 			fieldname:"from_date",
 			label: __("From Date"),
 			fieldtype: "Date",
 			default: frappe.datetime.add_months(frappe.datetime.month_start(), -1),
-			reqd: 1
+			reqd:1
 		},
 		{
 			fieldname:"to_date",
@@ -35,4 +42,5 @@ frappe.query_reports["Item wise timesheet summary"] = {
 		},
 	]
 }
+
 
