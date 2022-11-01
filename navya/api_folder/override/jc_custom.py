@@ -2,6 +2,7 @@ from __future__ import unicode_literals
 import frappe
 import datetime
 import json
+from frappe import utils
 from frappe import _, bold
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.document import Document
@@ -12,6 +13,7 @@ from erpnext.manufacturing.doctype.manufacturing_settings.manufacturing_settings
 
 from erpnext.manufacturing.doctype.job_card.job_card import  JobCard
 from erpnext.manufacturing.doctype.job_card.job_card import  *
+from navya.api_folder.py.logs import create_timesheets_log
 
 class OverlapError(frappe.ValidationError): pass
 
@@ -140,6 +142,9 @@ class CustomJobCard(JobCard):
 						"operation": args.get("sub_operation"),
 						"completed_qty": args.get("completed_qty") or 0.0
 					})
+					#custom
+					submit_timesheet()
+
 		elif args.get("start_time"):
 			#print('sss')
 			new_args = frappe._dict({
@@ -152,8 +157,12 @@ class CustomJobCard(JobCard):
 				for name in employees:
 					new_args.employee = name.get('employee')
 					self.add_start_time_log(new_args)
+					#custom
+					insert_timesheet(jc=self.name)
 			else:
 				self.add_start_time_log(new_args)
+				#custom
+				insert_timesheet(jc=self.name)
 
 		if not self.employee and employees:
 			self.set_employees(employees)
@@ -161,14 +170,6 @@ class CustomJobCard(JobCard):
 		if self.status == "On Hold":
 			self.current_time = time_diff_in_seconds(last_row.to_time, last_row.from_time)
 
-
-		if self.get('time_logs'):
-			for d in self.get('time_logs'):
-				if d.timesheet==0 and d.employee and d.to_time and d.from_time and d.idx!=1:
-					make_timesheet(d.from_time,d.to_time,d.employee,self.name,d.time_in_mins)
-					d.db_set("timesheet",1, update_modified=False)
-
-			
 		self.save()
 
 
@@ -405,3 +406,67 @@ def make_time_log_custom():
 		doc.add_time_log(args)
 
 	frappe.db.commit()
+
+
+
+#timesheet calls
+@frappe.whitelist()
+def insert_timesheet(jc=None):
+	if not jc:
+		return
+	user=frappe.session.user
+	from_time=utils.now()
+	emp=frappe.db.sql("""select name from `tabEmployee` where user_id="{}" and status="Active" """.format(user),as_dict=1)
+	if len(emp)!=0:
+		make_timesheet = frappe.get_doc({
+			"doctype":"Timesheet",
+			"job_card":jc,
+			"employee":emp[0]['name']
+		})
+		row=make_timesheet.append('time_logs', {})
+		row.from_time=from_time
+		row.activity_type="Job Card"
+		row.source_type="scheduled"
+		row.job_card=jc
+		try:
+			make_timesheet.insert()
+		except Exception as e:
+			create_timesheets_log(error_result=e,method="insert",jc=jc,from_time=from_time)
+	else:
+		frappe.throw("Employee is not Active")
+
+
+
+@frappe.whitelist()
+def submit_timesheet():
+	user=frappe.session.user
+	to_time=utils.now()
+	start_date=utils.today()
+	emp=frappe.db.sql("""select name from `tabEmployee` where user_id="{}" and status="Active" """.format(user),as_dict=1)
+	if len(emp)!=0:
+		get_ts=frappe.db.sql("""select name from `tabTimesheet` where employee="{}" and docstatus=0 and start_date="{}"   """.format(emp[0]['name'],start_date),as_dict=1)
+		if len(get_ts)!=0:
+			for i in get_ts:
+				ts=frappe.get_doc("Timesheet",i['name'])
+				for td in ts.time_logs:
+					hours=time_diff_in_hours(to_time,td.from_time)
+					if td.from_time:
+						td.set("to_time",to_time)
+						td.set("completed",1)
+						td.set("source_type","scheduled")
+						td.set("hours",float(hours))
+					try:
+						ts.submit()
+					except  Exception as e:
+						create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=e)
+
+
+
+
+
+
+	
+
+
+
+
