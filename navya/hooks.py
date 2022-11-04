@@ -154,11 +154,11 @@ doc_events = {
            "before_insert":["navya.utils.utils.update_employee_jobcard","navya.utils.utils.fetch_job_card","navya.utils.api.rename_job_card_emp"],
        # "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
         #"on_update":["navya.api_folder.py.job_card.craete_timesheet_jc"],
-         "after_insert":["navya.utils.api.sheet_wise_pt_in_jc"],
+         "after_insert":["navya.utils.api.sheet_wise_pt_in_jc",'navya.api_folder.py.job_card.set_sequence_color'],
           #"validate":["navya.utils.api.sheet_wise_pt_in_jc"],
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
-         "before_submit":["navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
-        #"validate":["navya.api_folder.py.api.emp_name_set"],
+         "before_submit":["navya.api_folder.py.job_card.set_sequence_color","navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
+        #"on_submit":["navya.api_folder.py.job_card.set_sequence_color"],
         "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc","navya.api_folder.py.api.emp_name_set","navya.api_folder.py.api.convert_into_extra_hrs"],
             
 

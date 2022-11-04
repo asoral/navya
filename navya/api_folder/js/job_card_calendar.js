@@ -27,6 +27,6 @@ frappe.views.calendar["Job Card"] = {
 			"label": __("Employee")
 		}
 	],
-	get_events_method: "navya.api_folder.py.calendar.get_job_details"
+	get_events_method:"navya.api_folder.py.job_card.get_job_details"
 };
 

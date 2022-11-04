@@ -4,6 +4,7 @@ from frappe import utils
 from frappe.model.mapper import get_mapped_doc
 import json
 from frappe.utils import add_days, getdate, formatdate, get_first_day, date_diff,time_diff
+#from erpnext.manufacturing.doctype.job_card.job_card import get_job_details
 
 @frappe.whitelist()
 def stitching_jc_flag(doc,method):
@@ -80,3 +81,92 @@ def make_issue_jc(source_name, target_doc=None):
 	}}, target_doc)
 
 	return target_doc
+
+
+@frappe.whitelist()
+def set_sequence_color(doc,method):
+	if method=="before_submit" and doc.color:
+		doc.set('color',None)
+	if doc.work_order:
+		wk=frappe.get_doc("Work Order",doc.work_order)
+		for i in wk.operations:
+			if method=="before_submit":
+				if i.completed_qty==0 and i.operation!=doc.operation:
+					print(i.operation,1111111111)
+					get_op=frappe.db.sql("""select name from `tabJob Card` where operation="{}" and work_order="{}"  """.format(i.operation,doc.work_order),as_dict=1)
+					if len(get_op)!=0:
+						print('9777777777',get_op[0]['name'])
+						jc=frappe.get_doc('Job Card',get_op[0]['name'])
+						jc.db_set("color","#ECAD4B", update_modified=False)
+						jc.db_update()
+						#frappe.db.commit()
+						break
+			else:
+				print(i.operation,"after")
+				if i.completed_qty==0:
+					get_op=frappe.db.sql("""select name from `tabJob Card` where operation="{}" and work_order="{}"  """.format(i.operation,doc.work_order),as_dict=1)
+					if len(get_op)!=0:
+						print('9777777777',get_op[0]['name'])
+						jc=frappe.get_doc('Job Card',get_op[0]['name'])
+						jc.db_set("color","#ECAD4B", update_modified=False)
+						jc.db_update()
+						#frappe.db.commit()
+						break
+
+
+
+
+
+@frappe.whitelist()
+def get_job_details(start, end, filters=None):
+	#frappe.throw("color")
+	events = []
+
+	event_color = {
+		"Completed": "#cdf5a6",
+		"Material Transferred": "#ffdd9e",
+		"Work In Progress": "#D3D3D3",
+	}
+
+	from frappe.desk.reportview import get_filters_cond
+
+	conditions = get_filters_cond("Job Card", filters, [])
+
+	job_cards = frappe.db.sql(
+		""" SELECT `tabJob Card`.name, `tabJob Card`.work_order,`tabJob Card`.color,
+			`tabJob Card`.status, ifnull(`tabJob Card`.remarks, ''),
+			min(`tabJob Card Time Log`.from_time) as from_time,
+			max(`tabJob Card Time Log`.to_time) as to_time
+		FROM `tabJob Card` , `tabJob Card Time Log`
+		WHERE
+			`tabJob Card`.name = `tabJob Card Time Log`.parent {0}
+			group by `tabJob Card`.name""".format(
+			conditions
+		),
+		as_dict=1,
+	)
+
+	for d in job_cards:
+		subject_data = []
+		for field in ["name", "work_order", "remarks"]:
+			if not d.get(field):
+				continue
+
+			subject_data.append(d.get(field))
+
+		color = event_color.get(d.status)
+		job_card_data = {
+			"from_time": d.from_time,
+			"to_time": d.to_time,
+			"name": d.name,
+			"subject": "\n".join(subject_data),
+		}
+		if not d.color:
+			job_card_data['color']=color if color else "#89bcde"
+		else:
+			job_card_data['color']=d.color
+		print(job_card_data,1111111111111111111555555555555555)
+
+		events.append(job_card_data)
+
+	return events
