@@ -7,7 +7,7 @@ import json
 def  images_fetch_events(doc,method):
 	if not doc.get("__islocal"):
 		all_item=[]
-		all_item.append(doc.name)
+		#all_item.append(doc.name)
 		#events=frappe.get_doc("Events",name)
 		if doc.event_item:
 			for tb1 in   doc.event_item:
@@ -21,6 +21,7 @@ def  images_fetch_events(doc,method):
 		all_items=list(set(all_item))
 		for im in all_items:
 			imgs=[]
+			print(im,'im')
 			img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"  ORDER BY creation  limit 1 """.format(im),as_dict=1)
 			if len(img_file)!=0:
 				for m in  img_file:
@@ -29,10 +30,10 @@ def  images_fetch_events(doc,method):
 
 			if imgs:
 				for img in imgs:
-					exits_img=frappe.db.sql("""select name from `tabImage View` where item="{}" and event="{}" and image="{}" """.format(im,doc.name,img),as_dict=1)
+					exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(doc.name,img),as_dict=1)
 					if len(exits_img)==0:
 						title=[]
-						dc={"doctype":"Image View","event":doc.name,"image":img,"item":im}
+						dc={"doctype":"Image View","event":doc.name,"image":img,'item':im}
 						tab1=frappe.db.sql("""select parent from `tabEvent Item` where parent="{}" and item_code="{}"  """.format(doc.name,im),as_dict=1)
 						if len(tab1)!=0:
 							dc['events']="Table No.1"
@@ -74,7 +75,7 @@ def  images_fetch_events(doc,method):
 def  images_fetch_events_cs(name=None):
 	if name!=None:
 		all_item=[]
-		all_item.append(name)
+		#all_item.append(name)
 		events=frappe.get_doc("Events",name)
 		if events.event_item:
 			for tb1 in   events.event_item:
@@ -96,10 +97,10 @@ def  images_fetch_events_cs(name=None):
 
 			if imgs:
 				for img in imgs:
-					exits_img=frappe.db.sql("""select name from `tabImage View` where item="{}" and event="{}" and image="{}" """.format(im,name,img),as_dict=1)
+					exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(name,img),as_dict=1)
 					if len(exits_img)==0:
 						title=[]
-						dc={"doctype":"Image View","event":name,"image":img,"item":im}
+						dc={"doctype":"Image View","event":name,"image":img,'item':im}
 						tab1=frappe.db.sql("""select parent from `tabEvent Item` where parent="{}" and item_code="{}"  """.format(name,im),as_dict=1)
 						if len(tab1)!=0:
 							dc['events']="Table No.1"
