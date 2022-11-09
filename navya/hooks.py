@@ -121,6 +121,7 @@ doc_events = {
 	        "before_submit":["navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.salary_slip.overtime_hours_ts","navya.api_folder.py.timesheet.item_required_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
                 "after_insert":["navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc","navya.api_folder.py.timesheet.set_from_time_slot"],
                 "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces","navya.api_folder.py.timesheet.today_day"],
+                "validate":["navya.utils.api.set_shift_type"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
         "Scheduled Timer":{
@@ -206,7 +207,7 @@ doc_events = {
 
                 },
             "Item":{
-                   "after_insert":["navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.item.set_project_att"],
+                   "after_insert":["navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.item.set_project_att"],
                    #"validate":[],
 
                 },

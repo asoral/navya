@@ -48,8 +48,10 @@ def item_required_ts(doc,method):
 	if doc.task:
 		tk=frappe.db.sql("""select name from `tabTask` where name="{}" and is_template=1 """.format(doc.task),as_dict=1)
 		if len(tk)!=0:
-			return 
-	if not doc.item and doc.without_source==0:
+			return
+
+	tk_item=frappe.db.sql("""select name from `tabTask` where name="{}" and without_item=1 or item is null  """.format(doc.task),as_dict=1)
+	if not doc.item and doc.without_source==0 and len(tk_item)==0:
 		frappe.throw("Item is required")
 
 
@@ -234,7 +236,9 @@ def set_from_time_slot(doc,method):
 		s_times=times.split(" ")
 		tsplit=s_times[1].split(":")
 		hours=int(tsplit[0])
-		min=int(tsplit[1])+1
+		min=int(tsplit[1])+2
+		if min>56:
+			return
 		dt=s_times[0]
 		print(times,36)
 		if hours!=13:

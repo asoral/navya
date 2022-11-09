@@ -1,9 +1,8 @@
 import frappe
 
-
 @frappe.whitelist()
 def create_item_from_kit(start,end):
-	item=frappe.db.sql("""select item_code from `tabItem` where has_variants=0 and variant_of is not null  """,as_dict=1)
+	item=frappe.db.sql("""select item_code from `tabItem` where project is not null and item_group in ('Sample','Template')  """,as_dict=1)
 	alls=[]
 	for i in item:alls.append(i['item_code'])
 	ranges=alls[int(start):int(end)]

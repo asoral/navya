@@ -1,6 +1,7 @@
 import frappe
 from erpnext.controllers.item_variant import *
 from erpnext.controllers.item_variant import create_multiple_variants
+import json
 
 @frappe.whitelist()
 def create_item(start,end):
@@ -80,3 +81,30 @@ def delete_multi(start,end):
 					row.attribute=ik
 				doc.save()
 				frappe.db.commit()
+
+
+
+
+
+@frappe.whitelist()
+def create_workspace(k=None):
+	dcits={'doctype':'Workspace','label':"My Daily Work",'title':"My Daily","public":1}
+	ws=frappe.get_doc(dcits)
+	old=frappe.get_doc('Workspace','My Work-amita@navya.biz')
+	for w in old.shortcuts:
+		row=ws.append('shortcuts',{})
+		row.color=w.color
+		row.link_to=w.link_to
+		row.type=w.type
+		row.label=w.label
+	ws.insert()
+
+	frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def create_workspace():
+	w=frappe.db.sql("""select item_code,project from `tabItem` where project is not null and item_group not in ('Template','Sample')  """,as_dict=1)
+	
+

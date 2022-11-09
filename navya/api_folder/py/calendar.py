@@ -20,7 +20,7 @@ def get_job_details(start, end, filters=None):
 	conditions = get_filters_cond("Job Card", filters, [])
 
 	job_cards = frappe.db.sql(
-		""" SELECT `tabJob Card`.name,`tabJob Card`.customer_name,`tabJob Card`.item_name, `tabJob Card`.work_order,
+		""" SELECT `tabJob Card`.name,`tabJob Card`.customer_name,`tabJob Card`.item_name, `tabJob Card`.work_order,`tabJob Card`.color,
                         CONCAT_WS('\n',`tabJob Card`.customer_name,`tabJob Card`.item_name,`tabJob Card`.operation,`tabJob Card`.delivery_date) as subject,
 			`tabJob Card`.status, ifnull(`tabJob Card`.remarks, ''),
 			min(`tabJob Card Time Log`.from_time) as from_time,
@@ -48,8 +48,12 @@ def get_job_details(start, end, filters=None):
 			"to_time": d.to_time,
 			"name": d.name,
 			"subject":d.subject,
-			"color": color if color else "#89bcde",
 		}
+		if not d.color:
+			job_card_data['color']=color if color else "#89bcde"
+
+		if d.status not in ['Work In Progress','Completed'] and d.color:
+			job_card_data['color']=d.color
 
 		events.append(job_card_data)
 

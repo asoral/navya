@@ -65,7 +65,7 @@ def  update_patterns_all(doc,method):
 
 
 @frappe.whitelist()
-def  make_pattren_from_variant(doc,method):
+def make_pattren_from_variant(doc,method):
 	if not doc.variant_of:
 		return
 
@@ -119,7 +119,7 @@ def  make_pattren_from_variant(doc,method):
 
 
 @frappe.whitelist()
-def  update_po_amount(doc,method):
+def update_po_amount(doc,method):
 	doc.order_amount=0
 	doc.petty_amount=0
 	to_bill_and_received=frappe.db.sql(""" select sum(grand_total) as total from  `tabPurchase Order` where status="To Receive and Bill" """,as_dict=1)
@@ -139,7 +139,7 @@ def  update_po_amount(doc,method):
 
 
 @frappe.whitelist()
-def  petty_amount():
+def petty_amount():
 	from erpnext.accounts.utils import get_balance_on
 	petty_account=frappe.db.sql("""select name from `tabAccount` where account_type="Cash" and company="NAVYA" and parent_account="1102020000 - Cash on Hand - NAVYA" and root_type="Asset" and account_name="Petty Cash"   """,as_dict=1)
 	petty_account_name=petty_account[0]['name']
@@ -154,7 +154,7 @@ def  petty_amount():
 
 
 @frappe.whitelist()
-def  update_patterns_job(doc,method):
+def update_patterns_job(doc,method):
 	if doc.item_code and doc.patterns and doc.sheet_no==1:
 		job_list=frappe.get_all('Job Card', filters= {"production_item":doc.item_code,"status":["!=","Completed"]},fields=['name'])
 		if job_list:
@@ -176,7 +176,7 @@ def  update_patterns_job(doc,method):
 
 
 @frappe.whitelist()
-def  sheet_no_validate(doc,method):
+def sheet_no_validate(doc,method):
 	exists_sheet=frappe.get_all('Pattern', filters ={'item_code':doc.item_code,'sheet_no':doc.sheet_no,'workflow_state':["!=","Cancelled"]},fields = ['name'])
 	if not doc.get("__islocal") and exists_sheet:
 		frappe.throw('Sheet no Already exists for Item')

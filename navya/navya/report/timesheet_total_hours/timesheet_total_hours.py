@@ -44,7 +44,9 @@ def get_data(filters):
 			ts=frappe.db.sql("""select sum(total_hours) as hrs,employee,employee_name from `tabTimesheet` where start_date='{}' and employee="{}" and docstatus=1 """.format(i,e),as_dict=1)
 			frappe.logger("my").debug(f"pppppppppwwwpppppphpours {e}")
 			frappe.logger("my").debug(f"pppppppppwwwpppppphpours {i}")
-			data.append({"employee":e,"ename":ts[0]['employee_name'],"hrs":ts[0]['hrs'],"dates":i})
+			if len(ts)!=0:
+				if ts[0]['hrs']!=None:
+					data.append({"employee":e,"ename":ts[0]['employee_name'],"hrs":round(float(ts[0]['hrs']),2),"dates":i})
 
 	return data
 

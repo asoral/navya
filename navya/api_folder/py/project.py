@@ -272,8 +272,8 @@ def create_coll_pro(s_doc=None):
 			all_item.append(i['item_code'])
 
 	frappe.logger("my").debug(f"att_to_add.sss... {all_item}")
-	#doc_dict={"doctype":"Project","naming_series":"PROJ-COLL-.####","project_template":old_doc.project_template,"project_name":old_doc.project_name+"-Coll","old_project":old_doc.name}
-	doc_dict={"doctype":"Project","naming_series":"Test-COLL-.####","project_template":old_doc.project_template,"project_name":old_doc.project_name+"-Coll","old_project":old_doc.name}
+	doc_dict={"doctype":"Project","naming_series":"PROJ-COLL-.####","project_template":old_doc.project_template,"project_name":old_doc.project_name+"-Coll","old_project":old_doc.name}
+	#doc_dict={"doctype":"Project","naming_series":"Test-COLL-.####","project_template":old_doc.project_template,"project_name":old_doc.project_name+"-Coll","old_project":old_doc.name}
 	coll=frappe.get_doc(doc_dict)
 	for i in  old_doc.project_item_attribute:
 		row=coll.append('project_item_attribute', {})
@@ -347,7 +347,12 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 					row.qty=1
 					row.uom=i['stock_uom']
 					row.rate=1
+
 				elif  i['has_variants']==0 and i['variant_of']!=None:
+					itdoc=frappe.get_doc('Item',i['name'])
+					if itdoc.item_group!="Sample":
+						itdoc.set('item_group','Sample')
+					itdoc.save()
 					frappe.logger("my").debug(f"pppminea11 ")
 					row = pro.append('project_attribute', {})
 					row.item_code=i['name']
@@ -355,7 +360,15 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 					row.uom=i['stock_uom']
 					row.rate=1
 
-		
+				elif  i['has_variants']==0 and i['variant_of']==None:
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('project_enabled', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+
+
 		#for i in  pro.project_item_attribute:
 		#	i.db_set("attribute_values",None, update_modified=False)
 
@@ -467,3 +480,21 @@ def  copy_attribute_child(doc,method):
 				elif i.created_attribute==None:
 					i.db_set("created_attribute",i.attribute_values, update_modified=False)
 					#i.db_set("attribute_values",None, update_modified=False)
+
+
+
+
+
+
+
+@frappe.whitelist()
+def enabled_items(doc,method):
+	if doc.item_code and doc.variant_of:
+		d={'doctype':"Item","kit_item":1,"project":doc.project,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		n=frappe.get_doc(d)
+		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(doc.item_code),as_dict=1)
+		if len(e)==0:
+			n.insert()
+
+
+

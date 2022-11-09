@@ -133,7 +133,8 @@ def get_job_details(start, end, filters=None):
 	conditions = get_filters_cond("Job Card", filters, [])
 
 	job_cards = frappe.db.sql(
-		""" SELECT `tabJob Card`.name, `tabJob Card`.work_order,`tabJob Card`.color,
+		""" SELECT `tabJob Card`.name,`tabJob Card`.customer_name,`tabJob Card`.item_name, `tabJob Card`.work_order,`tabJob Card`.color
+                        ,CONCAT_WS('\n',`tabJob Card`.customer_name,`tabJob Card`.item_name,`tabJob Card`.operation,`tabJob Card`.delivery_date) as subject,
 			`tabJob Card`.status, ifnull(`tabJob Card`.remarks, ''),
 			min(`tabJob Card Time Log`.from_time) as from_time,
 			max(`tabJob Card Time Log`.to_time) as to_time
@@ -145,6 +146,7 @@ def get_job_details(start, end, filters=None):
 		),
 		as_dict=1,
 	)
+
 
 	for d in job_cards:
 		subject_data = []

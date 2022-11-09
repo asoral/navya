@@ -1,0 +1,32 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "",
+ "creation": "2022-11-05 16:15:23.952915",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Job Card",
+ "enabled": 1,
+ "event": "Value Change",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<p>Job Card {{ doc.name }} has scheduled Due Date. Please take necessary action.</p>\n",
+ "modified": "2022-11-05 17:00:22.934052",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Job card in Sequence",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Managing Director"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "sender": "Navya Sales",
+ "sender_email": "sales@navyacustom.com",
+ "subject": "Job card are scheduled",
+ "value_changed": "color"
+}

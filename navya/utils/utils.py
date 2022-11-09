@@ -6,6 +6,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
+from datetime import date
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
 
 
@@ -13,12 +14,17 @@ from erpnext.controllers.item_variant import create_multiple_variants,generate_k
 @frappe.whitelist()
 def auto_name_si(doc,method):
 	fy = get_fiscal_year()
+	year_flag=fy.get('year_start_date').strftime("%Y")
+	todays_date = date.today()
+	today_year=str(todays_date.year)
+	if year_flag!=today_year:
+		frappe.throw("Current year not equal to fiscal Start year")
 	if doc.company=="NAVYA":
 		start_year = fy.get('year_start_date').strftime("%y")
 		finish_year = fy.get('year_end_date').strftime("%y")
 		doc.name = make_autoname("SI-"+ start_year + "/" + finish_year + "-.####")
 	elif doc.company=="Amintegral":
-		start_year=fy.get('year_start_date').strftime("%Y")
+		start_year=fy.get('year_start_date').strftime("%y")
 		last_year=fy.get('year_end_date').strftime("%y")
 		doc.name = make_autoname("SI/"+ start_year + "-" + last_year + "/.####")
 
@@ -135,8 +141,6 @@ def make_timesheet(doctype, docname):
 	doc = frappe.new_doc("Timesheet")
 	if doctype=="Pattern":
 		doc.set("pattern",docname)
-		
-
 
 
 @frappe.whitelist()
@@ -159,13 +163,12 @@ def make_template_item(doc,method):
                         		"is_sub_contracted_item":1,
 					"automate":1,
 				})
-				
 				for  item_attribute in  doc.project_item_attribute:
-					if item_attribute.attribute_values!=None:
-						row=item.append('attributes', {})
-						frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
-						row.attribute=item_attribute.attribute
-						row.project_name=doc.name
+					#if item_attribute.attribute_values!=None:
+					row=item.append('attributes', {})
+					frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
+					row.attribute=item_attribute.attribute
+					row.project_name=doc.name
 				item.insert()
 				#template_dict.append({"item_code":item.name,"qty":1,"uom":"Nos","rate":1})
 				multiple_variant={}
