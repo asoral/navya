@@ -6,140 +6,42 @@ import json
 @frappe.whitelist()
 def  images_fetch_events(doc,method):
 	if not doc.get("__islocal"):
-		all_item=[]
-		#all_item.append(doc.name)
-		#events=frappe.get_doc("Events",name)
+		all_images=[]
 		if doc.event_item:
 			for tb1 in   doc.event_item:
-				all_item.append(tb1.item_code)
+				insert_items(item=tb1.item_code,table="Table No.1",event=doc.name)
+				
 		if doc.event_items:
 			for tb2 in doc.event_items:
-				all_item.append(tb2.item_code)
-		#if doc.events_product:
-		#	for tb3 in doc.events_product:
-		#		all_item.append(tb3.item_code)
-		all_items=list(set(all_item))
-		for im in all_items:
-			imgs=[]
-			print(im,'im')
-			img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"  ORDER BY creation  limit 1 """.format(im),as_dict=1)
-			if len(img_file)!=0:
-				for m in  img_file:
-					imgs.append(m['file_url'])
+				insert_items(item=tb2.item_code,table="Table No.2",event=doc.name)
 
+		insert_event_imes(event=doc.name)
+		delete_item_from_event(event=doc.name)
 
-			if imgs:
-				for img in imgs:
-					exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(doc.name,img),as_dict=1)
-					if len(exits_img)==0:
-						title=[]
-						dc={"doctype":"Image View","event":doc.name,"image":img,'item':im}
-						tab1=frappe.db.sql("""select parent from `tabEvent Item` where parent="{}" and item_code="{}"  """.format(doc.name,im),as_dict=1)
-						if len(tab1)!=0:
-							dc['events']="Table No.1"
+				
 
-						tab2=frappe.db.sql("""select parent from `tabEvent Child 2` where parent="{}" and item_code="{}"  """.format(doc.name,im),as_dict=1)
-						if len(tab2)!=0:
-							dc['events']="Table No.2"
-						ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(im),as_dict=1)
-
-						if len(ip)!=0:
-							dc['item_price']=math.ceil(ip[0]['price_list_rate'])
-							title.append(str(math.ceil(ip[0]['price_list_rate'])))
-						if title:
-							#title.append(im)
-							title.append(str(u'\u20B9'))
-							tit=''.join(map(str, title))
-							#dc['item_name']=tit
-							qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(im),as_dict=1)
-							if len(qty)!=0:
-								if qty[0]['qty']!=None:
-									dc['item_name']=tit+"-"+"("+"Stock:"+str(int(qty[0]['qty']))+")"
-								else:
-									dc['item_name']=tit+"Stock:0"
-							else:
-								dc['item_name']=tit+"-"+"("+"Stock:"+str(1)+")"
-
-
-						idc=frappe.get_doc(dc)
-						idc.insert()
-		ev=frappe.db.sql("""select item from `tabImage View` where event="{}" """.format(doc.name),as_dict=1)
-		eitem=[]
-		for g in ev:eitem.append(g['item'])
-		for s in  eitem:
-			if s  not in all_items:
-				frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item="{}"  """.format(s))
-				frappe.db.commit()
-
+				
+		
 @frappe.whitelist()
 def  images_fetch_events_cs(name=None):
-	if name!=None:
-		all_item=[]
-		#all_item.append(name)
-		events=frappe.get_doc("Events",name)
-		if events.event_item:
-			for tb1 in   events.event_item:
-				all_item.append(tb1.item_code)
-		if events.event_items:
-			for tb2 in events.event_items:
-				all_item.append(tb2.item_code)
-		#if events.events_product:
-		#	for tb3 in events.events_product:
-		#		all_item.append(tb3.item_code)
-
-		all_items=list(set(all_item))
-		for im in all_items:
-			imgs=[]
-			img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"  ORDER BY creation  limit 1 """.format(im),as_dict=1)
-			if len(img_file)!=0:
-				for m in  img_file:
-					imgs.append(m['file_url'])
-
-			if imgs:
-				for img in imgs:
-					exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(name,img),as_dict=1)
-					if len(exits_img)==0:
-						title=[]
-						dc={"doctype":"Image View","event":name,"image":img,'item':im}
-						tab1=frappe.db.sql("""select parent from `tabEvent Item` where parent="{}" and item_code="{}"  """.format(name,im),as_dict=1)
-						if len(tab1)!=0:
-							dc['events']="Table No.1"
-
-						tab2=frappe.db.sql("""select parent from `tabEvent Child 2` where parent="{}" and item_code="{}"  """.format(name,im),as_dict=1)
-						if len(tab2)!=0:
-							dc['events']="Table No.2"
-
-						ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(im),as_dict=1)
-						if len(ip)!=0:
-							dc['item_price']=math.ceil(ip[0]['price_list_rate'])
-							title.append(math.ceil(ip[0]['price_list_rate']))
-						if title:
-							title.append(str(u'\u20B9'))
-							tit=''.join(map(str, title))
-							#dc['item_name']=tit
-							qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(im),as_dict=1)
-							if len(qty)!=0:
-								if qty[0]['qty']!=None:
-									dc['item_name']=tit+"-"+"("+"Stock:"+str(int(qty[0]['qty']))+")"
-								else:
-									dc['item_name']=tit+"Stock:0"
-							else:
-                                                            dc['item_name']=tit+"-"+"("+"Stock:"+str(1)+")"
-
-						idc=frappe.get_doc(dc)
-						idc.insert()
+	if not name:
+		return
+	doc=frappe.get_doc("Events",name)
+	if not doc.get("__islocal"):
+		all_images=[]
+		if doc.event_item:
+			for tb1 in   doc.event_item:
+				insert_items(item=tb1.item_code,table="Table No.1",event=doc.name)
+				
+		if doc.event_items:
+			for tb2 in doc.event_items:
+				insert_items(item=tb2.item_code,table="Table No.2",event=doc.name)
 
 
+		insert_event_imes(event=doc.name)
+		delete_item_from_event(event=doc.name)
 
-		ev=frappe.db.sql("""select item from `tabImage View` where event="{}" """.format(name),as_dict=1)
-		eitem=[]
-		for g in ev:eitem.append(g['item'])
-		for s in  eitem:
-			if s  not in all_items:
-				frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item="{}"  """.format(s))
-				frappe.db.commit()
-
-
+	
 
 
 
@@ -254,6 +156,121 @@ def set_values_tb(items=None,values=None):
 
 @frappe.whitelist()
 def delete_from_events(doc,method):
-	frappe.db.sql("""DELETE from `tabEvent Item` where item_code="{}" and parenttype="Events" """.format(doc.item))
-	frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code="{}" and parenttype="Events" """.format(doc.item))
-	frappe.db.commit()
+	if doc.event:
+		ev=frappe.get_doc("Events",doc.event)
+		if ev.workflow_state!="Approved" and ev.docstatus!=1:
+			frappe.db.sql("""DELETE from `tabEvent Item` where item_code="{}" and parenttype="Events" """.format(doc.item))
+			frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code="{}" and parenttype="Events" """.format(doc.item))
+			frappe.db.commit()
+
+
+@frappe.whitelist()
+def insert_items(item=None,table=None,event=None):
+	img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"  ORDER BY creation  limit 1 """.format(item),as_dict=1)
+	if len(img_file)!=0:
+		for m in  img_file:
+			img_dict={}
+			img_dict['doctype']="Image View"
+			img_dict['item']=item
+			img_dict['event']=event
+			img_dict['events']=table
+			img_dict['image']=m['file_url']
+			img_dict['item_name']=get_stock_prices(item)
+			imv=frappe.get_doc(img_dict)
+			exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(event,m['file_url']),as_dict=1)
+			if len(exits_img)==0:
+				imv.insert()
+					
+
+
+@frappe.whitelist()
+def get_stock_prices(item=None):
+	if item:
+		title=[]
+		ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(item),as_dict=1)
+		if len(ip)!=0:
+			title.append(str(math.ceil(ip[0]['price_list_rate'])))
+			if title:
+				title.append(str(u'\u20B9'))
+				tit=''.join(map(str, title))
+				qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item),as_dict=1)
+				if len(qty)!=0:
+					if qty[0]['qty']!=None:
+						return tit+"-"+"("+"Stock:"+str(int(qty[0]['qty']))+")"			
+					else:
+						return tit+"-"+"("+"Stock:"+"0"+")"
+				else:
+					return tit+"-"+"("+"Stock:"+"0"+")"
+		else:
+			return "0"+str(u'\u20B9')+"-"+"("+"Stock:"+"0"+")"
+
+
+
+
+@frappe.whitelist()
+def delete_item_from_event(event=None):
+	if not event:
+		return
+
+	doc=frappe.get_doc("Events",event)
+	all_item=[]
+	if doc:
+		if doc.event_item:
+			for tb1 in   doc.event_item:
+				all_item.append(tb1.item_code)
+		if doc.event_items:
+			for tb2 in doc.event_items:
+				all_item.append(tb2.item_code)
+
+
+
+	ev=frappe.db.sql("""select item from `tabImage View` where event="{}" """.format(event),as_dict=1)
+	eitem=[]
+	for g in ev:eitem.append(g['item'])
+	for s in  eitem:
+		if s  not in all_item:
+			frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item="{}"  """.format(s))
+			frappe.db.commit()
+
+	event_image=[]
+	img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"   """.format(event),as_dict=1)
+	if len(img_file)!=0:
+		for q in  img_file:event_image.append(q['file_url'])
+
+	image_viw_img=[]
+	img_file_v=frappe.db.sql("""select image from `tabImage View` where event="{}" and item is null   """.format(event),as_dict=1)
+	if len(img_file_v)!=0:
+		for j in  img_file_v:image_viw_img.append(j['image'])
+	#print(event_image,'qas')
+	#print(image_viw_img,'image_viw_img')
+	if len(image_viw_img)!=0:
+		for l in image_viw_img:
+			if l not in event_image:
+				#print('pppppppppppppppppppppp',l)
+				frappe.db.sql(""" DELETE FROM `tabImage View` WHERE image="{}"  and item is null  """.format(l))
+				frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def insert_event_imes(event=None):
+	if not event:
+		return
+	img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"   """.format(event),as_dict=1)
+	if len(img_file)!=0:
+		for a in  img_file:
+			img_dict={}
+			img_dict['doctype']="Image View"
+			img_dict['event']=event
+			img_dict['image']=a['file_url']
+			imv=frappe.get_doc(img_dict)
+			#print(img_dict,1222222)
+			exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(event,a['file_url']),as_dict=1)
+			if len(exits_img)==0:
+				#print('2222222222222')
+				imv.insert()
+
+
+
+
+
