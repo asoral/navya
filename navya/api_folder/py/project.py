@@ -394,6 +394,7 @@ def fetch_attribute(att=None):
 #dialog silvit project
 @frappe.whitelist()
 def create_variant_add_silvit(doc,method):
+	#frappe.throw('aaa')
 
 	if doc.get("__islocal"):
 		return
@@ -412,12 +413,13 @@ def create_variant_add_silvit(doc,method):
 		old=set(old)
 		new=set(new)
 		new_list=list(new-old)
+		print(new_list,22222222)
 		if new_list:
 			doc=frappe.get_doc('Project',doc.name)
 			template_dict=[]
 			variant_dict=[]
-			p_name=doc.project_name.split(" ")
 			for i in new_list:
+				p_name=doc.project_name.split(" ")
 				get_no=frappe.db.sql(""" select silhouette_no from `tabSilhouette`  where name="{}" """.format(i),as_dict=1)
 				p_name.insert(1,"-"+get_no[0]['silhouette_no'])
 				project_name_doc=" ".join(p_name)
@@ -426,8 +428,8 @@ def create_variant_add_silvit(doc,method):
 					'item_code':project_name_doc+"-"+i,
 					'item_group':"Template",
 					"has_variants":1,
-                    			"project":doc.name,
-                    			"is_sub_contracted_item":1,
+                    "project":doc.name,
+                    "is_sub_contracted_item":1,
 					"automate":1,
 			})
 
@@ -439,7 +441,7 @@ def create_variant_add_silvit(doc,method):
 						row.project_name=doc.name
 				item.insert()
 				if item:
-					template_dict.append({"item_code":item.name,"qty":1,"uom":"Meter","rate":1})
+					#template_dict.append({"item_code":item.name,"qty":1,"uom":"Meter","rate":1})
 					multiple_variant={}
 
 
