@@ -339,6 +339,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 			frappe.logger("my").debug(f"pppminea {items}")
 			pro.set('project_attribute',[])
 			pro.set('project_item',[])
+			pro.set('project_enabled',[])
 			for i in  items:
 				if i['has_variants']==1 and i['variant_of']==None:
 					frappe.logger("my").debug(f"pppminea 22")
@@ -492,7 +493,7 @@ def  copy_attribute_child(doc,method):
 @frappe.whitelist()
 def enabled_items(doc,method):
 	if doc.item_code and doc.variant_of:
-		d={'doctype':"Item","kit_item":1,"project":doc.project,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"project":doc.project,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
 		n=frappe.get_doc(d)
 		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(doc.item_code),as_dict=1)
 		if len(e)==0:

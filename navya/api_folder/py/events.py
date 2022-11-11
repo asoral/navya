@@ -158,7 +158,7 @@ def set_values_tb(items=None,values=None):
 def delete_from_events(doc,method):
 	if doc.event:
 		ev=frappe.get_doc("Events",doc.event)
-		if ev.workflow_state!="Approved" and ev.docstatus!=1:
+		if ev.docstatus==1:
 			frappe.db.sql("""DELETE from `tabEvent Item` where item_code="{}" and parenttype="Events" """.format(doc.item))
 			frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code="{}" and parenttype="Events" """.format(doc.item))
 			frappe.db.commit()

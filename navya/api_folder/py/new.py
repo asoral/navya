@@ -55,13 +55,13 @@ def create_itemee():
 
 @frappe.whitelist()
 def delete_multi(start,end):
-	r=frappe.db.sql("""select item_code from `tabItem` where kit_item=0 and has_variants=0 and variant_of not in ('-125SS17.13',"-128SS17.17-M-PEB-SLK-HHE")  """,as_dict=1)
+	r=frappe.db.sql("""select item_code from `tabItem` where project="Proj-1472"  """,as_dict=1)
 	ws=[]
 	for mn in r:ws.append(mn['item_code'])
 	qa=ws[int(start):int(end)]
 
 	for t in qa:
-		if t not in ["-128SS17.17-M-PEB-SLK-HHE","-243 P-366 SS18DBPP02.1","-125SS17.13-TL-XL-LINN","-125SS17.13","-02-001-BLA","-125SS17.13-BGE-XL-LINN","-125SS17.13-BLU-S-LINN"]:
+		if t not in ['a']:
 			if  frappe.db.exists("Item",t):
 				print(t,4455)
 				doc=frappe.get_doc("Item",t)
@@ -79,7 +79,7 @@ def delete_multi(start,end):
 				for ik in sdf:
 					row=doc.append("attributes", {})
 					row.attribute=ik
-				doc.save()
+				doc.save(ignore_permissions=True)
 				frappe.db.commit()
 
 
