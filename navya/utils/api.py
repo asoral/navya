@@ -4,6 +4,7 @@ from frappe.utils import time_diff_in_hours
 from frappe.utils import today
 from frappe.utils import now
 from frappe import _, scrub
+from frappe.utils import get_url
 
 
 #fetch images from project to salees order
@@ -359,7 +360,7 @@ def check_to_time(doc,method):
 	to_time_now=now()
 	for time in doc.time_logs:
 		if time.to_time==None:
-			frappe.throw("ToDatetime is missing")
+			frappe.throw("टेबल के अंदर TO Time फील्ड है,ये फील्ड खाली नहीं होनी  चाहिए। पहले इसको भरना है,टेबल ओपन करो,तो टाइम फील्ड को click कर के निचे,Today का बटन दिखाई देगा ,नीला रंग का ,उस पे करते ही ,ये फील्ड भर  जाएगी |,तब Timesheet होगा .submit.")
 			time.set("to_time",to_time_now)
 		#else:
 		#	frappe.throw("Missing To Time")
@@ -464,13 +465,15 @@ def rename_job_card_emp(doc,method):
 @frappe.whitelist()
 def timesheet_validate_doc(doc,method):
 	from frappe import utils
-	if doc.employee and doc.start_date==utils.today():
-		#from frappe import utils
-		ts_draft=frappe.get_all('Timesheet', filters ={'employee':doc.employee,'docstatus':0,"start_date":utils.today()},fields = ['name'])
-		frappe.logger("my").debug(f"pppppppppwwwpppppphpours {ts_draft}")
-		frappe.logger("my").debug(f"pppppppppwwwpppppphpours {utils.today()}")
+	domain_erp=get_url()
+	if doc.employee:
+		ts_draft=frappe.get_all('Timesheet', filters ={'employee':doc.employee,'docstatus':0},fields = ['name'])
+
+
 		if len(ts_draft)!=0 and doc.without_source==0:
-			frappe.throw("Timesheet already in Draft")
+			hyper=domain_erp+"/app/timesheet/{}".format(ts_draft[0]['name'])
+			msg="आपकी Timesheet पहले से Draft मैं है .<a href='{}'>{}</a> पहले इसको बंद करो ".format(hyper,ts_draft[0]['name'])
+			frappe.throw(msg)
 
 @frappe.whitelist()
 def create_planner_work(doc,method):

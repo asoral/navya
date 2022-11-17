@@ -52,7 +52,7 @@ def item_required_ts(doc,method):
 
 	tk_item=frappe.db.sql("""select name from `tabTask` where name="{}" and without_item=1 or item is null  """.format(doc.task),as_dict=1)
 	if not doc.item and doc.without_source==0 and len(tk_item)==0:
-		frappe.throw("Item is required")
+		frappe.throw("आइटम नहीं है आपके Timesheet में।")
 
 
 
