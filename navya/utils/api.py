@@ -472,8 +472,10 @@ def timesheet_validate_doc(doc,method):
 
 		if len(ts_draft)!=0 and doc.without_source==0:
 			hyper=domain_erp+"/app/timesheet/{}".format(ts_draft[0]['name'])
-			msg="आपकी Timesheet पहले से Draft मैं है .<a href='{}'>{}</a> पहले इसको बंद करो ".format(hyper,ts_draft[0]['name'])
-			frappe.throw(msg)
+			msg="आपकी Timesheet पहले से Draft मैं है .<a href='{}'>{}</a> पहले इसको बंद करो..".format(hyper,ts_draft[0]['name'])
+			msg_1="\n<h2> ये Step फॉलो करो </h2>"
+			msg_2=msg_1+"<ol><li>लिंक पे click करो </li><li>Timesheet sheets वाला टेबल खोलो |</li>To time वाली फील्ड पे click करो ,तो आपके सामने एक बॉक्स खुलेगा ,निचे की साइड,वह निचे आपको एक `Today` वाला बटन दिखेगा उसपे click करो,अब submit कर दो।  </li></ol>"
+			frappe.throw(msg+"\n"+msg_2)
 
 @frappe.whitelist()
 def create_planner_work(doc,method):
