@@ -62,3 +62,12 @@ def create_item_price(doc,method):
 			ip.insert()
 			ip.db_set("workflow_state","Approved",update_modified=False)
 			#frappe.db.commit()
+
+
+
+
+@frappe.whitelist(allow_guest=True)
+def change_group(doc,method):
+	if doc.variant_of:
+		doc.set('item_group',"Sample")
+		doc.update()

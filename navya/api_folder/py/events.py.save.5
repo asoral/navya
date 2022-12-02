@@ -1,0 +1,336 @@
+import  frappe
+import math
+import json
+
+
+@frappe.whitelist()
+def  images_fetch_events(doc,method):
+	if not doc.get("__islocal"):
+		all_images=[]
+		if doc.event_item:
+			for tb1 in   doc.event_item:
+				insert_items(item=tb1.item_code,table="Table No.1",event=doc.name)
+				
+		if doc.event_items:
+			for tb2 in doc.event_items:
+				insert_items(item=tb2.item_code,table="Table No.2",event=doc.name)
+
+		insert_event_imes(event=doc.name)
+		delete_item_from_event(event=doc.name)
+
+
+@frappe.whitelist()
+def  images_fetch_events_cs(name=None):
+	if not name:
+		return
+	doc=frappe.get_doc("Events",name)
+	if not doc.get("__islocal"):
+		all_images=[]
+		if doc.event_item:
+			for tb1 in   doc.event_item:
+				insert_items(item=tb1.item_code,table="Table No.1",event=doc.name)
+				
+		if doc.event_items:
+			for tb2 in doc.event_items:
+				insert_items(item=tb2.item_code,table="Table No.2",event=doc.name)
+
+
+		insert_event_imes(event=doc.name)
+		delete_item_from_event(event=doc.name)
+
+	
+
+
+
+
+@frappe.whitelist()
+def fetch_qty_price(names=None):
+	if names:
+		names=json.loads(names)
+		data=[]
+		for i in names:
+			d={}
+			d['item_code']=i
+			doc=frappe.get_doc("Item",i)
+			qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(i),as_dict=1)
+			ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(i),as_dict=1)
+			if len(qty)!=0:
+				d['qty']=qty[0]['qty']
+			else:
+				d['qty']=1
+			if len(ip)!=0:
+				d['rate']=ip[0]['price_list_rate']
+
+			d['item_name']=doc.item_name
+			data.append(d)
+		return data
+
+
+@frappe.whitelist()
+def ssset_values_tb(items=None,values=None):
+	if items and values:
+		items=json.loads(items)
+		values=json.loads(values)
+		event=frappe.get_doc("Learns",values.get('learns'))
+		if values.get('table')=="Sample":
+			for i in items:
+				row = event.append("event_item", {})
+				row.item_code=i['name']
+				qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(i),as_dict=1)
+				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(i),as_dict=1)
+				if len(qty)!=0:
+					row.qty=qty[0]['qty']
+				else:
+					d['qty']=1
+				if len(ip)!=0:
+					row.rate=ip[0]['price_list_rate']
+				doc_item=frappe.get_doc("Item",i)
+				row.item_name=doc_item.item_name
+
+				event.save()
+		if values.get('table')=="Ready Stock":
+			for i in items:
+				row = event.append("event_items", {})
+				row.item_code=i['name']
+				qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(i),as_dict=1)
+				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(i),as_dict=1)
+				if len(qty)!=0:
+					row.qty=qty[0]['qty']
+				else:
+					d['qty']=1
+
+
+@frappe.whitelist()
+def set_values_tb(items=None,values=None):
+
+	if items and values:
+		items=json.loads(items)
+		values=json.loads(values)
+		event=frappe.get_doc("Events",values.get('event_name'))
+		if values.get('table_name')=="Sample":
+			for i in items:
+				tb_exits=frappe.db.sql("""select parent from `tabEvent Item` where item_code="{}" """.format(i))
+				if  len(tb_exits)==0:
+					row = event.append("event_item", {})
+					row.item_code=i['name']
+					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(i['name']),as_dict=1)
+					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(i['name']),as_dict=1)
+					if len(qty)!=0:
+						row.qty=qty[0]['qty']
+					else:
+						d['qty']=1
+					if len(ip)!=0:
+						row.rate=ip[0]['price_list_rate']
+					else:
+						row.rate=0
+					doc_item=frappe.get_doc("Item",i['name'])
+					row.item_name=doc_item.item_name
+					event.save()
+
+		if values.get('table_name')=="Ready Stock":
+			for i in items:
+				tb_exits=frappe.db.sql("""select parent from `tabEvent Child 2` where item_code="{}" """.format(i))
+				if  len(tb_exits)==0:
+					row = event.append("event_items", {})
+					row.item_code=i['name']
+					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(i['name']),as_dict=1)
+					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(i['name']),as_dict=1)
+					if len(qty)!=0:
+						row.qty=qty[0]['qty']
+					else:
+						d['qty']=1
+					if len(ip)!=0:
+						row.rate=ip[0]['price_list_rate']
+					else:
+						row.rate=0
+					doc_item=frappe.get_doc("Item",i['name'])
+					row.item_name=doc_item.item_name
+					event.save()
+
+
+
+
+
+@frappe.whitelist()
+def delete_from_events(doc,method):
+	if doc.event:
+		ev=frappe.get_doc("Events",doc.event)
+		if ev.docstatus==1 and doc.image:
+			frappe.db.sql("""DELETE from `tabEvent Item` where item_code="{}" and parenttype="Events" """.format(doc.item))
+			frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code="{}" and parenttype="Events" """.format(doc.item))
+			frappe.db.commit()
+
+
+@frappe.whitelist()
+def insert_items(item=None,table=None,event=None):
+	img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"  ORDER BY creation  limit 1 """.format(item),as_dict=1)
+	if len(img_file)!=0:
+		for m in  img_file:
+			img_dict={}
+			img_dict['doctype']="Image View"
+			img_dict['item']=item
+			img_dict['event']=event
+			img_dict['events']=table
+			img_dict['image']=m['file_url']
+			img_dict['item_name']=get_stock_prices(item)
+			imv=frappe.get_doc(img_dict)
+			exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(event,m['file_url']),as_dict=1)
+			if len(exits_img)==0:
+				exits_img_none=frappe.db.sql("""select name from `tabImage View` where image is null and event="{}" and item="{}" """.format(event,item),as_dict=1)
+				if len(exits_img_none)!=0:
+					imgs_doc=frappe.get_doc("Image View",exits_img_none[0]['name'])
+					imgs_doc.delete()
+				imv.insert()
+
+	else:
+		img_dict={}
+		img_dict['doctype']="Image View"
+		img_dict['event']=event
+		img_dict['events']=table
+		img_dict['item']=item
+		img_dict['item_name']=get_stock_prices(item)
+		imv=frappe.get_doc(img_dict)
+		exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item="{}" """.format(event,item),as_dict=1)
+		if len(exits_img)==0:
+			imv.insert()
+
+
+@frappe.whitelist()
+def get_stock_prices(item=None):
+	if item:
+		title=[]
+		ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(item),as_dict=1)
+		if len(ip)!=0:
+			title.append(str(math.ceil(ip[0]['price_list_rate'])))
+			if title:
+				title.append(str(u'\u20B9'))
+				tit=''.join(map(str, title))
+				qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item),as_dict=1)
+				if len(qty)!=0:
+					if qty[0]['qty']!=None:
+						return tit+"-"+"("+"Stock:"+str(int(qty[0]['qty']))+")"			
+					else:
+						return tit+"-"+"("+"Stock:"+"0"+")"
+				else:
+					return tit+"-"+"("+"Stock:"+"0"+")"
+		else:
+			return "0"+str(u'\u20B9')+"-"+"("+"Stock:"+"0"+")"
+
+
+
+
+@frappe.whitelist()
+def delete_item_from_event(event=None):
+	if not event:
+		return
+
+	doc=frappe.get_doc("Events",event)
+	all_item=[]
+	if doc:
+		if doc.event_item:
+			for tb1 in   doc.event_item:
+				all_item.append(tb1.item_code)
+		if doc.event_items:
+			for tb2 in doc.event_items:
+				all_item.append(tb2.item_code)
+
+
+
+	ev=frappe.db.sql("""select item from `tabImage View` where event="{}" """.format(event),as_dict=1)
+	eitem=[]
+	for g in ev:eitem.append(g['item'])
+	for s in  eitem:
+		if s  not in all_item:
+			frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item="{}"  """.format(s))
+			frappe.db.commit()
+
+	event_image=[]
+	img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"   """.format(event),as_dict=1)
+	if len(img_file)!=0:
+		for q in  img_file:event_image.append(q['file_url'])
+
+	image_viw_img=[]
+	img_file_v=frappe.db.sql("""select image from `tabImage View` where event="{}" and item is null   """.format(event),as_dict=1)
+	if len(img_file_v)!=0:
+		for j in  img_file_v:image_viw_img.append(j['image'])
+	#print(event_image,'qas')
+	#print(image_viw_img,'image_viw_img')
+	if len(image_viw_img)!=0:
+		for l in image_viw_img:
+			if l not in event_image:
+				#print('pppppppppppppppppppppp',l)
+				frappe.db.sql(""" DELETE FROM `tabImage View` WHERE image="{}"  and item is null  """.format(l))
+				frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def insert_event_imes(event=None):
+	if not event:
+		return
+	img_file=frappe.db.sql("""select file_url from `tabFile` where attached_to_name="{}"   """.format(event),as_dict=1)
+	if len(img_file)!=0:
+		for a in  img_file:
+			img_dict={}
+			img_dict['doctype']="Image View"
+			img_dict['event']=event
+			img_dict['image']=a['file_url']
+			imv=frappe.get_doc(img_dict)
+			#print(img_dict,1222222)
+			exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(event,a['file_url']),as_dict=1)
+			if len(exits_img)==0:
+				#print('2222222222222')
+				imv.insert()
+
+
+
+@frappe.whitelist()
+def  remove_duplicate(doc,method):
+	if  doc.event_item:
+		duplicate_sample=[]
+		added_item=[]
+		for i in doc.event_item:
+			if i.item_code not in  added_item:
+				added_item.append(i.item_code)
+			else:
+				duplicate_sample.append(i.item_code)
+
+		if duplicate_sample and added_item:
+			doc.event_item=[]
+			for item in added_item:
+				itemdocs=frappe.get_doc('Item',item)
+				row = doc.append("event_item", {})
+				row.item_code=item
+
+	if  doc.event_items:
+		duplicate_sample=[]
+		added_item=[]
+		for i in doc.event_items:
+			if i.item_code not in  added_item:
+				added_item.append(i.item_code)
+			else:
+				duplicate_sample.append(i.item_code)
+		if duplicate_sample and added_item:
+			doc.event_items=[]
+			for item in added_item:
+				row = doc.append("event_items", {})
+				row.item_code=item
+
+
+	if  doc.events_product:
+		duplicate_sample=[]
+		added_item=[]
+		for i in doc.events_product:
+			if i.item_code not in  added_item:
+				added_item.append(i.item_code)
+			else:
+				duplicate_sample.append(i.item_code)
+		if duplicate_sample and added_item:
+			doc.events_product=[]
+			for item in added_item:
+				row = doc.append("events_product", {})
+				row.item_code=item
+
+
+
+

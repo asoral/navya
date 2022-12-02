@@ -459,7 +459,8 @@ def submit_task_from_tk(doc,method):
 @frappe.whitelist()
 def rename_job_card_emp(doc,method):
 	if len(doc.employee)!=0:
-		doc.set("employeee",doc.employee[0].employee)
+		if doc.employee[0].employee!=None and doc.employee[0].employee!="None":
+			doc.set("employees",doc.employee[0].employee)
 
 
 @frappe.whitelist()

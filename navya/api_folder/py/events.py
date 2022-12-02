@@ -18,10 +18,7 @@ def  images_fetch_events(doc,method):
 		insert_event_imes(event=doc.name)
 		delete_item_from_event(event=doc.name)
 
-				
 
-				
-		
 @frappe.whitelist()
 def  images_fetch_events_cs(name=None):
 	if not name:
@@ -158,7 +155,7 @@ def set_values_tb(items=None,values=None):
 def delete_from_events(doc,method):
 	if doc.event:
 		ev=frappe.get_doc("Events",doc.event)
-		if ev.docstatus==1:
+		if ev.docstatus==0 and doc.image:
 			frappe.db.sql("""DELETE from `tabEvent Item` where item_code="{}" and parenttype="Events" """.format(doc.item))
 			frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code="{}" and parenttype="Events" """.format(doc.item))
 			frappe.db.commit()
@@ -179,8 +176,23 @@ def insert_items(item=None,table=None,event=None):
 			imv=frappe.get_doc(img_dict)
 			exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and image="{}" """.format(event,m['file_url']),as_dict=1)
 			if len(exits_img)==0:
+				exits_img_none=frappe.db.sql("""select name from `tabImage View` where image is null and event="{}" and item="{}" """.format(event,item),as_dict=1)
+				if len(exits_img_none)!=0:
+					imgs_doc=frappe.get_doc("Image View",exits_img_none[0]['name'])
+					imgs_doc.delete()
 				imv.insert()
-					
+
+	else:
+		img_dict={}
+		img_dict['doctype']="Image View"
+		img_dict['event']=event
+		img_dict['events']=table
+		img_dict['item']=item
+		img_dict['item_name']=get_stock_prices(item)
+		imv=frappe.get_doc(img_dict)
+		exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item="{}" """.format(event,item),as_dict=1)
+		if len(exits_img)==0:
+			imv.insert()
 
 
 @frappe.whitelist()
@@ -272,5 +284,94 @@ def insert_event_imes(event=None):
 
 
 
+@frappe.whitelist()
+def remove_duplicate(name=None):
+	if name==None:
+		return
+	doc=frappe.get_doc("Events",name)
+	from navya.utils.utils import fetch_qty
+	from navya.utils.utils import fetch_item_price
+	old_table_1=doc.event_item
+	old_table_2=doc.event_items
+	old_table_3=doc.events_product
+	if  doc.event_item:
+		duplicate_sample=[]
+		added_item=[]
+		for i in doc.event_item:
+			if i.item_code not in  added_item:
+				added_item.append(i.item_code)
+			else:
+				duplicate_sample.append(i.item_code)
+
+		if added_item:
+			doc.event_item=[]
+			for item in added_item:
+				docitem=frappe.get_doc("Item",item)
+				if docitem.item_group=="Sample":
+					row = doc.append("event_item", {})
+					row.item_code=item
+					row.item_name=docitem.item_name
+					row.image=docitem.image
+					row.qty=fetch_qty(item)
+					row.rate=fetch_item_price(item)
+					for   x  in old_table_1:
+						if x.item_code==item:
+							row.qty_sent=x.qty_sent
+							row.event_price=x.event_price
+							row.rack_no=x.rack_no
+							row.source_warehouse=x.source_warehouse
+
+	if  doc.event_items:
+		duplicate_sample=[]
+		added_item=[]
+		for i in doc.event_items:
+			if i.item_code not in  added_item:
+				added_item.append(i.item_code)
+			else:
+				duplicate_sample.append(i.item_code)
+		if added_item:
+			doc.event_items=[]
+			for item in added_item:
+				docitem=frappe.get_doc("Item",item)
+				if docitem.item_group=="Ready Stock":
+					row = doc.append("event_items", {})
+					row.item_code=item
+					row.item_name=docitem.item_name
+					row.qty=fetch_qty(item)
+					row.rate=fetch_item_price(item)
+					row.image=docitem.image
+					for   x  in old_table_2:
+						if x.item_code==item:
+							row.qty_sent=x.qty_sent
+							row.event_price=x.event_price
+							row.bag_no=x.bag_no
+							row.source_warehouse=x.source_warehouse
+
+
+	if  doc.events_product:
+		duplicate_sample=[]
+		added_item=[]
+		for i in doc.events_product:
+			if i.item_code not in  added_item:
+				added_item.append(i.item_code)
+			else:
+				duplicate_sample.append(i.item_code)
+		if duplicate_sample and added_item:
+			doc.events_product=[]
+			for item in added_item:
+				docitem=frappe.get_doc("Item",item)
+				if docitem.item_group=="Products":
+					row = doc.append("events_product", {})
+					row.item_code=item
+					row.item_name=docitem.item_name
+					row.qty=fetch_qty(item)
+					row.rate=fetch_item_price(item)
+					row.image=docitem.image
+					for   x  in old_table_3:
+						if x.item_code==item:
+							row.bag_no=x.bag_no
+							row.source_warehouse=x.source_warehouse
+
+	doc.save()
 
 
