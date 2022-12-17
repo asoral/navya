@@ -1,13 +1,14 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:developer_forum_subject",
+ "autoname": "naming_series:",
  "creation": "2021-11-15 16:26:34.598260",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "section_break_1",
+  "naming_series",
   "developer_forum_subject",
   "priority",
   "doctypes",
@@ -218,15 +219,22 @@
    "label": "Issue type",
    "options": "\nBug\nNew development\nNotification\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import",
    "reqd": 1
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "naming_series",
+   "options": "DFRM-.YYYY.-"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-10-08 13:02:50.874322",
+ "modified": "2022-11-14 19:36:23.206675",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {

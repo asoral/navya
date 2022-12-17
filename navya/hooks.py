@@ -156,7 +156,7 @@ doc_events = {
        # "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
         #"on_update":["navya.api_folder.py.job_card.craete_timesheet_jc"],
          "after_insert":["navya.utils.api.sheet_wise_pt_in_jc",'navya.api_folder.py.job_card.set_sequence_color'],
-          #"validate":["navya.utils.api.sheet_wise_pt_in_jc"],
+          "validate":["navya.utils.api.rename_job_card_emp"],
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
          "before_submit":["navya.api_folder.py.job_card.set_sequence_color","navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
         #"on_submit":["navya.api_folder.py.job_card.set_sequence_color"],
@@ -262,7 +262,7 @@ doc_events = {
                         "before_submit":["navya.api_folder.py.est.fetch_advance_in_esitmate"],
                     },
                 "Image View":{
-                    "after_delete":["navya.api_folder.py.events.delete_from_events"],
+                   "after_delete":["navya.api_folder.py.events.delete_from_events"],
 
                     },
 
@@ -329,7 +329,7 @@ scheduler_events = {
 override_whitelisted_methods = {
  	"frappe.desk.form.utils.utils.remove_attach": "navya.utils.utils.remove_attach",
         "erpnext.projects.doctype.task.task.make_timesheet":"navya.utils.timesheet.make_timesheet",
-       "frappe.desk.reportview.get":"navya.utils.custom_filters.get",
+       #"frappe.desk.reportview.get":"navya.utils.custom_filters.get",
        #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
        "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",
        # "erpnext.payroll.doctype.payroll_entry.payroll_entry.fill_employee_details":"navya.api_folder.py.enpe.fill_employee_details",

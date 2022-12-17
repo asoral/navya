@@ -236,7 +236,7 @@ def  wo_sequence_check_jc(doc,method):
 	else:
 		idx=op.index(doc.operation)-1
 		op_name=op[idx]
-		flag=frappe.db.sql(""" select parent from `tabWork Order Operation` where operation="{}" and completed_qty!=1 and parent="{}"  """.format(op_name,doc.work_order),as_dict=1)
+		flag=frappe.db.sql(""" select parent from `tabWork Order Operation` where operation="{}" and completed_qty=0 and parent="{}"  """.format(op_name,doc.work_order),as_dict=1)
 		if len(flag)!=0:
 			#mgs="{},पहले ये complete होगा ".format(op_name)
 			frappe.throw("पहले  {}  complete   होगा  ".format(op_name))
@@ -388,8 +388,8 @@ def set_item_group(doc,method):
 #emp name set in job card
 @frappe.whitelist()
 def emp_name_set(doc,method):
-	if doc.employeee:
-		emp=frappe.db.sql("""select employee_name from `tabEmployee` where name="{}"  """.format(doc.employeee),as_dict=1)
+	if doc.employees:
+		emp=frappe.db.sql("""select employee_name from `tabEmployee` where name="{}"  """.format(doc.employees),as_dict=1)
 		if len(emp)!=0:
 			doc.set("employee_name",emp[0]['employee_name'])
 

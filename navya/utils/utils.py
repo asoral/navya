@@ -52,11 +52,18 @@ def drawing_custom_attribute(doc,method):
 #fetch qty in  itme table
 @frappe.whitelist()
 def fetch_qty(item_code=None):
-	qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item_code),as_dict=1)
-	if len(qty)!=0:
-		return qty[0]['qty']
-	else:
-		return 0
+	if item_code:
+		qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item_code),as_dict=1)
+		if len(qty)!=0:
+			if qty[0]['qty']!=None:
+				return float(abs(qty[0]['qty']))
+
+
+	return  0.0
+			#else:
+			#	frappe.throw("Stock not available for this Item:-{}".format(item_code))
+		#else:
+			#frappe.throw("Stock Not Available for this Item:-{}".format(item_code))
 
 @frappe.whitelist()
 def update_measurements(items=None,customer=None,doctype=None,silhouette=None):
@@ -401,15 +408,20 @@ def auto_name_image_view(doc,method):
 
 @frappe.whitelist()
 def fetch_item_price(item_code=None):
-	d=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and item_code="{}" ORDER BY modified DESC """.format(item_code),as_dict=1)
-	if len(d)!=0:
-		return d[0]['price_list_rate']
-	else:
-		return 0.0
+	if item_code:
+		d=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and item_code="{}" ORDER BY modified DESC """.format(item_code),as_dict=1)
+		if len(d)!=0:
+			if d[0]['price_list_rate']!=None:
+				return d[0]['price_list_rate']
+			#else:
+			#	frappe.throw("Price Not available for this Item :-{}".format(item_code))
+		#else:
+		#	frappe.throw("Price Not available for this Item :-{}".format(item_code))
+		#	return 0.0
 
 
 
-
+	return 0.0
 
 @frappe.whitelist()
 def project_save_item(project=None,items=None,so=None):
@@ -466,6 +478,7 @@ def stock_from_events(source_name, target_doc=None):
                					"item_code":"item_code",
 						"qty":"qty",
 						"uom":"uom",
+						"rate":"items_price",
                                                 "source_warehouse":"s_warehouse"
 				}
             		},
@@ -475,6 +488,7 @@ def stock_from_events(source_name, target_doc=None):
 						"item_code":"item_code",
                                                 "qty":"qty",
                                                 "uom":"uom",
+						"rate":"items_price",
                                                 "source_warehouse":"s_warehouse"
 
            		 }

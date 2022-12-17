@@ -44,19 +44,11 @@ def get_job_details(start, end, filters=None):
 			subject_data.append(d.get(field))
 
 		color = event_color.get(d.status)
-		if d.color:
-			job_card_data = {
-				"from_time":today(),
-				"to_time":today(),
-				"name": d.name,
-				"subject":d.subject,
-			}
-		else:
-			job_card_data = {
-				"from_time": d.from_time,
-				"to_time": d.to_time,
-				"name": d.name,
-				"subject":d.subject,
+		job_card_data = {
+			"from_time": d.from_time,
+			"to_time": d.to_time,
+			"name": d.name,
+			"subject":d.subject,
 		}
 		if not d.color:
 			job_card_data['color']=color if color else "#89bcde"

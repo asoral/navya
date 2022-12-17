@@ -12,3 +12,9 @@ def auto_name_wo(doc,method):
 	if not doc.production_plan and doc.project:
 		doc.name = make_autoname(doc.project +"/"+ ".####")
 
+
+@frappe.whitelist()
+def update_delivery_date_jc(name=None,dn=None):
+	if name and dn:
+		frappe.db.sql("""update `tabJob Card` set delivery_date="{}" where work_order="{}" and docstatus=0  """.format(dn,name))
+		frappe.db.commit()

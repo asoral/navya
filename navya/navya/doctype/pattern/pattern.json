@@ -38,7 +38,6 @@
   "lft",
   "rgt",
   "location",
-  "custodian",
   "section_break_28",
   "patterns",
   "sizes_section_section",
@@ -231,12 +230,6 @@
    "ignore_user_permissions": 1,
    "label": "Patterns",
    "options": "Child Patterns"
-  },
-  {
-   "fieldname": "custodian",
-   "fieldtype": "Link",
-   "label": "Custodian",
-   "options": "Employee"
   },
   {
    "fieldname": "location",
@@ -451,7 +444,7 @@
   }
  ],
  "max_attachments": 7,
- "modified": "2022-09-19 11:31:28.325650",
+ "modified": "2022-11-23 19:23:10.741374",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
