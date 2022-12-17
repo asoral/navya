@@ -229,7 +229,7 @@ doc_events = {
                 },
                "Customer":{
 		    "before_insert":["navya.api_folder.py.customer.set_silvit_cus"],
-		    #"on_update":"navya.utils.custom.automate_customer_contact",
+		    "on_update":"navya.utils.custom.automate_customer_contact",
                 },
                "Training Program":{
                        "after_insert":"navya.utils.custom.create_warehouse_events",
