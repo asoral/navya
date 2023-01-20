@@ -61,3 +61,13 @@ def pattern_required_bom(doc,method):
 	if doc.pattern_not_required==0:
 		if not doc.default_pattern:
 			frappe.throw("Pattern is Required")
+			
+			
+@frappe.whitelist()
+def set_pattern_links(doc,method):
+	if doc.default_pattern:
+		pattern_doc=frappe.get_doc("Pattern",doc.default_pattern)
+		#pattern_doc.set("bom",doc.name)
+		pattern_doc.db_set("bom",doc.name, update_modified=False)
+		#pattern_doc.save(ignore_permissions=True)
+

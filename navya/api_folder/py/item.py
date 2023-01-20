@@ -1,5 +1,8 @@
 import frappe
-import json
+import json 
+import re 
+import random
+from frappe.model.naming import make_autoname
 from erpnext.controllers.item_variant import (create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant,
 			copy_attributes_to_variant,make_variant_item_code)
 
@@ -7,31 +10,6 @@ from erpnext.controllers.item_variant import (create_multiple_variants,generate_
 
 
 
-@frappe.whitelist()
-def create_variant(item, args):
-	frappe.throw("testing")
-	if isinstance(args, string_types):
-		args = json.loads(args)
-
-	template = frappe.get_doc("Item", item)
-	variant = frappe.new_doc("Item")
-	variant.variant_based_on = "Item Attribute"
-	if template.automate==1:
-		if frappe.db.exists("Item Group","Sample"):
-			variant.item_group="Sample"
-		else:
-			frappe.throw("Item Group Sample not exists")
-	variant_attributes = []
-
-	for d in template.attributes:
-		variant_attributes.append({"attribute": d.attribute, "attribute_value": args.get(d.attribute)})
-
-	variant.set("attributes", variant_attributes)
-	copy_attributes_to_variant(template, variant)
-	make_variant_item_code(template.item_code, template.item_name, variant)
-	
-
-	return variant
 
 
 
@@ -68,6 +46,124 @@ def create_item_price(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def change_group(doc,method):
+	return
 	if doc.variant_of:
 		doc.set('item_group',"Sample")
 		doc.update()
+
+
+
+frappe.whitelist(allow_guest=True)
+def price_update_variant(doc,method):
+	if doc.item_code:
+		template=frappe.db.sql("""select item_code from `tabItem` where has_variants=1 and item_code="{}" """.format(doc.item_code),as_dict=1)
+		if template:
+			get_variant=frappe.db.sql("""select name from `tabItem Price`   where item_code in (select item_code from `tabItem` where variant_of="{}" and has_variants=0 ) """.format(doc.item_code),as_dict=1)
+			if get_variant:
+				for j in get_variant:
+					doc_price=frappe.get_doc("Item Price",j['name'])
+					doc_price.db_set("price_list_rate",doc.price_list_rate, update_modified=False)
+
+
+@frappe.whitelist()
+def create_variant_project(item, args):
+
+	print(item,"111122222222222ssssssssssssss")
+	
+	items=json.loads(item)
+	for item in items:
+		if isinstance(args, str):
+			args = json.loads(args)
+
+		template = frappe.get_doc("Item", item)
+		variant = frappe.new_doc("Item")
+		variant.variant_based_on = "Item Attribute"
+		variant_attributes = []
+		added_atributes=[]
+
+		for d in template.attributes:
+			if d.attribute not in added_atributes:
+				variant_attributes.append({"attribute": d.attribute, "attribute_value": args.get(d.attribute)})
+				added_atributes.append(d.attribute)
+
+		variant.set("attributes", variant_attributes)
+		copy_attributes_to_variant(template, variant)
+		make_variant_item_code(template.item_code, template.item_name, variant)
+		variant.save(ignore_permissions=True)
+
+
+
+@frappe.whitelist()
+def remove_duplicate(doc,metod):
+	if doc.variant_of:
+		c=[]
+		u=[]
+		a=[]
+		uoms_doc=doc.uoms
+		doc.uoms=[]
+
+		item_defaults_doc=doc.item_defaults
+		doc.item_defaults=[]
+		attributes_doc=doc.attributes
+		doc.attributes=[]
+		for i in uoms_doc:
+			if i.uom not in u:
+				row=doc.append("uoms",{})
+				row.uom=i.uom
+				row.conversion_factor=i.conversion_factor
+				u.append(i.uom)
+		for i in item_defaults_doc:
+			if i.company not in c:
+				row=doc.append("item_defaults",{})
+				row.company=i.company
+				row.default_warehouse=i.default_warehouse
+				c.append(i.company)
+		if doc.variant_of:
+			for i in attributes_doc:
+				if i.attribute not in a:
+					row=doc.append("attributes",{})
+					row.attribute=i.attribute
+					row.attribute_value=i.attribute_value
+					a.append(i.attribute)
+
+
+
+@frappe.whitelist()
+def make_price_doc(doc,metod):
+
+	get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.item_code),as_dict=1)
+	if  not get_variant_price and  doc.variant_of:
+		get_price=frappe.db.sql("""select name from `tabItem Price` where item_code="{}" """.format(doc.variant_of),as_dict=1)
+		if get_price:
+			price_doc=frappe.get_doc("Item Price",get_price[0]['name'])
+			child_doc= frappe.get_doc({
+				'doctype': 'Item Price',
+				'item_code':doc.item_code,
+				"price_list":price_doc.price_list,
+				"price_list_rate":price_doc.price_list_rate,
+				
+				})
+			child_doc.insert()
+			child_doc.db_set("workflow_state","Approved", update_modified=False)
+			
+		# else:
+		# 	frappe.throw("Please First Make Price For this Template:-{}".format(doc.variant_of))
+
+
+
+
+
+@frappe.whitelist()
+def item_auto_name(doc,method):
+	n = random.randint(0,500)  
+	if doc.project:
+		doc_project=frappe.get_doc("Project",doc.project)
+		get_no=re.findall(r'\d+',doc_project.project_name)
+		if len(get_no)!=0:
+			doc.name = make_autoname(str(get_no[0]) +"-" + ".#####")
+		else:
+			doc.name = make_autoname(str(n) + "-" + ".#####")
+	else:
+		doc.name = make_autoname(str(n) + "-" + ".#####")
+
+

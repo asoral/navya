@@ -503,7 +503,7 @@ frappe.ui.form.on("Project", "validate", function(frm) {
 
 
 
-        		        var list_abbr=['Size','Colour','Fabric','Handwork','Custom']
+        		        var list_abbr=['Size','Colour','Fabric','Handwork','Item Group','Print']
 				        for (let i = 0; i < list_abbr.length; i++){
 				               // if(list_abbr[i] in r.message){
 				                     var child_add = cur_frm.add_child("project_item_attribute");
@@ -699,9 +699,11 @@ frappe.ui.form.on("Project Silhoutte", "silhoutte", function(frm,cdt,cdn) {
 
 frappe.ui.form.on("Project", "setup", function(frm,cdt,cdn) {
         console.log('setup')
-        cur_frm.set_value('attribute_text',undefined)
-        cur_frm.set_value('silhoutte_text',undefined)
-      // cur_frm.save()
+		if(cur_frm.doc.__unsaved){
+       		 cur_frm.set_value('attribute_text',undefined)
+       		 cur_frm.set_value('silhoutte_text',undefined)
+      		//cur_frm.save()
+		}
 })
 
 
@@ -768,11 +770,16 @@ function create_second_time_item(frm)	{
 frappe.ui.form.on('Project', {
                 refresh(frm) {
                      if(cur_frm.doc.__islocal===undefined){
+						var q=cur_frm.get_selected()
+						var pt=q["project_attribute"]
+						console.log(pt,44444444444444444)
+						
                             cur_frm.add_custom_button(__('make MR'),
                         function() {
                                 frappe.model.open_mapped_doc({
                                             method:"navya.api_folder.py.api.project_to_mr",
-                                        frm:cur_frm
+                                        frm:cur_frm,
+										names_items:pt,
                                     })
                                 }, __("Make"));
 
@@ -803,11 +810,15 @@ frappe.ui.form.on('Project', {
             if(cur_frm.doc.__islocal==undefined){
 
 
-			cur_frm.add_custom_button(__('One Variant'),
+			cur_frm.add_custom_button(__('Make Variant'),
 							function() {
 				//-------------------
 				var tb_item=[]
 				var q=cur_frm.get_selected()
+				var pt=q["project_item"]
+				console.log(q,"rowwwww")
+				var tem=[]
+				
 				if (jQuery.isEmptyObject(q)==true){
 				    frappe.throw("Please select any template 1")
 				}
@@ -816,11 +827,12 @@ frappe.ui.form.on('Project', {
 				if(q.project_item==undefined){
 				    frappe.throw("Please select any template 2")
 				}
-                var tb_name=q.project_item[0]
+                
 
-                for(var i=0;i< frm.doc.project_item.length;i++){
+                for(var i=0;i<frm.doc.project_item.length;i++){
             			var row = frm.doc.project_item[i];
-            			if(row.name==tb_name){
+						console.log(row.idx,"hello")
+            			if(pt.includes(row.name)){
             					tb_item.push(row.item_code)
             			}
 
@@ -833,6 +845,7 @@ frappe.ui.form.on('Project', {
 
 
 		var fields = []
+		console.log(tb_item,'pardeep99999999')
 
 		for(var i=0;i< frm.doc.project_item_attribute.length;i++){
 
@@ -879,44 +892,46 @@ frappe.ui.form.on('Project', {
 
 		d.set_primary_action(__('Create'), function() {
 			var args = d.get_values();
+			console.log(tb_item,'22222222eeeeeeeeeee')
 			if(!args) return;
-			frappe.call({
-				method: "erpnext.controllers.item_variant.get_variant",
-				btn: d.get_primary_btn(),
-				args: {
-					"template":tb_item[0],
-					"args": d.get_values()
-				},
-				callback: function(r) {
-					// returns variant item
-					if (r.message) {
-						var variant = r.message;
-						frappe.msgprint_dialog = frappe.msgprint(__("Item Variant {0} already exists with same attributes",
-							[repl('<a href="/app/item/%(item_encoded)s" class="strong variant-click">%(item)s</a>', {
-								item_encoded: encodeURIComponent(variant),
-								item: variant
-							})]
-						));
-						frappe.msgprint_dialog.hide_on_page_refresh = true;
-						frappe.msgprint_dialog.$wrapper.find(".variant-click").on("click", function() {
-							d.hide();
-						});
-					} else {
-						d.hide();
+			// frappe.call({
+			// 	method: "erpnext.controllers.item_variant.get_variant",
+			// 	btn: d.get_primary_btn(),
+			// 	args: {
+			// 		"template":tb_item[0],
+			// 		"args": d.get_values()
+			// 	},
+			// 	callback: function(r) {
+			// 		// returns variant item
+			// 		if (r.message) {
+			// 			var variant = r.message;
+			// 			frappe.msgprint_dialog = frappe.msgprint(__("Item Variant {0} already exists with same attributes",
+			// 				[repl('<a href="/app/item/%(item_encoded)s" class="strong variant-click">%(item)s</a>', {
+			// 					item_encoded: encodeURIComponent(variant),
+			// 					item: variant
+			// 				})]
+			// 			));
+			// 			frappe.msgprint_dialog.hide_on_page_refresh = true;
+			// 			frappe.msgprint_dialog.$wrapper.find(".variant-click").on("click", function() {
+			// 				d.hide();
+			// 			});
+			// 		} else {
+					d.hide();
+						console.log(d.get_values(),tb_item,'9999')
 						frappe.call({
-							method: "erpnext.controllers.item_variant.create_variant",
+							method: "navya.api_folder.py.item.create_variant_project",
 							args: {
-								"item":tb_item[0],
+								"item":tb_item,
 								"args": d.get_values()
 							},
 							callback: function(r) {
-								var doclist = frappe.model.sync(r.message);
-								frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
+								//var doclist = frappe.model.sync(r.message);
+								//frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
 							}
 						});
-					}
-				}
-			});
+					//}
+				//}
+			//});
 		});
 
 		d.show();

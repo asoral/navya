@@ -1,4 +1,8 @@
 import frappe
+import json
+import random
+from navya.api_folder.py.large import large_data
+import re
 
 
 
@@ -20,3 +24,193 @@ def pattern_fetch_images():
 
 				docs.save()
 				frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def old_item_price_linking():
+	"""item price fetch template to variant"""
+	prices=frappe.db.sql("""select name,item_code,price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code in (select item_code from `tabItem` where has_variants=1) ORDER BY modified DESC """,as_dict=1)
+	print(prices,22)
+	for i in prices:
+		d={'doctype':"Item Price"}
+		d['price_list']="Selling"
+		d['price_list_rate']=i['price_list_rate']
+		d['custom']=1
+		d['workflow_state']="Approved"
+		var=frappe.db.sql("""select item_code from `tabItem` where has_variants=0 and variant_of="{}" """.format(i['item_code']),as_dict=1)
+		if len(var)!=0:
+			for j in var:
+				p=frappe.db.sql("""select item_code from `tabItem Price` where item_code="{}"   """.format(j['item_code']),as_dict=1)
+				if len(p)==0:
+					d['item_code']=j['item_code']
+					if frappe.db.exists("Item",j['item_code']):
+						doc=frappe.get_doc(d)
+						print(j['item_code'],'411111111')
+						doc.insert()
+						frappe.db.commit()
+
+
+
+
+@frappe.whitelist()
+def number_make_contact():
+	alls=frappe.db.sql("""select name,customer_mobile_no from `tabCustomer` where customer_mobile_no is not null """,as_dict=1)
+	for i in alls:
+		n=frappe.db.sql("""select name from `tabContact Phone` where phone="{}" """.format(i['customer_mobile_no']),as_dict=1)
+		if len(n)==0 and len(i['customer_mobile_no'])>8:
+			d={}
+			d['doctype']="Contact"
+			d['first_name']=i['name']
+			dc=frappe.get_doc(d)
+			row = dc.append("phone_nos", {})
+			row.phone=i['customer_mobile_no']
+			row.is_whatsapp_number=1
+			row.is_primary_mobile_no=1
+			dc.insert()
+			frappe.db.commit()
+
+
+@frappe.whitelist()
+def custom_logs(data=None):
+	if data:
+		data=json.dumps(data)
+		user=frappe.session.user
+		d={}
+		d['doctype']="Custom Logs"
+		d['codes']=data
+		custom=frappe.get_doc(d)
+		custom.insert()
+
+
+
+@frappe.whitelist()
+def remove_duplicate_attribute():
+	#get_items=frappe.db.sql("""select item_code from `tabItem` where has_variants=0 and variant_of is not null  """,as_dict=1)
+	get_items=frappe.db.sql("""select item_code from `tabItem` where has_variants=1   """,as_dict=1)
+	added_attributes=[]
+	#get_items=[{"item_code":"1472 -62 Paisley -Coll-Hoodie set"}]
+	for i in get_items:
+		print(i['item_code'])
+		if i['item_code'] not in ["0587SS18DBPP02.1-TUR-M-CHA\\"]:
+			if frappe.db.exists("Item",i['item_code']) and i['item_code'] not in ["0587SS18DBPP02.1-TUR-M-CHA\\"]:
+				dup=[]
+				flag=[]
+				doc_item=frappe.get_doc("Item",i['item_code'])
+				doc_as_dict=doc_item.as_dict()
+				doc_item.uoms=[]
+				doc_item.attributes=[]
+				doc_item.item_defaults=[]
+				for m in doc_as_dict.attributes:
+					if m['attribute'] not in dup:
+						row=doc_item.append("attributes",{})
+						row.attribute=m['attribute']
+						row.attribute_value=m['attribute_value']
+						dup.append(m['attribute'])
+					else:
+						flag.append('aa')
+				if flag:
+					doc_item.save(ignore_permissions=True)
+					frappe.db.commit()
+
+					
+@frappe.whitelist()
+def contact_import():
+	data=large_data()
+	df=0
+	count=0
+	for i in data:
+		df +=1
+		if type(i)==dict:
+			keyss=list(i.keys())
+			values=list(i.values())
+			name=[]
+			phones=[]
+			last=[]
+			if "Mobile Phone" in keyss:
+				p=str(i["Mobile Phone"])
+				p_1="".join(re.findall(r'\d+', p))
+				if p_1:
+					phones.append(p_1)
+			if "First Name" in keyss:
+				name.append(i["First Name"])
+			if "Last Name" in keyss:
+				last.append(i["Last Name"])
+			if "Home Phone" in keyss:
+				h=str(i["Home Phone"])
+				h_1="".join(re.findall(r'\d+', h))
+				if h_1:
+					phones.append(h_1)
+			if "Business Phone" in keyss:
+				b=str(i["Business Phone"])
+				b_1="".join(re.findall(r'\d+', b))
+				print(b_1)
+				if b_1:
+					phones.append(b_1)
+			
+			
+			
+			
+				
+				
+			
+				
+			dicts={"doctype":"Contact"}
+			print(phones,"phones","167")
+			print(dicts,'168')
+			print(name,"firstnname")
+			print(last,"lastname")
+			if phones:
+				if last:
+					dicts['last_name']=last[0]	
+					
+				if name:
+					res1 = "".join(re.split("[^a-zA-Z]*",str(name[0])))
+					if res1.strip():
+						dicts['first_name']=res1
+					else:
+						dicts['first_name']=str(phones[0])
+
+				else:
+					dicts['first_name']=str(phones[0])
+					
+					
+				dicts['custom']=1
+				print(dicts,1832222222)
+				sl=frappe.db.sql("""select name from `tabContact` where first_name="{}" """.format(dicts['first_name']),as_dict=1)
+				if not frappe.db.exists("Contact",dicts['first_name']) and len(sl)==0:
+					doc=frappe.get_doc(dicts)
+					cheks=[]
+					count=0
+					phoness=list(set(phones))
+					print(phoness,'phonesss')
+					per=[]
+					print(doc.as_dict(),192)
+					no=[]
+					for k in phoness:
+						count +=1
+						phst=[]
+						if len(k)==10:
+							phst.append("91"+str(k))
+						
+						if len(k)==12:
+							phst.append(str(k))
+						if phst:
+							pk=phst[0]
+							d={}
+							d['phone']=pk
+							per.append(d)
+							print(pk,"pk")
+							cheks.append('99')
+							if pk not in no:
+								row= doc.append("phone_nos",{})
+								row.phone=pk
+								no.append(str(pk))
+					#doc.phon_nos=[{"phone":"343546565656"}]
+					sd=doc.as_dict()
+					print(sd,"sd215")	
+					print(dicts,'dicts')
+					doc.insert()
+					frappe.db.commit()
+	print(df,22)
+	print(count,11)

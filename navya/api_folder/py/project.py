@@ -24,12 +24,6 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 					frappe.logger("my").debug(f"checkt {tb['attribute_values']}")
 					if tb['attribute_values']!=None:
 						tb_row_values=tb['attribute_values'].split(",")
-						#av_one=[]
-						#for t in tb_row_values:
-						#	av= frappe.db.sql(""" select parent from `tabItem Variant Attribute` where attribute_value="{}" and project="{}"   """.format(t,doc_name),as_dict=1)
-						#	if len(av)==0:
-						#		av_one.append(t)
-						#if len(av_one)!=0:
 						multiple_dicts[tb['attribute']]=tb_row_values
 
 		frappe.logger("my").debug(f"yuhs788 {sil}")
@@ -65,12 +59,12 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 						project_name_doc=" ".join(p_name)
 						item = frappe.get_doc({
 							'doctype': 'Item',
-							'item_code':project_name_doc+"-"+pslvit,
+							'item_item':project_name_doc+"-"+pslvit,
 							'item_group':"Template",
 							"has_variants":1,
-		                        		"project":doc.name,
-                                                        "automate":1,
-		                        		"is_sub_contracted_item":1,
+							"project":doc.name,
+							"automate":1,
+							"is_sub_contracted_item":1,
 						})
 
 						#for  item_attribute in doc.project_item_attribute :
@@ -84,15 +78,9 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 							#frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
 										row.attribute=tb['attribute']
 										row.project=doc.name
-
+						print(item,81)
+						return
 						item.insert()
-						#template_dict.append({"item_code":item.name,"qty":1,"uom":"Nos","rate":1})
-						#comment here
-						#multiple_variant={}
-						#for i in doc.project_item_attribute:
-						#	if i.attribute in silvit_att:
-						#		multiple_variant[i.attribute]=i.attribute_values.split(',')
-
 						parent=item.name
 						m_str=json.dumps(multiple_dicts)
 						if parent:
@@ -125,13 +113,7 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 				if i not in remove_duplicate_att:
 					att_to_add.append(i)
 
-			frappe.logger("my").debug(f"att_to_add.... {att_to_add}")
-			frappe.logger("my").debug(f"silvit_atss.... {silvit_att}")
-			frappe.logger("my").debug(f"duplicate55555 {remove_duplicate_att}")
-			frappe.logger("my").debug(f"valued duplicate.... {remove_duplicate_values}")
-			frappe.logger("my").debug(f"ulile values88.... {multiple_dicts}")
-			#for m in multiple_dicts:
-
+			
 
 			if len(att_to_add)!=0:
 				for j in doc.project_item:
@@ -148,7 +130,7 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 
 
 
-
+			print(133,'wwwwwwwwww')
 			frappe.logger("my").debug(f"ulile values88.... {multiple_dicts}")
 			if multiple_dicts:
 				for f in doc.project_item:
@@ -179,8 +161,8 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 							'item_code':project_name_doc+"-"+pslvit,
 							'item_group':"Template",
 							"has_variants":1,
-		                        		"project":doc.name,
-                                                        "automate":1
+		                    "project":doc.name,
+                            "automate":1
 						})
 
 						#for  item_attribute in doc.project_item_attribute :
@@ -198,6 +180,8 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 							#frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
 							#row.attribute=i.attribute
 							#row.project=doc.name
+						print(item,183)
+						return
 						item.insert()
 						#template_dict.append({"item_code":item.name,"qty":1,"uom":"Nos","rate":1})
 						multiple_variant={}
@@ -233,7 +217,7 @@ def make_kit(name=None):
 						{"attribute":"kit","attribute_value":"Fabrik with Print and Mchine Emb and Hand work"}]
 					kits=["K1","K2","K3"]
 					for i in len(kits):
-						dics['item_code']=i.item_code+"-"+kits[i]
+						dics['item_name']=i.item_code+"-"+kits[i]
 						dics['project']=name
 						dics['variant_of']=item_doc.variant_of
 						dics['attributes']=[atts[i]]
@@ -245,7 +229,7 @@ def make_kit(name=None):
 						{"attribute":"kit","attribute_value":"Fabrik with block print"}]
 					kits=["K2","K1"]
 					for i in len(kits):
-						dics['item_code']=i.item_code+"-"+kits[i]
+						dics['item_name']=i.item_code+"-"+kits[i]
 						dics['project']=name
 						dics['variant_of']=item_doc.variant_of
 						dics['attributes']=[atts[i]]
@@ -350,10 +334,6 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 					row.rate=1
 
 				elif  i['has_variants']==0 and i['variant_of']!=None:
-					itdoc=frappe.get_doc('Item',i['name'])
-					if itdoc.item_group!="Sample":
-						itdoc.set('item_group','Sample')
-					itdoc.save()
 					frappe.logger("my").debug(f"pppminea11 ")
 					row = pro.append('project_attribute', {})
 					row.item_code=i['name']
@@ -440,6 +420,8 @@ def create_variant_add_silvit(doc,method):
 						frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
 						row.attribute=item_attribute.attribute
 						row.project_name=doc.name
+
+				
 				item.insert()
 				if item:
 					#template_dict.append({"item_code":item.name,"qty":1,"uom":"Meter","rate":1})
@@ -493,11 +475,35 @@ def  copy_attribute_child(doc,method):
 @frappe.whitelist()
 def enabled_items(doc,method):
 	if doc.item_code and doc.variant_of:
-		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"project":doc.project,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
 		n=frappe.get_doc(d)
 		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(doc.item_code),as_dict=1)
 		if len(e)==0:
 			n.insert()
+			if n.kit_for:
+				doc_kit=frappe.get_doc("Item",n.kit_for)
+				frappe.log_error(doc_kit.project,"kit_forss")
+				n.db_set("project",doc_kit.project, update_modified=False)
+
+
+@frappe.whitelist()
+def add_attributes_temp(doc,method):
+	old_doc=doc.get_doc_before_save()
+	if old_doc!=None and doc.project_item_attribute!=None:
+		if old_doc.project_item_attribute!=None:
+			if len(old_doc.project_item_attribute)!=len(doc.project_item_attribute):
+				for  item_attribute in  doc.project_item_attribute:
+				
+					for item in doc.project_item:
+						get_data=frappe.db.sql("""select parent from `tabItem Variant Attribute` where attribute="{}" and parenttype="Item" and parent="{}"  """.format(item_attribute.attribute,item.item_code),as_dict=1)
+						if len(get_data)==0:
+
+							item_doc=frappe.get_doc("Item",item.item_code)
+							row=item_doc.append('attributes', {})
+							frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
+							row.attribute=item_attribute.attribute
+							item_doc.save(ignore_permissions=True)
+
 
 
 

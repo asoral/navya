@@ -8,10 +8,10 @@
  "engine": "InnoDB",
  "field_order": [
   "section_break_1",
-  "naming_series",
   "developer_forum_subject",
-  "priority",
   "doctypes",
+  "priority",
+  "naming_series",
   "posting_date",
   "estimate_time",
   "is_approved",
@@ -37,7 +37,7 @@
   "developer_images",
   "amended_from",
   "resolved_by_all_section",
-  "solution_table",
+  "final",
   "signature"
  ],
  "fields": [
@@ -49,6 +49,7 @@
    "fieldname": "developer_forum_subject",
    "fieldtype": "Data",
    "label": "Subject",
+   "reqd": 1,
    "unique": 1
   },
   {
@@ -177,6 +178,7 @@
    "options": "This Section Only for Developer\n\n................................................."
   },
   {
+   "bold": 1,
    "fieldname": "doctypes",
    "fieldtype": "Link",
    "in_filter": 1,
@@ -201,12 +203,6 @@
    "label": "Resolved by all"
   },
   {
-   "fieldname": "solution_table",
-   "fieldtype": "Table",
-   "label": "Solution Table",
-   "options": "Solution Table"
-  },
-  {
    "fieldname": "signature",
    "fieldtype": "Signature",
    "label": "Signature"
@@ -217,7 +213,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Issue type",
-   "options": "\nBug\nNew development\nNotification\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import",
+   "options": "\nBug\nNew development\nNotification\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import\nCustom Field\nDashboard\nfunctional",
    "reqd": 1
   },
   {
@@ -226,11 +222,17 @@
    "hidden": 1,
    "label": "naming_series",
    "options": "DFRM-.YYYY.-"
+  },
+  {
+   "bold": 1,
+   "fieldname": "final",
+   "fieldtype": "Text",
+   "label": "Final Solution"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-11-14 19:36:23.206675",
+ "modified": "2023-01-13 11:36:22.653357",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",
@@ -253,6 +255,7 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
+ "title_field": "developer_forum_subject",
  "track_changes": 1,
  "track_seen": 1,
  "track_views": 1

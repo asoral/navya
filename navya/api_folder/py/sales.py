@@ -71,3 +71,22 @@ def set_so_link_item(doc,method):
 def advance_calculate(doc,method):
 	cal=(doc.total*50)/100
 	doc.set("advance_required",cal)
+
+
+
+@frappe.whitelist()
+def price_not_changed(doc,method):
+	user=frappe.session.user
+	#old_docs=doc.get_doc_before_save()
+	items_list=[]
+	if not user in ['amita@navya.biz','Administrator']:
+		if doc.items:
+			for i in doc.items:
+				ip=frappe.db.sql("""select name from `tabItem Price` where price_list_rate={} and item_code="{}"   """.format(i.rate,i.item_code),as_dict=1)
+				if len(ip)==0:
+					items_list.append(i.item_code)
+					
+	if items_list:
+		split_msg=",".join(items_list)
+		msg="Item:-{}/Sorry Item Price are not matched for these Item".format(split_msg)
+		frappe.throw(msg)

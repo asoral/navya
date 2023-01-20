@@ -172,3 +172,33 @@ def get_job_details(start, end, filters=None):
 		events.append(job_card_data)
 
 	return events
+
+
+
+@frappe.whitelist()
+def set_record_po(doc,method):
+	if doc.jc_order:
+		if doc.items:
+			for i in doc.items:
+				i.db_set("sales_order",doc.jc_order, update_modified=False)
+	# if doc.so_customer:
+	# 	if frappe.db.exists("Customer",doc.so_customer):
+	# 		cus=frappe.get_doc("Customer",doc.so_customer)
+	# 		cus.db_set("purchase_order",doc.name, update_modified=False)
+
+
+#fetch from purchase order
+@frappe.whitelist()
+def fetch_jc_so(doc,method):
+	if doc.items:
+		po=doc.items[0].purchase_order
+		docpo=frappe.get_doc("Purchase Order",po)
+		if docpo.job_card:
+			doc.set("jc_no",docpo.job_card)
+		if docpo.so_customer:
+			doc.set("jc_customer",docpo.so_customer)
+		if docpo.jc_order and doc.doctype=="Purchase Invoice":
+			doc.set("jc_so",docpo.jc_order)
+		if docpo.jc_order and doc.doctype=="Purchase Receipt":
+			doc.set("jc_order",docpo.jc_order)
+

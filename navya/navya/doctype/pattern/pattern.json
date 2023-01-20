@@ -101,6 +101,7 @@
    "options": "Customer"
   },
   {
+   "allow_on_submit": 1,
    "depends_on": "eval:doc.type==\"External\"",
    "fieldname": "customer_order_number",
    "fieldtype": "Link",
@@ -444,7 +445,7 @@
   }
  ],
  "max_attachments": 7,
- "modified": "2022-11-23 19:23:10.741374",
+ "modified": "2022-12-24 17:18:11.858783",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

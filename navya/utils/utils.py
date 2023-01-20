@@ -7,6 +7,7 @@ from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
 from datetime import date
+from frappe.model.naming import make_autoname
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
 
 
@@ -160,14 +161,16 @@ def make_template_item(doc,method):
 			get_no=frappe.db.sql(""" select silhouette_no from `tabSilhouette`  where name="{}" """.format(pslvit.silhoutte),as_dict=1)
 			p_name.insert(1,"-"+get_no[0]['silhouette_no'])
 			project_name_doc=" ".join(p_name)
+			
+
 			if doc.project_name:
 				item = frappe.get_doc({
 					'doctype': 'Item',
 					'item_code':project_name_doc+"-"+pslvit.silhoutte,
 					'item_group':"Template",
 					"has_variants":1,
-                        		"project":doc.name,
-                        		"is_sub_contracted_item":1,
+					"project":doc.name,
+					"is_sub_contracted_item":1,
 					"automate":1,
 				})
 				for  item_attribute in  doc.project_item_attribute:

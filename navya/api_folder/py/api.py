@@ -5,6 +5,7 @@ from frappe import _, throw
 from erpnext.controllers.item_variant import  create_multiple_variants
 from  erpnext.selling.doctype.sales_order.sales_order import  make_work_orders
 from frappe.utils import getdate, add_days, add_years, cstr
+import re
 
 
 @frappe.whitelist()
@@ -146,6 +147,7 @@ def make_work_orders(items, sales_order, company, project=None):
 	'''Make Work Orders against the given Sales Order for the given `items`'''
 	items = json.loads(items).get('items')
 	out = []
+	item_list=[]
 	#calculate advance
 	so=frappe.get_doc("Sales Order",sales_order)
 	advance=int(so.advance_paid)
@@ -154,27 +156,34 @@ def make_work_orders(items, sales_order, company, project=None):
 	if advance<gt_percent:
 		frappe.throw("Advance is less then 40%")
 
+	doc_dict={'doctype':"Custom Logs"}
+	doc_dict['user']=frappe.session.user
+	doc_dict['codes']=json.dumps(items)
+	clogs=frappe.get_doc(doc_dict)
+	clogs.insert()
 	for i in items:
-		if not i.get("bom"):
-			frappe.throw(_("Please select BOM against item {0}").format(i.get("item_code")))
-		if not i.get("pending_qty"):
-			frappe.throw(_("Please select Qty against item {0}").format(i.get("item_code")))
+		if i['item_code'] not in item_list:
+			if not i.get("bom"):
+				frappe.throw(_("Please select BOM against item {0}").format(i.get("item_code")))
+			if not i.get("pending_qty"):
+				frappe.throw(_("Please select Qty against item {0}").format(i.get("item_code")))
 
-		work_order = frappe.get_doc(dict(
-			doctype='Work Order',
-			production_item=i['item_code'],
-			bom_no=i.get('bom'),
-			qty=i['pending_qty'],
-			company=company,
-			sales_order=sales_order,
-			sales_order_item=i['sales_order_item'],
-			project=project,
-			fg_warehouse=i['warehouse'],
-			description=i['description']
-		)).insert()
-		work_order.set_work_order_operations()
-		work_order.save()
-		out.append(work_order)
+			work_order = frappe.get_doc(dict(
+				doctype='Work Order',
+				production_item=i['item_code'],
+				bom_no=i.get('bom'),
+				qty=i['pending_qty'],
+				company=company,
+				sales_order=sales_order,
+				sales_order_item=i['sales_order_item'],
+				project=project,
+				fg_warehouse=i['warehouse'],
+				description=i['description']
+			)).insert()
+			work_order.set_work_order_operations()
+			work_order.save()
+			out.append(work_order)
+			item_list.append(i['item_code'])
 
 	return [p.name for p in out]
 
@@ -369,6 +378,7 @@ def timesheet_validate_project(doc,method):
 @frappe.whitelist()
 def set_item_group(doc,method):
 	if doc.variant_of:
+		return
 		tem=frappe.get_doc("Item",doc.variant_of)
 		if tem:
 			if tem.automate==1:
@@ -497,7 +507,7 @@ def ptrn_sheet3_approved(doc,method):
 
 
 @frappe.whitelist()
-def project_to_mr(source_name, target_doc=None):
+def project_to_mr(source_name, target_doc=None,names_items=None):
 	mr=frappe.get_doc("Project",source_name)
 	target_doc = get_mapped_doc("Project", source_name,
                 {"Project": {
@@ -511,17 +521,65 @@ def project_to_mr(source_name, target_doc=None):
 
 	}}, target_doc)
 
+	if not frappe.db.exists("Warehouse","New added rack  - NAVYA"):
+		frappe.throw("(New added rack  - NAVYA)Warehouse is not exists")
+
 	for i in mr.project_attribute:
-		target_doc.append(
-			"items",
+		if names_items:
+			if i.name in names_items:
 
-		{
-			"item_code":i.item_code,
-                        "warehouse":"New added rack  - NAVYA",
+				item_doc=frappe.get_doc("Item",i.item_code)
+				TAG_RE = re.compile(r'<[^>]+>')
+				des=TAG_RE.sub('',item_doc.description)
+				uom_list=[]
+				if item_doc.uoms:
+					uom_list.append(uoms[0].uom)
+				else:
+					uom_list.append('Nos')
 
-		},
 
-		)
+				target_doc.append(
+					"items",
+
+				{
+					"item_code":i.item_code,
+					"item_name":i.item_name,
+					"description":des,
+					"uom":uom_list[0],
+					"stock_uom":uom_list[0],
+					"qty":1,
+					"warehouse":"New added rack  - NAVYA",
+
+				},
+
+				)
+		else:
+				item_doc=frappe.get_doc("Item",i.item_code)
+				TAG_RE = re.compile(r'<[^>]+>')
+				des=TAG_RE.sub('',item_doc.description)
+				uom_list=[]
+				if item_doc.uoms:
+					uom_list.append(item_doc.uoms[0].uom)
+				else:
+					uom_list.append('Nos')
+
+
+				target_doc.append(
+					"items",
+
+				{
+					"item_code":i.item_code,
+					"item_name":i.item_name,
+					"description":des,
+					"uom":uom_list[0],
+					"stock_uom":uom_list[0],
+					"qty":1,
+					"warehouse":"New added rack  - NAVYA",
+
+				},
+
+				)
+		
 	return target_doc
 
 

@@ -313,6 +313,7 @@ def warehouse_set_in_se(doctype, txt,searchfield,start,page_len,filters):
 
 @frappe.whitelist(allow_guest=True)
 def automate_customer_contact(doc,method):
+	return
 	if doc.doctype!="Customer":
 		return 
 	conact_exists=frappe.db.sql("""select parent from `tabDynamic Link` where link_doctype="Customer" and link_name="{}" """.format(doc.customer_name),as_dict=1)

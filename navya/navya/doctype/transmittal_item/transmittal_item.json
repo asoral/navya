@@ -5,8 +5,10 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "drawing_id",
   "drawing_name",
   "drawing_file",
+  "task",
   "revision",
   "column_break_6",
   "format",
@@ -17,26 +19,36 @@
  ],
  "fields": [
   {
-   "fetch_from": "drawing_id.file",
-   "fieldname": "drawing_file",
-   "fieldtype": "Attach",
+   "fieldname": "drawing_id",
+   "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "File",
-   "read_only": 1
+   "in_standard_filter": 1,
+   "label": "Drawing Id",
+   "options": "Drawing"
   },
   {
-   "fetch_from": "drawing_id.drawing_name",
+   "fieldname": "drawing_file",
+   "fieldtype": "Attach",
+   "label": "Drawing File"
+  },
+  {
    "fieldname": "drawing_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Name",
-   "read_only": 1
+   "in_standard_filter": 1,
+   "label": "Drawing Name"
   },
   {
-   "fetch_from": "drawing_id.revision_no",
+   "fieldname": "task",
+   "fieldtype": "Link",
+   "label": "Task",
+   "options": "Task"
+  },
+  {
    "fieldname": "revision",
    "fieldtype": "Data",
    "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Revision"
   },
   {
@@ -53,14 +65,12 @@
   {
    "fieldname": "no_of_copies",
    "fieldtype": "Int",
-   "in_list_view": 1,
    "label": "No of Copies"
   },
   {
    "fieldname": "download_link",
    "fieldtype": "Long Text",
-   "label": "Download Link",
-   "read_only": 1
+   "label": "Download Link"
   },
   {
    "fieldname": "response_date",
@@ -77,7 +87,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2021-07-27 17:41:01.148230",
+ "modified": "2022-12-21 17:55:18.048485",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Transmittal Item",
@@ -85,5 +95,6 @@
  "permissions": [],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

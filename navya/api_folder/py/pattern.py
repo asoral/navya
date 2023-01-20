@@ -67,3 +67,31 @@ def pattern_not_Approved_sheets(doc,method):
 		sheet=",".join(sheets)
 		msg="sheet :-{} are not approved for this Item.".format(sheet)
 		frappe.throw(msg)
+
+
+
+@frappe.whitelist()
+def pattern_create_for_this(item="",variant_of=None):
+	if variant_of:
+		data=frappe.db.sql("""select name from `tabPattern` where docstatus=1 and item_code="{}"  """.format(variant_of),as_dict=1)
+		if data:
+			for i in data:
+				print('79')
+				ptt_doc=frappe.get_doc("Pattern",i.name)
+				pkl=frappe.db.sql("""select name from `tabPattern` where item_code="{}" and sheet_no={}  """.format(item,ptt_doc.sheet_no),as_dict=1)
+				if len(pkl)==0:
+					print(84)
+					dc={"doctype":"Pattern", "sheet_no":ptt_doc.sheet_no,"item_code":item,"item_type":"Variant","pattern_image":ptt_doc.pattern_image}
+					if ptt_doc.naming_series!=None:
+						dc['naming_series']=ptt_doc.naming_series
+						
+					if ptt_doc.project:
+						dc['project']=ptt_doc.project
+						
+					dc['patterns']=ptt_doc.patterns
+					dc['sizes']=ptt_doc.sizes
+					todo = frappe.get_doc(dc)
+					todo.insert()
+					frappe.db.commit()
+					
+		return frappe.msgprint("Pattern Sync successfully")

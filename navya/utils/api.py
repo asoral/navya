@@ -202,15 +202,16 @@ def make_item_price(doc,method):
 		frappe.logger().debug(f"make item price approved-------------")
 		op_flag=frappe.db.sql(""" select parent from `tabBOM Operation` where parent="{}" and operation="Hand Embroidery"  """.format(doc.name),as_dict=1)
 		if len(op_flag)!=0 and int(doc.total_cost)>10000:
-			cost_multiply=doc.total_cost*2.5
+			cost_multiply=doc.total_cost*float(doc.price_multiplier)
 		else:
-			cost_multiply=doc.total_cost*3
+			cost_multiply=doc.total_cost*float(doc.price_multiplier)
 
 		gst=(cost_multiply*12)/100
 		import math
-		gst_cost=math.ceil(gst+cost_multiply)
+		gst_cost=round(math.ceil(gst+cost_multiply),-2)
+		check_if_template=frappe.db.sql("""select name from `tabItem` where  item_code="{}" and has_variants=1  """.format(doc.item),as_dict=1)
 		price_exists=frappe.get_all('Item Price', filters ={'item_code':doc.item,'bom_name':doc.name},fields = ['name'])
-		if not price_exists:
+		if not price_exists and len(check_if_template)!=0:
 			frappe.logger().debug(f"price exists------------------")
 			make_item_price= frappe.get_doc({
 				'doctype': 'Item Price',
@@ -222,6 +223,21 @@ def make_item_price(doc,method):
 			})
 			make_item_price.insert()
 			make_item_price.db_set("workflow_state","Approved", update_modified=False)
+			get_all_child=frappe.db.sql("""select item_code from `tabItem` where has_variants=0 and variant_of="{}"  """.format(doc.item),as_dict=1)
+			if get_all_child and make_item_price.name:
+				for  ip in get_all_child:
+					prices=frappe.get_all('Item Price', filters ={'item_code':ip['item_code'],'bom_name':doc.name},fields = ['name'])
+					if not prices:
+						child_doc= frappe.get_doc({
+							'doctype': 'Item Price',
+							'item_code':ip['item_code'],
+							"price_list":"Selling",
+							"price_list_rate":gst_cost,
+							"bom_name":doc.name,
+						})
+						child_doc.insert()
+						child_doc.db_set("workflow_state","Approved", update_modified=False)
+
 
 
 
