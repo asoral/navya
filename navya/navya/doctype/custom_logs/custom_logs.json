@@ -43,6 +43,7 @@
    "options": "CP-.####"
   },
   {
+   "bold": 1,
    "fieldname": "role",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -91,7 +92,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-12-24 15:07:14.949270",
+ "modified": "2023-01-21 22:08:56.555389",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Custom Logs",

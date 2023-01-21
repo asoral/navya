@@ -1,0 +1,221 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2022-12-31 15:31:01.742464",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "posting",
+  "amended_from",
+  "form_name",
+  "reference_name",
+  "docu_img",
+  "column_break_6",
+  "purpose",
+  "form_type",
+  "project",
+  "issuer_tab",
+  "section_break_11",
+  "issued_from",
+  "issued_from_name",
+  "column_break_14",
+  "issued_to",
+  "issued_to_name",
+  "issued_to_source",
+  "customer",
+  "supplier",
+  "employee",
+  "documents_tab",
+  "document_record"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "naming_series",
+   "options": "Docs.-.####"
+  },
+  {
+   "default": "Today",
+   "fieldname": "posting",
+   "fieldtype": "Date",
+   "label": "Posting",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Document Record",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "form_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Form Name",
+   "options": "DocType"
+  },
+  {
+   "depends_on": "eval:doc.form_name",
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Name",
+   "options": "form_name"
+  },
+  {
+   "fieldname": "docu_img",
+   "fieldtype": "Attach Image",
+   "hidden": 1,
+   "label": "Docu Img",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Purpose",
+   "options": "Transmittal Purpose"
+  },
+  {
+   "fieldname": "form_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Form Type",
+   "options": "\nExternal\nInternal\nOutward\nInward"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
+  },
+  {
+   "fieldname": "issuer_tab",
+   "fieldtype": "Tab Break",
+   "label": "Issuer"
+  },
+  {
+   "fieldname": "section_break_11",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "issued_from",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Issued From",
+   "options": "User"
+  },
+  {
+   "fetch_from": "issued_from.full_name",
+   "fieldname": "issued_from_name",
+   "fieldtype": "Data",
+   "label": "Issued From Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_14",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issued_to",
+   "fieldtype": "Link",
+   "label": "Issued To",
+   "options": "User"
+  },
+  {
+   "fetch_from": "issued_to.full_name",
+   "fieldname": "issued_to_name",
+   "fieldtype": "Data",
+   "label": "Issued To Name"
+  },
+  {
+   "fieldname": "issued_to_source",
+   "fieldtype": "Select",
+   "label": "Issued To Source",
+   "options": "\nUser\nCustomer\nSupplier\nEmployee"
+  },
+  {
+   "depends_on": "eval:doc.issued_to_source==\"Customer\"",
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "depends_on": "eval:doc.issued_to_source==\"Supplier\"",
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier"
+  },
+  {
+   "depends_on": "eval:doc.issued_to_source==\"Employee\"",
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "bold": 1,
+   "fieldname": "documents_tab",
+   "fieldtype": "Tab Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "document_record",
+   "fieldtype": "Table",
+   "label": "Document Record",
+   "options": "Document Record File"
+  }
+ ],
+ "image_field": "docu_img",
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [
+  {
+   "link_doctype": "Project",
+   "link_fieldname": "document_record"
+  },
+  {
+   "link_doctype": "Purchase Order",
+   "link_fieldname": "document_record"
+  }
+ ],
+ "modified": "2023-01-21 22:07:47.067013",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Document Record",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_seen": 1,
+ "track_views": 1
+}

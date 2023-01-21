@@ -1,0 +1,111 @@
+{
+ "actions": [],
+ "creation": "2022-12-09 13:39:43.910172",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "qty",
+  "rate",
+  "qty_sent",
+  "event_price",
+  "rack_no",
+  "source_warehouse",
+  "image",
+  "image_view"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "QTY",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "fieldname": "rate",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Item Price",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "default": "1",
+   "fieldname": "qty_sent",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty Sent"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "fieldname": "event_price",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Event Price"
+  },
+  {
+   "fieldname": "rack_no",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Rack No"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "label": "Source Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fetch_from": "item_code.image",
+   "fieldname": "image",
+   "fieldtype": "Attach",
+   "label": "image"
+  },
+  {
+   "fieldname": "image_view",
+   "fieldtype": "Image",
+   "label": "image view",
+   "options": "image"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2023-01-21 22:09:11.082903",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Project Customise",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
