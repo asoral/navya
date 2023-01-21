@@ -1,5 +1,5 @@
 frappe.ui.form.on('Events', {
-	// refresh: function(frm) {
+	//  refresh: function(frm) {
 
 	// }
 	refresh: function(frm) {
