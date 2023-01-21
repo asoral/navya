@@ -136,7 +136,7 @@ doc_events = {
 		    "autoname":["navya.utils.api.so_project_name"],
             #"before_insert":"navya.utils.utils.make_template_item",
             "on_update":["navya.utils.api.fetch_images_so"],
-            "validate":["navya.api_folder.py.project.make_template_item_on_save","navya.api_folder.py.project.add_attributes_temp","navya.api_folder.py.task.create_copy_task_template","navya.api_folder.py.project.copy_attribute_child","navya.api_folder.py.project.create_variant_add_silvit"],
+            "validate":["navya.api_folder.py.project.add_attributes_temp","navya.api_folder.py.task.create_copy_task_template","navya.api_folder.py.project.copy_attribute_child","navya.api_folder.py.project.create_variant_add_silvit"],
             "after_insert":["navya.utils.custom.add_project_item","navya.utils.utils.make_template_item","navya.api_folder.py.project.changed_pro"],
 
 	},
@@ -162,12 +162,12 @@ doc_events = {
          "before_submit":["navya.api_folder.py.job_card.set_sequence_color","navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
         #"on_submit":["navya.api_folder.py.job_card.set_sequence_color"],
         "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc","navya.api_folder.py.api.emp_name_set","navya.api_folder.py.api.convert_into_extra_hrs"],
-            
+
 
             },
         "Employee":{
                 "before_insert": "navya.utils.utils.set_emp_id"
-    
+
             },
         "Work Order":{
                 #"autoname":['navya.api_folder.py.work_order.auto_name_wo'],
@@ -224,7 +224,7 @@ doc_events = {
                 },
             "Scheduled Planner":{
                    # "validate":["navya.utils.api.create_planner_work"],
-            
+
                     },
             "Attendance":{
                     "before_insert":["navya.utils.custom.attendence_status_update_ts_from_att"],
@@ -269,11 +269,11 @@ doc_events = {
                     },
                 "Item Price":{
                             "on_update":["navya.api_folder.py.item.price_update_variant"],
-                    
+
                         },
                 "Purchase Receipt":{
                         "after_insert":["navya.api_folder.py.job_card.fetch_jc_so"],
-    
+
                         },
 
                 "Purchase Invoice":{
@@ -302,7 +302,7 @@ scheduler_events = {
 # 	"monthly": [
 # 		"navya.tasks.monthly"
 # 	]
-        
+
         "cron":{
 
 		"35 19 * * *": [

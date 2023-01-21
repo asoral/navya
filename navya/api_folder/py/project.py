@@ -29,7 +29,7 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 		frappe.logger("my").debug(f"yuhs788 {sil}")
 		doc=frappe.get_doc("Project",doc_name)
 		frappe.logger("my").debug(f"multiple_dicts.. {multiple_dicts}")
-	 
+
 		if sil!=None and att!=None:
 			frappe.logger("my").debug(f"silverit and attribuet changes")
 			#silvit_list_fresh=[]
@@ -113,12 +113,12 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 				if i not in remove_duplicate_att:
 					att_to_add.append(i)
 
-			
+
 
 			if len(att_to_add)!=0:
 				for j in doc.project_item:
 					get_item=frappe.get_doc("Item",j.item_code)
-					check_b=frappe.db.sql("""select parent from `tabItem Variant Attribute` """) 
+					check_b=frappe.db.sql("""select parent from `tabItem Variant Attribute` """)
 					for k in att_to_add:
 						check_b=frappe.db.sql("""select parent from `tabItem Variant Attribute` where parent="{}" and attribute="{}"  """.format(j.item_code,k),as_dict=1)
 						if len(check_b)==0:
@@ -418,16 +418,20 @@ def create_variant_add_silvit(doc,method):
 					if e.attribute not in b:
 						if e.attribute:
 							b.append(e.attribute)
-							
-					
-				item.insert()
-				item.attributes=[]
+
+				print(item.as_json(),422)
+				print(b,423)
 				for qw in b:
 					row=item.append('attributes', {})
 					row.attribute=qw
-				item.save()
+				item.insert()
+				item.attributes=[]
+				# for qw in b:
+				# 	row=item.append('attributes', {})
+				# 	row.attribute=qw
+				#item.save()
 
-				
+
 				if item:
 					#template_dict.append({"item_code":item.name,"qty":1,"uom":"Meter","rate":1})
 					multiple_variant={}
@@ -496,13 +500,17 @@ def enabled_items(doc,method):
 def add_attributes_temp(doc,method):
 	old_doc=doc.get_doc_before_save()
 	if old_doc!=None and doc.project_item_attribute!=None:
+		print(503)
 		if old_doc.project_item_attribute!=None:
+			print(505)
 			if len(old_doc.project_item_attribute)!=len(doc.project_item_attribute):
+				print(507)
 				for  item_attribute in  doc.project_item_attribute:
-				
+
 					for item in doc.project_item:
 						get_data=frappe.db.sql("""select parent from `tabItem Variant Attribute` where attribute="{}" and parenttype="Item" and parent="{}"  """.format(item_attribute.attribute,item.item_code),as_dict=1)
 						if len(get_data)==0:
+							print(2111)
 
 							item_doc=frappe.get_doc("Item",item.item_code)
 							row=item_doc.append('attributes', {})
@@ -524,7 +532,7 @@ def create_multiple_variants_custom(item, args):
 	for attribute_values in args_set:
 		if not get_variant(item, args=attribute_values):
 			variant = create_variant(item, attribute_values)
-			u=variant.uoms 
+			u=variant.uoms
 			if variant.uoms:
 				variant.uoms=[u[0]]
 			dup=[]
@@ -539,7 +547,7 @@ def create_multiple_variants_custom(item, args):
 				variant.item_defaults=[vt[0]]
 
 			remove_duplicate(variant.item_code)
-			#variant.save()
+			variant.save()
 			count += 1
 
 	return count
@@ -553,7 +561,7 @@ def remove_duplicate(item=None):
 
 	if not frappe.db.exists("Item",item):
 		return
-		
+
 	doc=frappe.get_doc("Item",item)
 	if doc.variant_of:
 		c=[]
@@ -585,4 +593,3 @@ def remove_duplicate(item=None):
 					row.attribute=i.attribute
 					row.attribute_value=i.attribute_value
 					a.append(i.attribute)
-
