@@ -413,16 +413,21 @@ def create_variant_add_silvit(doc,method):
                     "is_sub_contracted_item":1,
 					"automate":1,
 			})
-
-				for  item_attribute in  doc.project_item_attribute:
-					if item_attribute.attribute_values!=None:
-						row=item.append('attributes', {})
-						frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
-						row.attribute=item_attribute.attribute
-						row.project_name=doc.name
+				b=[]
+				for  e in  doc.project_item_attribute:
+					if e.attribute not in b:
+						if e.attribute:
+							b.append(e.attribute)
+							
+					
+				item.insert()
+				item.attributes=[]
+				for qw in b:
+					row=item.append('attributes', {})
+					row.attribute=qw
+				item.save()
 
 				
-				item.insert()
 				if item:
 					#template_dict.append({"item_code":item.name,"qty":1,"uom":"Meter","rate":1})
 					multiple_variant={}
@@ -433,7 +438,8 @@ def create_variant_add_silvit(doc,method):
 							multiple_variant[i.attribute]=i.attribute_values.split(',')
 
 					m_str=json.dumps(multiple_variant)
-					create_multiple_variants(item.name,m_str)
+					print(m_str,437)
+					create_multiple_variants_custom(item.name,m_str)
 
 
 
@@ -482,8 +488,8 @@ def enabled_items(doc,method):
 			n.insert()
 			if n.kit_for:
 				doc_kit=frappe.get_doc("Item",n.kit_for)
-				frappe.log_error(doc_kit.project,"kit_forss")
-				n.db_set("project",doc_kit.project, update_modified=False)
+				if doc_kit:
+					n.db_set("project",doc_kit.project, update_modified=False)
 
 
 @frappe.whitelist()
@@ -506,4 +512,77 @@ def add_attributes_temp(doc,method):
 
 
 
+
+def create_multiple_variants_custom(item, args):
+	count = 0
+	if isinstance(args, str):
+		args = json.loads(args)
+
+
+	args_set = generate_keyed_value_combinations(args)
+
+	for attribute_values in args_set:
+		if not get_variant(item, args=attribute_values):
+			variant = create_variant(item, attribute_values)
+			u=variant.uoms 
+			if variant.uoms:
+				variant.uoms=[u[0]]
+			dup=[]
+			atts=[]
+			for m in variant.attributes:
+				if m.attribute not in dup:
+					atts.append(m)
+					dup.append(m.attribute)
+			variant.attributes=atts
+			if variant.item_defaults:
+				vt=variant.item_defaults
+				variant.item_defaults=[vt[0]]
+
+			remove_duplicate(variant.item_code)
+			#variant.save()
+			count += 1
+
+	return count
+
+
+
+@frappe.whitelist()
+def remove_duplicate(item=None):
+	if item==None:
+		return
+
+	if not frappe.db.exists("Item",item):
+		return
+		
+	doc=frappe.get_doc("Item",item)
+	if doc.variant_of:
+		c=[]
+		u=[]
+		a=[]
+		uoms_doc=doc.uoms
+		doc.uoms=[]
+
+		item_defaults_doc=doc.item_defaults
+		doc.item_defaults=[]
+		attributes_doc=doc.attributes
+		doc.attributes=[]
+		for i in uoms_doc:
+			if i.uom not in u:
+				row=doc.append("uoms",{})
+				row.uom=i.uom
+				row.conversion_factor=i.conversion_factor
+				u.append(i.uom)
+		for i in item_defaults_doc:
+			if i.company not in c:
+				row=doc.append("item_defaults",{})
+				row.company=i.company
+				row.default_warehouse=i.default_warehouse
+				c.append(i.company)
+		if doc.variant_of:
+			for i in attributes_doc:
+				if i.attribute not in a:
+					row=doc.append("attributes",{})
+					row.attribute=i.attribute
+					row.attribute_value=i.attribute_value
+					a.append(i.attribute)
 

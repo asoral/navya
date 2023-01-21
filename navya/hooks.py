@@ -136,7 +136,7 @@ doc_events = {
 		    "autoname":["navya.utils.api.so_project_name"],
             #"before_insert":"navya.utils.utils.make_template_item",
             "on_update":["navya.utils.api.fetch_images_so"],
-            "validate":["navya.api_folder.py.project.add_attributes_temp","navya.api_folder.py.project.make_template_item_on_save","navya.api_folder.py.task.create_copy_task_template","navya.api_folder.py.project.copy_attribute_child","navya.api_folder.py.project.create_variant_add_silvit"],
+            "validate":["navya.api_folder.py.project.make_template_item_on_save","navya.api_folder.py.project.add_attributes_temp","navya.api_folder.py.task.create_copy_task_template","navya.api_folder.py.project.copy_attribute_child","navya.api_folder.py.project.create_variant_add_silvit"],
             "after_insert":["navya.utils.custom.add_project_item","navya.utils.utils.make_template_item","navya.api_folder.py.project.changed_pro"],
 
 	},
@@ -208,8 +208,8 @@ doc_events = {
 
                 },
             "Item":{
-                   "after_insert":["navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy","navya.api_folder.py.item.set_project_att"],
-                   "validate":['navya.api_folder.py.item.make_price_doc'],
+                   "after_insert":["navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
+                   "validate":['navya.api_folder.py.item.stock_value_update','navya.api_folder.py.item.make_price_doc_save'],
                    #"autoname":"navya.api_folder.py.item.item_auto_name",
 
                 },

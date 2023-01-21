@@ -364,9 +364,11 @@ def old_create_item_variant(a=None,b=None):
 
 
 @frappe.whitelist()
-def bulk_delete_doc(items=None,doc=None):
+def bulk_delete_doc(items=None,doc=None,project=None):
 	if items and doc:
 		items=json.loads(items)
+		if not items:
+			return
 		if doc=="Project":
 			for project in items:
 				project_items=frappe.db.sql("""select item_code from `tabItem` where project='{}' """.format(project),as_dict=1)
@@ -399,8 +401,56 @@ def bulk_delete_doc(items=None,doc=None):
 						frappe.db.sql(""" delete from `tabPhotos Shoot` where item_code='{}' """.format(item))
 						frappe.db.sql(""" delete from `tabProject` where name='{}' """.format(project))
 						frappe.db.commit()
-	
-		frappe.msgprint("Delete All Records successfully")
+						frappe.msgprint("Deleted All Records successfully")
+		if doc=="Item":
+			project_items=items
+			for j in project_items:
+				item=j
+				timesheet=frappe.db.sql("""select name from `tabTimesheet` where item='{}' """.format(item),as_dict=1)
+				if timesheet:
+					msg=" (Timesheet had made for this Item:-{} ,Project:-{},Timesheet:-{} ),So First uncheck This Project,Delete manually,then select again ".format(item,project,timesheet[0]['name'])
+					frappe.throw(msg)
+				so=frappe.db.sql("""select parent from `tabSales Order Item` where item_code='{}' """.format(item),as_dict=1)
+				if so:
+					msg=" (Sales Order had made for this Item:-{} ,Project:-{},Sales order:-{} ),So First uncheck This Project,Delete manually,then select again ".format(item,project,so[0]['parent'])
+					frappe.throw(msg)
+				po=frappe.db.sql("""select parent from `tabPurchase Order Item` where item_code='{}' """.format(item),as_dict=1)
+				if po:
+					msg=" (Purchase Order had made for this Item:-{} ,Project:-{},Purchase order:-{} ),So First uncheck This Project,Delete manually,then select again ".format(item,project,po[0]['parent'])
+					frappe.throw(msg)
+				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' """.format(item),as_dict=1)
+				if wo:
+					msg=" (Work Order had made for this Item:-{} ,Project:-{},work order:-{} ),So First uncheck This Project,Delete manually,then select again ".format(item,project,wo[0]['name'])
+					frappe.throw(msg)
+					
+				frappe.db.sql(""" delete from `tabBOM` where item='{}' """.format(item))
+				frappe.db.sql(""" delete from `tabItem Price` where item_code='{}' """.format(item))
+				frappe.db.sql(""" delete from `tabPattern` where item_code='{}' """.format(item))
+				frappe.db.sql(""" delete from `tabPhotos Shoot` where item_code='{}' """.format(item))
+				#pro=frappe.db.sql("""select project from `tabItem` where item_code='{}' """.format(item),as_dict=1)
+				#if project:
+					#frappe.db.sql(""" delete from `tabProject` where name='{}' """.format(project))
+				frappe.db.sql(""" delete from `tabItem` where item_code='{}' """.format(item))
+				frappe.db.sql(""" delete from `tabItem` where kit_for='{}' """.format(item))
+				
+				frappe.db.commit()
+				frappe.msgprint("Deleted All Records successfully")
 
+
+
+
+
+@frappe.whitelist()
+def stock_value_update():
+	stock=frappe.db.sql("""select DISTINCT item_code from `tabBin`  """,as_dict=1)
+	for i in stock:
+		print(i['item_code'])
+		if i['item_code'] not in []:
+			if frappe.db.exists("Item",i['item_code']):
+				bin=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(i['item_code']),as_dict=1)
+				if len(bin)!=0:
+					print(bin)
+					frappe.db.sql("""update `tabItem` set net_stock_value='{}' where item_code='{}' """.format(bin[0]['qty'],i['item_code']))
+					frappe.db.commit()
 
 

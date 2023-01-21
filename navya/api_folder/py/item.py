@@ -130,25 +130,22 @@ def remove_duplicate(doc,metod):
 
 @frappe.whitelist()
 def make_price_doc(doc,metod):
-
-	get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.item_code),as_dict=1)
-	if  not get_variant_price and  doc.variant_of:
-		get_price=frappe.db.sql("""select name from `tabItem Price` where item_code="{}" """.format(doc.variant_of),as_dict=1)
-		if get_price:
-			price_doc=frappe.get_doc("Item Price",get_price[0]['name'])
-			child_doc= frappe.get_doc({
-				'doctype': 'Item Price',
-				'item_code':doc.item_code,
-				"price_list":price_doc.price_list,
-				"price_list_rate":price_doc.price_list_rate,
-				
-				})
-			child_doc.insert()
-			child_doc.db_set("workflow_state","Approved", update_modified=False)
-			
-		# else:
-		# 	frappe.throw("Please First Make Price For this Template:-{}".format(doc.variant_of))
-
+	if doc.item_code:
+		get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.item_code),as_dict=1)
+		if  not get_variant_price and  doc.variant_of:
+			get_price=frappe.db.sql("""select name from `tabItem Price` where item_code="{}" """.format(doc.variant_of),as_dict=1)
+			if get_price:
+				price_doc=frappe.get_doc("Item Price",get_price[0]['name'])
+				child_doc= frappe.get_doc({
+					'doctype': 'Item Price',
+					'item_code':doc.item_code,
+					"price_list":price_doc.price_list,
+					"price_list_rate":price_doc.price_list_rate,
+					
+					})
+					
+				child_doc.insert()
+				child_doc.db_set("workflow_state","Approved", update_modified=False)
 
 
 
@@ -167,3 +164,32 @@ def item_auto_name(doc,method):
 		doc.name = make_autoname(str(n) + "-" + ".#####")
 
 
+@frappe.whitelist()
+def stock_value_update(doc,method):
+	if not doc.get("__islocal"):
+		bin=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(doc.item_code),as_dict=1)
+		if len(bin)!=0:
+			if bin[0]['qty']!=None:
+				doc.db_set("net_stock_value",bin[0]['qty'], update_modified=False)
+
+
+
+@frappe.whitelist()
+def make_price_doc_save(doc,metod):
+	
+	if not doc.get("__islocal"):
+		get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.item_code),as_dict=1)
+		if  not get_variant_price and  doc.variant_of:
+			get_price=frappe.db.sql("""select name from `tabItem Price` where item_code="{}" """.format(doc.variant_of),as_dict=1)
+			if get_price:
+				price_doc=frappe.get_doc("Item Price",get_price[0]['name'])
+				child_doc= frappe.get_doc({
+					'doctype': 'Item Price',
+					'item_code':doc.item_code,
+					"price_list":price_doc.price_list,
+					"price_list_rate":price_doc.price_list_rate,
+					
+					})
+					
+				child_doc.insert()
+				child_doc.db_set("workflow_state","Approved", update_modified=False)
