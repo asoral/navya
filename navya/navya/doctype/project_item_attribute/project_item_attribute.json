@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "creation": "2022-02-15 17:35:30.345189",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_1",
+  "attribute",
+  "attribute_choose",
+  "created_attribute",
+  "attribute_values"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "attribute",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Attribute",
+   "options": "Item Attribute"
+  },
+  {
+   "default": "0",
+   "fieldname": "attribute_choose",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Select"
+  },
+  {
+   "bold": 1,
+   "fieldname": "created_attribute",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Created Attribute",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attribute_values",
+   "fieldtype": "Small Text",
+   "label": "Attribute Values"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2023-01-22 00:28:20.889663",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Project Item Attribute",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

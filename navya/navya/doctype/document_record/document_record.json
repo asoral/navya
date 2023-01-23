@@ -41,6 +41,7 @@
    "options": "Docs.-.####"
   },
   {
+   "bold": 1,
    "default": "Today",
    "fieldname": "posting",
    "fieldtype": "Date",
@@ -193,7 +194,7 @@
    "link_fieldname": "document_record"
   }
  ],
- "modified": "2023-01-21 22:07:47.067013",
+ "modified": "2023-01-22 00:30:18.952170",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Document Record",

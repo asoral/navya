@@ -130,7 +130,7 @@ doc_events = {
 
             },
 	"Sales Invoice": {
-		"autoname": "navya.utils.utils.auto_name_si"
+		#"autoname": "navya.utils.utils.auto_name_si"
 	},
 	"Project": {
 		    "autoname":["navya.utils.api.so_project_name"],

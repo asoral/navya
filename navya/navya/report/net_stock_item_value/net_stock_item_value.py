@@ -23,6 +23,10 @@ def get_data(filters):
 		condition+="  and  item_group='{}' ".format(filters.item_group)
 	if "item_group" in filters and not "item" in filters:
 		condition+=" where item_group='{}' ".format(filters.item_group)
+		
+	if "uom" in filters:
+		condition+="   and stock_uom='{}'  ".format(filters.uom)
+	
 
 
 	

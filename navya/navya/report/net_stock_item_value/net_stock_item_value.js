@@ -16,6 +16,12 @@ frappe.query_reports["Net Stock Item Value"] = {
 			"fieldtype": "Link",
 			"options": "Item Group",
 		},
+		{
+			"fieldname":"uom",
+			"label": __("Stock UOM"),
+			"fieldtype": "Link",
+			"options": "UOM",
+		},
 
 	]
 };
