@@ -18,7 +18,7 @@ app_license = "MIT"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/navya/css/navya.css"
-app_include_js = "/assets/js/navay.min.js"
+#app_include_js = "/assets/js/navay.min.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/navya/css/navya.css"
@@ -209,7 +209,7 @@ doc_events = {
                 },
             "Item":{
                    "after_insert":["navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
-                   "validate":['navya.api_folder.py.item.stock_value_update','navya.api_folder.py.item.make_price_doc_save'],
+                   "validate":["navya.api_folder.py.project.enabled_items_kit",'navya.api_folder.py.item.stock_value_update','navya.api_folder.py.item.make_price_doc_save'],
                    #"autoname":"navya.api_folder.py.item.item_auto_name",
 
                 },

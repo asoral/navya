@@ -1,7 +1,7 @@
 
 //qty fetch in table
 frappe.ui.form.on("Event Item", "item_code", function(frm,cdt,cdn) {
-	//console.log('toplsss') 
+	console.log('toplsss') 
             let row = frappe.get_doc(cdt, cdn);
           	let vl=row['item_code']
 			frappe.call({
@@ -23,7 +23,7 @@ frappe.ui.form.on("Event Item", "item_code", function(frm,cdt,cdn) {
 
 frappe.ui.form.on('Events', {
         	refresh(frm) {
-	             
+	            		console.log('aaaaaaaaaaaaaaaa') 
 		            cur_frm.add_custom_button(__('Opportunity'),
 				    //$(".awesomplete").hide();
 		        function() {

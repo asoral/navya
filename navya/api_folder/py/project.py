@@ -593,3 +593,19 @@ def remove_duplicate(item=None):
 					row.attribute=i.attribute
 					row.attribute_value=i.attribute_value
 					a.append(i.attribute)
+
+
+
+@frappe.whitelist()
+def enabled_items_kit(doc,method):
+	if not doc.get("__islocal"):
+		if doc.item_code and doc.variant_of:
+			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+			n=frappe.get_doc(d)
+			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(doc.item_code),as_dict=1)
+			if len(e)==0:
+				n.insert()
+				if n.kit_for:
+					doc_kit=frappe.get_doc("Item",n.kit_for)
+					if doc_kit:
+						n.db_set("project",doc_kit.project, update_modified=False)

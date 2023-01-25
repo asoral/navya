@@ -454,3 +454,7 @@ def stock_value_update():
 					frappe.db.commit()
 
 
+
+
+
+
