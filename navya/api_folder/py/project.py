@@ -318,13 +318,34 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 	if s_doc:
 		pro=frappe.get_doc("Project",s_doc)
 		all_item=[]
-		items=frappe.db.sql("""select name,variant_of,has_variants,stock_uom   from `tabItem` where project="{}"  """.format(s_doc),as_dict=1)
+		items=frappe.db.sql("""select item_group,item_code,net_stock_value,name,variant_of,has_variants,stock_uom   from `tabItem` where project="{}"  """.format(s_doc),as_dict=1)
 		if len(items)!=0:
 			frappe.logger("my").debug(f"pppminea {items}")
 			pro.set('project_attribute',[])
 			pro.set('project_item',[])
 			pro.set('project_enabled',[])
+			pro.set('item_ready',[])
+			pro.set('item_customises',[])
 			for i in  items:
+				wo_list=[]
+				ip_list=[]
+				bom_list=[]
+				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'  """.format(i['item_code']),as_dict=1)
+				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
+				
+				bm=frappe.db.sql("""select name from `tabBOM` where item='{}' and docstatus=1  """.format(i['item_code']),as_dict=1)
+				
+				if ip:
+					if ip[0]['price_list_rate']!=None:
+						ip_list.append(ip[0]['price_list_rate'])
+						
+				if bm:
+					if bm[0]['name']!=None:
+						bom_list.append('10')
+				
+						
+				if wo:
+					wo_list.append("yes")
 				if i['has_variants']==1 and i['variant_of']==None:
 					frappe.logger("my").debug(f"pppminea 22")
 					row = pro.append('project_item', {})
@@ -332,14 +353,32 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 					row.qty=1
 					row.uom=i['stock_uom']
 					row.rate=1
+					if ip_list:
+						row.item_price=ip_list[0]
+					else:
+						row.item_price=0.0
+					
 
 				elif  i['has_variants']==0 and i['variant_of']!=None:
-					frappe.logger("my").debug(f"pppminea11 ")
-					row = pro.append('project_attribute', {})
-					row.item_code=i['name']
-					row.qty=1
-					row.uom=i['stock_uom']
-					row.rate=1
+					if i['item_group']=="Sample":
+						
+						row = pro.append('project_attribute', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+							
+						if bom_list:
+							row.bom=1
 
 				elif  i['has_variants']==0 and i['variant_of']==None:
 					frappe.logger("my").debug(f"pppminea11 ")
@@ -348,6 +387,65 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 					row.qty=1
 					row.uom=i['stock_uom']
 					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+					if bom_list:
+						row.bom=1
+					
+					
+				if  i['has_variants']==0 and i['item_group']=="Ready Stock":
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('item_ready', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+						
+					if bom_list:
+						row.bom=1
+					
+					
+				if  i['has_variants']==0 and i['item_group']=="Customise":
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('item_customises', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+						
+					if wo_list:
+						row.work_o=1
+						
+						
+						
+					if bom:
+						row.bom=1
+
+
 
 
 		#for i in  pro.project_item_attribute:
@@ -485,16 +583,19 @@ def  copy_attribute_child(doc,method):
 @frappe.whitelist()
 def enabled_items(doc,method):
 	if doc.item_code and doc.variant_of:
-		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		kits=doc.item_code
+		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
 		n=frappe.get_doc(d)
-		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(doc.item_code),as_dict=1)
-		if len(e)==0:
+		old=kits+"-k"
+		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(kits),as_dict=1)
+		if len(e)==0 and not frappe.db.exists("Item",old) :
 			n.insert()
-			if n.kit_for:
-				doc_kit=frappe.get_doc("Item",n.kit_for)
-				if doc_kit:
-					n.db_set("project",doc_kit.project, update_modified=False)
-
+			if frappe.db.exists("Item",kits):
+				doc_item=frappe.get_doc("Item",kits)
+				n.db_set("kit_for",doc_item.item_code, update_modified=False)
+				if doc_item.project:
+					n.db_set("project",doc_item.project, update_modified=False)
+			
 
 @frappe.whitelist()
 def add_attributes_temp(doc,method):
@@ -600,12 +701,44 @@ def remove_duplicate(item=None):
 def enabled_items_kit(doc,method):
 	if not doc.get("__islocal"):
 		if doc.item_code and doc.variant_of:
-			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"kit_for":doc.item_code,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+			kit_items=doc.item_code
+			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
 			n=frappe.get_doc(d)
-			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(doc.item_code),as_dict=1)
-			if len(e)==0:
+			old=kit_items+"-k"
+			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(kit_items),as_dict=1)
+			if len(e)==0 and not frappe.db.exists("Item",old):
 				n.insert()
-				if n.kit_for:
-					doc_kit=frappe.get_doc("Item",n.kit_for)
-					if doc_kit:
-						n.db_set("project",doc_kit.project, update_modified=False)
+				if frappe.db.exists("Item",kit_items):
+					doc_item=frappe.get_doc("Item",kit_items)
+					n.db_set("kit_for",doc_item.item_code, update_modified=False)
+					if doc_item.project:
+						n.db_set("project",doc_item.project, update_modified=False)
+
+
+
+
+
+@frappe.whitelist()
+def make_kit_for_item(name=None):
+	if not name:
+		return
+	
+	doc=frappe.get_doc("Item",name)
+	if doc.item_code and doc.variant_of:
+		kits=doc.item_code
+		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		n=frappe.get_doc(d)
+		old=kits+"-k"
+		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(kits),as_dict=1)
+		if len(e)==0 and not frappe.db.exists("Item",old) :
+			n.insert(ignore_permissions=True)
+			if frappe.db.exists("Item",kits):
+				doc_item=frappe.get_doc("Item",kits)
+				n.db_set("kit_for",doc_item.item_code, update_modified=False)
+				if doc_item.project:
+					n.db_set("project",doc_item.project, update_modified=False)
+					
+					
+			frappe.msgprint("Kit created successfully")
+		else:
+			frappe.msgprint("Already exists")

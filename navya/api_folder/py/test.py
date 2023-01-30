@@ -456,5 +456,81 @@ def stock_value_update():
 
 
 
+@frappe.whitelist()
+def work_order_bulk(items=None,doc=None):
+	items=json.loads(items)
+	
+	if items:
+		for i in items:
+			print(i,999999999999999999999)
+			d={'doctype':"Work Order","production_item":i}
+			bom=frappe.db.sql("""select name from `tabBOM` where item='{}' and docstatus=1  """.format(i),as_dict=1)
+			if bom:
+				if bom[0]['name']!=None:
+					d['bom_no']=bom[0]['name']
+				
+					if frappe.db.exists("Warehouse","Sampling Unit - NAVYA"):
+						d['wip_warehouse']="Sampling Unit - NAVYA"
+					else:
+						frappe.throw("warehouse(Sampling Unit - NAVYA) not exists")
+					
+					
+					if frappe.db.exists("Warehouse","New added rack  - NAVYA"):
+						d['fg_warehouse']="New added rack  - NAVYA"
+					else:
+						frappe.throw("warehouse(New added rack  - NAVYA) not exists")
+					
+					if frappe.db.exists("Warehouse","Scrap Sampling Unit  - NAVYA"):
+						d['scrap_warehouse']="Scrap Sampling Unit  - NAVYA"
+					else:
+						frappe.throw("warehouse(Scrap Sampling Unit  - NAVYA) not exists")
+						
+					exists=frappe.db.sql("""select name from `tabWork Order` where docstatus!=2 and  production_item='{}'  """.format(i),as_dict=1)
+					if len(exists)==0:
+						wo=frappe.get_doc(d)
+						wo.save()
+						#frappe.db.commit()
+						frappe.msgprint("Work Order Created successfully")
 
+			
+			
+			
+@frappe.whitelist()
+def uom_changes():
+	item=frappe.db.sql("""select item_code from `tabItem` where item_group="Fabric" and stock_uom="Nos"   """,as_dict=1)
+
+	items=[]
+	mm=['NAV22 05092-2#-13-Cream white']
+	for i in item:
+		items.append(i['item_code'])
+
+	for m in mm:
+		j=frappe.get_doc("Item",str(m))
+		wq=j.as_dict()
+
+		wd=wq['item_code']
+		wq['item_code']=wd+"-New"
+		wq['stock_uom']="Meter"
+		wq['disabled']=0
+		del wq['name']
+		del wq['item_name']
+		new=frappe.get_doc(wq)
+		new.save()
+		name=new.item_code
+		bin=frappe.db.sql("""select actual_qty,item_code,warehouse from `tabBin` where item_code='{}' and actual_qty>0 """.format(m),as_dict=1)
+		if bin:
+			for r in bin:
+				ware=r['warehouse']
+				actual=r['actual_qty']
+				k={'is_stock_item':1,'doctype':"Stock Entry",'to_warehouse':ware,"stock_entry_type":"Material Receipt"}
+				se=frappe.get_doc(k)
+				row =se.append("items", {})
+				row.item_code=name
+				row.t_warehouse=ware
+				se.insert()
+		frappe.db.sql("""update `tabItem` set disabled=1 where item_code='{}' """.format(m))
+		frappe.db.commit()
+
+
+		
 

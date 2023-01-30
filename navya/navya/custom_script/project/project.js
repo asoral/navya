@@ -1261,3 +1261,71 @@ frappe.ui.form.on('Project Silhoutte',  'silhoutte',  function(frm,cdt,cdn) {
 
 
 
+frappe.ui.form.on('Project',  'refresh',  function(frm) {
+	frm.add_custom_button(__('Bulk Work Order'), function(){
+		var items=[]
+		var q=cur_frm.get_selected()
+		var tb1=q["project_attribute"]
+		var tb2=q["item_ready"]
+		var tb3=q["item_customises"]
+		var tb4=q["project_enabled"]
+		console.log(q,"hey")
+		if (tb1){
+			for(var i=0;i<frm.doc.project_attribute.length;i++){
+				var row = frm.doc.project_attribute[i];
+				console.log(row.idx,"hello")
+				if(tb1.includes(row.name)){
+						items.push(row.item_code)
+				}
+
+	}}
+	if(tb2){
+		for(var i=0;i<frm.doc.item_ready.length;i++){
+			var row = frm.doc.item_ready[i];
+			console.log(row.idx,"hello")
+			if(tb2.includes(row.name)){
+					items.push(row.item_code)
+			}
+
+}}
+if(tb3){
+	for(var i=0;i<frm.doc.item_customises.length;i++){
+		var row = frm.doc.item_customises[i];
+		console.log(row.idx,"hello")
+		if(tb3.includes(row.name)){
+				items.push(row.item_code)
+		}
+
+}}
+	//-------------
+	if(tb4){
+		for(var i=0;i<frm.doc.project_enabled.length;i++){
+			var row = frm.doc.project_enabled[i];
+			console.log(row.idx,"hello")
+			if(tb4.includes(row.name)){
+					items.push(row.item_code)
+			}
+	
+	}}
+
+	frappe.call({
+		method: "navya.api_folder.py.test.work_order_bulk",
+				args: {
+					"items":items,
+					"doc":"Item",
+				},
+				callback(r) {
+					console.log(r.message,999)
+
+				}
+	});
+
+
+	//---------------
+	console.log(items,"items")
+
+	
+}, __('Make'));
+
+
+});

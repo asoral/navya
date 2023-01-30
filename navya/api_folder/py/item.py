@@ -193,3 +193,31 @@ def make_price_doc_save(doc,metod):
 					
 				child_doc.insert()
 				child_doc.db_set("workflow_state","Approved", update_modified=False)
+
+
+@frappe.whitelist()
+def make_price_doc_save_cs(name=None):
+	if not name:
+		return
+		
+	doc=frappe.get_doc("Item",name)
+	
+	if not doc.get("__islocal"):
+		get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.item_code),as_dict=1)
+		if  not get_variant_price and  doc.variant_of:
+			get_price=frappe.db.sql("""select name from `tabItem Price` where item_code="{}" """.format(doc.variant_of),as_dict=1)
+			if get_price:
+				price_doc=frappe.get_doc("Item Price",get_price[0]['name'])
+				child_doc= frappe.get_doc({
+					'doctype': 'Item Price',
+					'item_code':doc.item_code,
+					"price_list":price_doc.price_list,
+					"price_list_rate":price_doc.price_list_rate,
+					
+					})
+					
+				child_doc.insert(ignore_permissions=True)
+				child_doc.db_set("workflow_state","Approved", update_modified=False)
+				frappe.msgprint("Price Created successfully")
+		else:
+			frappe.msgprint("Already exists price")
