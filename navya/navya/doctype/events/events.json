@@ -215,6 +215,7 @@
   },
   {
    "allow_bulk_edit": 1,
+   "allow_on_submit": 1,
    "fieldname": "event_items",
    "fieldtype": "Table",
    "label": "Table No.2",
@@ -225,6 +226,8 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_bulk_edit": 1,
+   "allow_on_submit": 1,
    "fieldname": "asset_movement",
    "fieldtype": "Table",
    "label": "Asset Movement",
@@ -245,7 +248,7 @@
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2022-11-30 10:02:38.532294",
+ "modified": "2023-02-02 15:21:18.018839",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",

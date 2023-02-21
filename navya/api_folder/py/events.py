@@ -375,3 +375,52 @@ def remove_duplicate(name=None):
 	doc.save()
 
 
+
+@frappe.whitelist()
+def fetch_source_warehouse(name=None):
+	if not name:
+		return
+
+	doc=frappe.get_doc("Events",name)
+	if doc.event_item:
+		print("8888888888888888888888")
+		for i in doc.event_item:
+			warehouses=frappe.db.sql("""select warehouse,actual_qty from `tabBin` where item_code='{}' and  actual_qty>0 and warehouse in (select name from `tabWarehouse` where is_group=0 )   """.format(i.item_code),as_dict=1)
+			if len(warehouses)!=0:
+				w=[]
+				get_qty=[]
+				for qty in warehouses:
+					if qty['actual_qty']!=None:
+						get_qty.append(qty['actual_qty'])
+						w.append(qty['warehouse'])
+
+				qty_all=max(get_qty)
+				get_warehouses=frappe.db.sql("""select warehouse from `tabBin` where item_code='{}' and actual_qty='{}'  """.format(i.item_code,qty_all),as_dict=1)
+				if get_warehouses:
+					i.db_set("source_warehouse",get_warehouses[0]['warehouse'], update_modified=False)
+				#else:
+					#frappe.throw(" {} {} =={} ".format(i.item_code,warehouse,qty_max))
+				else:
+					msg="Source Warehouse missing  for this Item({})".format(i.item_code)
+					frappe.throw(msg)
+
+		if doc.event_items:
+			for i in doc.event_items:
+				warehouses=frappe.db.sql("""select warehouse,actual_qty from `tabBin` where item_code='{}' and  actual_qty>0 and warehouse in (select name from `tabWarehouse` where is_group=0 )   """.format(i.item_code),as_dict=1)
+				if len(warehouses)!=0:
+					w=[]
+					get_qty=[]
+					for qty in warehouses:
+						if qty['actual_qty']!=None:
+							get_qty.append(qty['actual_qty'])
+							w.append(qty['warehouse'])
+
+
+					qty_all=max(get_qty)
+					get_warehouses=frappe.db.sql("""select warehouse from `tabBin` where item_code='{}' and actual_qty='{}'  """.format(i.item_code,qty_all),as_dict=1)
+					if get_warehouses:
+						i.db_set("source_warehouse",get_warehouses[0]['warehouse'], update_modified=False)
+					else:
+						msg="Source Warehouse missing for this  Item({})".format(i.item_code)
+						frappe.throw(msg)
+		doc.save(ignore_permissions=True)

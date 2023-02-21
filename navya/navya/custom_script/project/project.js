@@ -1312,7 +1312,7 @@ if(tb3){
 		method: "navya.api_folder.py.test.work_order_bulk",
 				args: {
 					"items":items,
-					"doc":"Item",
+					"doc":cur_frm.doc.name,
 				},
 				callback(r) {
 					console.log(r.message,999)

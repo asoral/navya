@@ -485,12 +485,14 @@ def work_order_bulk(items=None,doc=None):
 					else:
 						frappe.throw("warehouse(Scrap Sampling Unit  - NAVYA) not exists")
 						
-					exists=frappe.db.sql("""select name from `tabWork Order` where docstatus!=2 and  production_item='{}'  """.format(i),as_dict=1)
-					if len(exists)==0:
-						wo=frappe.get_doc(d)
-						wo.save()
-						#frappe.db.commit()
-						frappe.msgprint("Work Order Created successfully")
+					#exists=frappe.db.sql("""select name from `tabWork Order` where docstatus!=2 and  production_item='{}'  """.format(i),as_dict=1)
+					#if len(exists)==0:
+					if doc:
+						d['project']=doc
+					wo=frappe.get_doc(d)
+					wo.save()
+					#frappe.db.commit()
+					frappe.msgprint("Work Order Created successfully")
 
 			
 			
@@ -534,3 +536,202 @@ def uom_changes():
 
 		
 
+@frappe.whitelist()
+def contact_set():
+	w=frappe.db.sql("""select name,whatsapp_no from `tabContact` where whatsapp_no is null """,as_dict=1)
+	for i in w:
+		c=frappe.get_doc("Contact",i['name'])
+		if len(c.phone_nos)!=0:
+			no=c.phone_nos[0].phone
+			print(no)
+			frappe.db.sql("""update `tabContact` set whatsapp_no='{}' where name='{}' """.format(no,c.name))
+			frappe.db.commit()
+
+
+
+#---------feb 3 2023 by pardeep
+@frappe.whitelist()
+def create_item_tag(doc,method):
+	if doc.item_code:
+		find_tag=frappe.get_doc("""select name from `tabItem Tag` where project='{}' """.format(doc.project),as_dict=1)
+		if not find_tag:
+			doc_item=frappe.get_doc("Item",doc.item_code)
+			d={'doctype':"Item Tag"}
+			if doc_item.project:
+				d['project']=doc_item.project
+			tag=frappe.get_doc(d)
+			row = tag.append("items", {})
+			row.item_code=doc.item_code
+			row.item_name=doc_item.item_name
+			row.qty=1
+			row.rate=doc.price_list_rate
+			row.uom=doc_item.stock_uom
+			row.item_group=doc_item.item_group
+			tag.insert(ignore_permissions=True)
+		if find_tag:
+			tags=find_tag[0]['name']
+			if frappe.db.exists('Item Tag',tags):
+				tagdoc=frappe.get_doc('Item Tag',tags)
+				row = tagdoc.append("items", {})
+				row.item_code=doc.item_code
+				row.item_name=doc_item.item_name
+				row.qty=1
+				row.rate=doc.price_list_rate
+				row.uom=doc_item.stock_uom
+				row.item_group=doc_item.item_group
+				tagdoc.save(ignore_permissions=True)
+
+@frappe.whitelist()
+def create_item_tag_bulk(items=None,doc=None):
+	if not items:
+		return
+		
+	itemsk=json.loads(items)
+	items=list(set(itemsk))
+
+	for i in items:
+		get_item_list=frappe.db.sql("""select name,item_code from `tabItem` where project='{}' and variant_of is not null  """.format(i),as_dict=1)
+		get_items=[]
+		if len(get_item_list)!=0:
+			for s in get_item_list:
+				check_price=frappe.db.sql("""select name from `tabItem Price` where item_code='{}'  """.format(s['name']),as_dict=1)
+				if len(check_price)!=0:
+					get_items.append(s['name'])
+		
+		find_tag=frappe.db.sql("""select name from `tabItem Tag` where project='{}' """.format(i),as_dict=1)
+		if find_tag:
+			if len(get_items)!=0:
+				tags=find_tag[0]['name']
+				if frappe.db.exists('Item Tag',tags):
+					tagdoc=frappe.get_doc('Item Tag',tags)
+					box=[]
+					for m in get_items:
+						idoc=frappe.get_doc("Item",m)
+						get_price=frappe.db.sql("""select name,price_list_rate from `tabItem Price` where item_code='{}'  """.format(m) ,as_dict=1)
+						tags=find_tag[0]['name']
+						old_items=[]
+						for u in tagdoc.items:
+							old_items.append(u.item_code)
+						
+						if idoc.item_code not in old_items:
+							box.append('ww')
+							row = tagdoc.append("items", {})
+							row.item_code=idoc.item_code
+							row.item_name=idoc.item_name
+							row.qty=1
+							row.uom=idoc.stock_uom
+							row.item_group=idoc.item_group
+							if get_price:
+								row.rate=get_price[0]['price_list_rate']
+
+					if box:
+						tagdoc.save(ignore_permissions=True)
+						frappe.msgprint("Tags Created successfully")
+
+		if not find_tag:
+			if get_items:
+				price=[]
+				d={'doctype':"Item Tag","project":i}
+				new_tag=frappe.get_doc(d)
+				for k in get_items:
+					get_price=frappe.db.sql("""select name,price_list_rate from `tabItem Price` where item_code='{}'  """.format(k) ,as_dict=1)
+					doc_item=frappe.get_doc("Item",k)
+					row = new_tag.append("items", {})
+					row.item_code=doc_item.item_code
+					row.item_name=doc_item.item_name
+					row.qty=1
+					row.uom=doc_item.stock_uom
+					row.item_group=doc_item.item_group
+					if len(get_price)!=0:
+						price.append('aa')
+						row.rate=get_price[0]['price_list_rate']
+				
+				
+				if price:
+					new_tag.insert(ignore_permissions=True)
+					frappe.msgprint("Tag Created successfully")
+
+
+
+@frappe.whitelist()
+def sync_bom_for_tenplate(name=None):
+	if not name:
+		return
+
+	print('aaaaaaaaaaaaaaaaaa')
+	self=frappe.get_doc("Item",name)
+	items=frappe.db.sql("""select name from `tabItem` where variant_of='{}'  """.format(name),as_dict=1)
+	if items:
+		print(664444444444444444)
+		bom_list=[]
+		for i in items:
+			get_bom=frappe.db.sql(""" select name from `tabBOM` where docstatus=1 and item='{}'  and is_default=1 and is_active=1  """.format(i["name"]),as_dict=1)
+			if get_bom:
+				bom_list.append(get_bom[0]['name'])
+
+		if bom_list:
+			print(bom_list,'2343333')
+			bom_lists=list(set(bom_list))
+			for k in bom_lists:
+				new=frappe.get_doc("BOM",k)
+				bom=frappe.get_doc({
+					'doctype': 'BOM',
+					'item':name,
+					"pattern_not_required":1,
+					"with_operations":1,
+					"routing":new.routing,
+			})
+				for item in  new.items:
+					row=bom.append('items', {})
+					row.item_code=item.item_code
+					row.qty=item.qty
+					row.uom=item.uom
+					
+				if len(new.scrap_items)!=0:
+					for sc in new.scrap_items:
+						row=bom.append('scrap_items', {})
+						row.item_code=sc.item_code
+						row.stock_qty=sc.stock_qty
+						
+				if  len(new.exploded_items)!=0:
+					for ei in new.exploded_items:
+						row=bom.append('exploded_items', {})
+						row.item_code=ei.item_code
+						row.stock_qty=ei.stock_qty
+					
+				
+				bom.set('plc_conversion_rate',new.plc_conversion_rate)
+				bom.conversion_rate=new.conversion_rate
+				if self.project:
+					bom.project=self.project
+				
+				#print(k,'455')
+				#print(bom.as_dict(),'33333333333')
+				bom.insert()
+				frappe.msgprint("BOM Created successfully")
+		else:
+			frappe.msgprint("BOM not found of its variants")
+		
+
+
+@frappe.whitelist()
+def stock_value_update_1():
+	item=frappe.db.sql("""select name from `tabItem` where ignore_project=0 and is_customer_provided_item=0""",as_dict=1)
+	for i in item:
+		sp=i['name'].split('"')
+		ww=" ".join(sp)
+		if frappe.db.exists("Item",ww) and i['name'] not in ['CITM01-DR','1.25" Elastic','1.25" Trim']:
+			kk='{}'.format(i["name"])
+			doc=frappe.get_doc("Item",kk)
+			bin=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(doc.item_code),as_dict=1)
+			if len(bin)!=0:
+				if bin[0]['qty']!=None and doc.kit_item==0:
+					print(723,i['name'])
+					v=doc.variant_of
+					if v:
+						if frappe.db.exists('Item',v):
+							if doc.ignore_project==0:
+								doc.db_set("net_stock_value",bin[0]['qty'], update_modified=False)
+								doc.db_set("ignore_project",1, update_modified=False)
+								doc.save()
+								frappe.db.commit()

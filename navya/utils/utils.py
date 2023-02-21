@@ -246,7 +246,7 @@ def bom_save_on_project(doc,method):
 				if project.item_code == doc.item and project.bom_no==None:
 					frappe.logger().debug(f"pkijk----------ooooooooooo-------- {doc.name}")
 					project.set("bom_no",doc.name)
-			pro.save()
+			#pro.save(ignore_permissions=True)
 
 
 

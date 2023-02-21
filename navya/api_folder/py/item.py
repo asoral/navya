@@ -221,3 +221,30 @@ def make_price_doc_save_cs(name=None):
 				frappe.msgprint("Price Created successfully")
 		else:
 			frappe.msgprint("Already exists price")
+
+
+
+@frappe.whitelist()
+def stock_value_update_manual(item=None):
+	if not item:
+		return
+		
+	doc=frappe.get_doc("Item",item)
+	if not doc.get("__islocal"):
+		bin=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(doc.item_code),as_dict=1)
+		if len(bin)!=0:
+			if bin[0]['qty']!=None:
+				doc.db_set("net_stock_value",bin[0]['qty'], update_modified=False)
+
+
+
+
+@frappe.whitelist()
+def stock_value_update_bin(doc,method):
+	if not doc.get("__islocal"):
+		bin=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(doc.item_code),as_dict=1)
+		if len(bin)!=0:
+			if bin[0]['qty']!=None:
+				doc_item=frappe.get_doc("Item",doc.item_code)
+				doc_item.set('net_stock_value',bin[0]['qty'])
+				doc_item.save(ignore_permissions=True)

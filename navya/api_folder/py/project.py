@@ -357,6 +357,14 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						row.item_price=ip_list[0]
 					else:
 						row.item_price=0.0
+						
+						
+					if wo_list:
+						row.work_order=1
+						
+					if bom_list:
+						row.bom=1
+					
 					
 
 				elif  i['has_variants']==0 and i['variant_of']!=None:
@@ -442,8 +450,31 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 						
 						
-					if bom:
+					if bom_list:
 						row.bom=1
+				
+
+				if  i['has_variants']==0 and i['item_group']=="Sample Exhibition":
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('exhibition_sample', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+						
+					if bom_list:
+						row.bom=1
+				
 
 
 

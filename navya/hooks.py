@@ -173,6 +173,7 @@ doc_events = {
                 #"autoname":['navya.api_folder.py.work_order.auto_name_wo'],
                 "before_insert":"navya.utils.utils.fetch_custom_attributes",
 		        "after_insert":["navya.api_folder.py.work_order.fetch_warehouse_wo","navya.api_folder.py.work_order.wrong_bom","navya.api_folder.py.api.date_sub_work_order"],
+                "before_submit":["navya.api_folder.py.work_order.fetch_warehouse_wo"],
             },
 
         "Developer Forum":{
@@ -196,7 +197,7 @@ doc_events = {
 
                 },
                 "Image View":{
-                        "autoname": "navya.utils.utils.auto_name_image_view",
+                    "autoname": "navya.utils.utils.auto_name_image_view",
 
                 },
             "Pattern":{
@@ -230,8 +231,8 @@ doc_events = {
                     "before_insert":["navya.utils.custom.attendence_status_update_ts_from_att"],
                 },
                "Customer":{
-		    "before_insert":["navya.api_folder.py.customer.set_silvit_cus"],
-		    "on_update":"navya.utils.custom.automate_customer_contact",
+		            "before_insert":["navya.api_folder.py.customer.set_silvit_cus"],
+		            "on_update":"navya.utils.custom.automate_customer_contact",
                 },
                "Training Program":{
                        "after_insert":"navya.utils.custom.create_warehouse_events",
@@ -239,8 +240,7 @@ doc_events = {
                     },
 
                "Silhouette":{
-
-                       "before_insert":["navya.utils.custom.set_silvit_no"],
+                    "before_insert":["navya.utils.custom.set_silvit_no"],
                     },
 
                "Salary Slip":{
@@ -256,7 +256,7 @@ doc_events = {
 			#"before_insert":["navya.api_folder.py.miss.check_slot_time"]
 
 		},
-                "Events":{
+            "Events":{
                     "validate":["navya.api_folder.py.events.images_fetch_events"],
 
                 },
@@ -279,6 +279,9 @@ doc_events = {
                 "Purchase Invoice":{
                         "after_insert":["navya.api_folder.py.job_card.fetch_jc_so"],
                         },
+                "Bin":{
+                   # "after_insert":["navya.api_folder.py.item.stock_value_update"],
+                },
 
 
 
