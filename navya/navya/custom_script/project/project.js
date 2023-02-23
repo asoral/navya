@@ -503,7 +503,7 @@ frappe.ui.form.on("Project", "validate", function(frm) {
 
 
 
-        		        var list_abbr=['Size','Colour','Fabric','Handwork','Item Group','Print']
+        		        var list_abbr=['Size','Colour','Fabric','Custom','Handwork','Item Group','Print']
 				        for (let i = 0; i < list_abbr.length; i++){
 				               // if(list_abbr[i] in r.message){
 				                     var child_add = cur_frm.add_child("project_item_attribute");
@@ -1329,3 +1329,83 @@ if(tb3){
 
 
 });
+
+
+
+//---------custom variants
+
+frappe.ui.form.on('Project',  'refresh',  function(frm) {
+	frm.add_custom_button(__('Bulk Custom Variants'), function(){
+			var values_list=['Custom x large','Custom large','Custom small','Custom x small','Custom small','Custom xx large']
+			let d = new frappe.ui.Dialog({
+				title: 'Select Custom Size',
+				fields: [
+					{
+						label: 'Attributes',
+						fieldname: 'list_customs',
+						fieldtype: 'MultiSelectPills',
+						get_data: function(txt) {
+
+                                        return  values_list
+                                }
+					}
+
+				],
+				primary_action_label:'Done',
+				primary_action(values) {
+					console.log(values.list_customs,'values677777777777777');
+					var items=[]
+				var q=cur_frm.get_selected()
+				var tb1=q["project_attribute"]
+				var tb2=q["item_ready"]
+				console.log(q,"hey")
+				if (tb1){
+					for(var i=0;i<frm.doc.project_attribute.length;i++){
+						var row = frm.doc.project_attribute[i];
+						console.log(row.idx,"hello")
+						if(tb1.includes(row.name)){
+								items.push(row.item_code)
+						}
+
+			}}
+			if(tb2){
+				for(var i=0;i<frm.doc.item_ready.length;i++){
+					var row = frm.doc.item_ready[i];
+					console.log(row.idx,"hello")
+					if(tb2.includes(row.name)){
+							items.push(row.item_code)
+					}
+
+		}}
+
+			frappe.call({
+				method: "navya.api_folder.py.project.make_custom_variants",
+						args: {
+							"items":items,
+							"custom":values.list_customs,
+						},
+						callback(r) {
+							console.log(r.message,999)
+
+						}
+			});
+
+
+			//---------------
+			console.log(items,"items")
+			d.hide();
+				}
+			});
+
+			d.show();
+
+
+
+}, __('Make'));
+
+
+});
+
+
+
+//-----------

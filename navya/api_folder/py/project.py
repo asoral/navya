@@ -572,7 +572,7 @@ def create_variant_add_silvit(doc,method):
 
 					m_str=json.dumps(multiple_variant)
 					print(m_str,437)
-					create_multiple_variants_custom(item.name,m_str)
+					#create_multiple_variants_custom(item.name,m_str)
 
 
 
@@ -773,3 +773,34 @@ def make_kit_for_item(name=None):
 			frappe.msgprint("Kit created successfully")
 		else:
 			frappe.msgprint("Already exists")
+
+
+
+
+#create custom variant for variants
+@frappe.whitelist()
+def make_custom_variants(items=None,custom=None):
+	if not  items and not custom:
+		return
+	items=json.loads(items)
+	custom=json.loads(custom)
+	print(items,custom,999999999)
+	for i in items:
+		doc_items=frappe.get_doc("Item",i)
+		parent=doc_items.variant_of
+		d={}
+		for m in doc_items.attributes:
+			d[m.attribute]=m.attribute_value
+
+		ran=1
+		for s in custom:
+			ran=ran+1
+			d['Custom']=s
+			#d['Random']=ran
+			print(d,777777777777777)
+			variants=create_variant(parent,d)
+			if doc_items.project:
+				variants.set("project",doc_items.project)
+			variants.set("item_group","Customise")
+			variants.save(ignore_permissions=True)
+			frappe.msgprint("Item created successfully")
