@@ -304,8 +304,10 @@ def remove_duplicate(name=None):
 				duplicate_sample.append(i.item_code)
 
 		if added_item:
+			added_12=list(set(added_item))
+			added_12.sort()
 			doc.event_item=[]
-			for item in added_item:
+			for item in  added_12:
 				docitem=frappe.get_doc("Item",item)
 				if docitem.item_group=="Sample":
 					row = doc.append("event_item", {})
@@ -330,8 +332,11 @@ def remove_duplicate(name=None):
 			else:
 				duplicate_sample.append(i.item_code)
 		if added_item:
+			added_1=list(set(added_item))
+			added_1.sort()
+
 			doc.event_items=[]
-			for item in added_item:
+			for item in  added_1:
 				docitem=frappe.get_doc("Item",item)
 				if docitem.item_group=="Ready Stock":
 					row = doc.append("event_items", {})
@@ -358,7 +363,10 @@ def remove_duplicate(name=None):
 				duplicate_sample.append(i.item_code)
 		if duplicate_sample and added_item:
 			doc.events_product=[]
-			for item in added_item:
+			added_4=list(set(added_item))
+			added_4.sort()
+
+			for item in  added_4:
 				docitem=frappe.get_doc("Item",item)
 				if docitem.item_group=="Products":
 					row = doc.append("events_product", {})
@@ -373,6 +381,7 @@ def remove_duplicate(name=None):
 							row.source_warehouse=x.source_warehouse
 
 	doc.save()
+	frappe.msgprint("Record successfully updated")
 
 
 

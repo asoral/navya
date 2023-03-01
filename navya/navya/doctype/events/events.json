@@ -12,6 +12,7 @@
   "training_program",
   "event_status",
   "has_certificate",
+  "location",
   "column_break_2",
   "type",
   "level",
@@ -21,9 +22,9 @@
   "trainer_email",
   "column_break_7",
   "supplier",
+  "contact",
   "contact_number",
   "section_break_9",
-  "location",
   "column_break_12",
   "start_time",
   "end_time",
@@ -126,6 +127,8 @@
    "options": "Supplier"
   },
   {
+   "fetch_from": "contact.mobile_no",
+   "fetch_if_empty": 1,
    "fieldname": "contact_number",
    "fieldtype": "Data",
    "label": "Contact Number"
@@ -133,14 +136,6 @@
   {
    "fieldname": "section_break_9",
    "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "location",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Location",
-   "reqd": 1
   },
   {
    "fieldname": "column_break_12",
@@ -242,13 +237,25 @@
    "fieldtype": "Table",
    "label": "Swatches",
    "options": "Swatches Table"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "label": "Location",
+   "options": "Location"
+  },
+  {
+   "fieldname": "contact",
+   "fieldtype": "Link",
+   "label": "Contact",
+   "options": "Contact"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-02-02 15:21:18.018839",
+ "modified": "2023-02-27 12:04:31.646969",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",

@@ -733,5 +733,15 @@ def stock_value_update_1():
 							if doc.ignore_project==0:
 								doc.db_set("net_stock_value",bin[0]['qty'], update_modified=False)
 								doc.db_set("ignore_project",1, update_modified=False)
+								size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
+								if not size:
+									data="Stock:{},Size:{}".format(doc.net_stock_value or 0,'None')
+									doc.set('custom_title',data)
+								
+								if size:
+									size=size[0]['attribute_value']
+									data="Stock:{},Size:{}".format(doc.net_stock_value or 0,size)
+									doc.set('custom_title',data)
+									
 								doc.save()
 								frappe.db.commit()

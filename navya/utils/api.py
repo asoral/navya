@@ -227,6 +227,7 @@ def make_item_price(doc,method):
 			if get_all_child and make_item_price.name:
 				for  ip in get_all_child:
 					prices=frappe.get_all('Item Price', filters ={'item_code':ip['item_code'],'bom_name':doc.name},fields = ['name'])
+					print(prices,'prices',ip['item_code'])
 					if not prices:
 						child_doc= frappe.get_doc({
 							'doctype': 'Item Price',

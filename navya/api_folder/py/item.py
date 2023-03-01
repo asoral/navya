@@ -248,3 +248,28 @@ def stock_value_update_bin(doc,method):
 				doc_item=frappe.get_doc("Item",doc.item_code)
 				doc_item.set('net_stock_value',bin[0]['qty'])
 				doc_item.save(ignore_permissions=True)
+
+
+
+@frappe.whitelist()
+def custom_title_fields(doc,method):
+	if not doc.get("__islocal"):
+		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
+		if not size:
+			data="Stock:{},Size:{}".format(doc.net_stock_value or 0,'None')
+			doc.set('custom_title',data)
+			
+		if size:
+			size=size[0]['attribute_value']
+			data="Stock:{},Size:{}".format(doc.net_stock_value or 0,size)
+			doc.set('custom_title',data) 
+
+
+
+
+
+@frappe.whitelist(allow_guest=True)
+@frappe.validate_and_sanitize_search_inputs
+def filter_item_code_drw(doctype, txt, searchfield, start, page_len, filters):
+	if filters.get('customer_order_number'):
+		return frappe.db.sql("""select item_code from `tabSales Order Item` where parent='{}' """.format(filters.get('customer_order_number')) )

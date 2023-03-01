@@ -9,12 +9,12 @@
   "restrict_external_transmittal",
   "section_break_2",
   "naming_series",
+  "customer_order_number",
   "item_code",
   "drawing_name",
   "is_customer_provided",
   "type",
   "customer",
-  "customer_order_number",
   "category",
   "file",
   "drawing_image",
@@ -244,12 +244,27 @@
  "links": [
   {
    "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Transmittal",
    "link_fieldname": "drawing"
   },
   {
    "group": "Activity",
    "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
    "link_fieldname": "drawing"
   },
   {
@@ -261,13 +276,169 @@
    "group": "Reference",
    "link_doctype": "Timesheet",
    "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "drawing"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "drawing"
   }
  ],
  "max_attachments": 4,
- "modified": "2021-07-26 10:19:07.938680",
+ "modified": "2023-02-27 19:30:54.544805",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
+ "naming_rule": "By \"Naming Series\" field",
  "nsm_parent_field": "parent_drawing",
  "owner": "Administrator",
  "permissions": [
@@ -287,6 +458,7 @@
  "search_fields": "drawing_name",
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "title_field": "drawing_name",
  "track_changes": 1
 }
