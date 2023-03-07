@@ -183,9 +183,10 @@ doc_events = {
 
             },
             "BOM":{
-                "before_insert":["navya.utils.utils.bom_save_on_project","navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.bom.bom_copy_template"],
+                "before_insert":["navya.api_folder.py.item.pattern_not_required","navya.utils.utils.bom_save_on_project","navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.bom.bom_copy_template"],
                 "before_submit":["navya.api_folder.py.bom.set_pattern_links","navya.api_folder.py.api.check_pattern_stage","navya.utils.api.make_item_price","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
                 "on_update":["navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
+                "validate":["navya.api_folder.py.item.check_item_disabled"],
 
 
             },
@@ -345,12 +346,14 @@ scheduler_events = {
 #
 override_whitelisted_methods = {
  	"frappe.desk.form.utils.utils.remove_attach": "navya.utils.utils.remove_attach",
-        "erpnext.projects.doctype.task.task.make_timesheet":"navya.utils.timesheet.make_timesheet",
-       #"frappe.desk.reportview.get":"navya.utils.custom_filters.get",
-       #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
-       "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",
-       # "erpnext.payroll.doctype.payroll_entry.payroll_entry.fill_employee_details":"navya.api_folder.py.enpe.fill_employee_details",
-       #"erpnext.manufacturing.doctype.production_plan.production_plan.get_open_sales_orders":"navya.api_folder.py.api.get_open_sales_orders",
+    "erpnext.projects.doctype.task.task.make_timesheet":"navya.utils.timesheet.make_timesheet",
+    #"frappe.desk.reportview.get":"navya.utils.custom_filters.get",
+     #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
+    "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",
+    # "erpnext.payroll.doctype.payroll_entry.payroll_entry.fill_employee_details":"navya.api_folder.py.enpe.fill_employee_details",
+    #"erpnext.manufacturing.doctype.production_plan.production_plan.get_open_sales_orders":"navya.api_folder.py.api.get_open_sales_orders",
+    #"erpnext.stock.utils.scan_barcode":"navya.api_folder.py.barcode.scan_barcode",
+
 }
 #
 # each overriding function accepts a `data` argument;

@@ -7,6 +7,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
+import re
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
 
 
@@ -318,7 +319,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 	if s_doc:
 		pro=frappe.get_doc("Project",s_doc)
 		all_item=[]
-		items=frappe.db.sql("""select item_group,item_code,net_stock_value,name,variant_of,has_variants,stock_uom   from `tabItem` where project="{}"  """.format(s_doc),as_dict=1)
+		items=frappe.db.sql("""select custom_title,item_group,item_code,net_stock_value,name,variant_of,has_variants,stock_uom   from `tabItem` where project="{}"  """.format(s_doc),as_dict=1)
 		if len(items)!=0:
 			frappe.logger("my").debug(f"pppminea {items}")
 			pro.set('project_attribute',[])
@@ -387,6 +388,12 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 							
 						if bom_list:
 							row.bom=1
+							
+						if i['custom_title']:
+							split_title=i['custom_title'].split(":")
+							split_1=split_title[-1]
+							row.size=split_1
+
 
 				elif  i['has_variants']==0 and i['variant_of']==None:
 					frappe.logger("my").debug(f"pppminea11 ")
@@ -428,6 +435,12 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if bom_list:
 						row.bom=1
+						
+					if i['custom_title']:
+						split_title=i['custom_title'].split(":")
+						split_1=split_title[-1]
+						row.size=split_1
+
 					
 					
 				if  i['has_variants']==0 and i['item_group']=="Customise":
@@ -452,6 +465,12 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if bom_list:
 						row.bom=1
+						
+					if i['custom_title']:
+						split_title=i['custom_title'].split(":")
+						split_1=split_title[-1]
+						row.size=split_1
+
 				
 
 				if  i['has_variants']==0 and i['item_group']=="Sample Exhibition":
@@ -474,6 +493,13 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if bom_list:
 						row.bom=1
+						
+						
+					if i['custom_title']:
+						split_title=i['custom_title'].split(":")
+						split_1=split_title[-1]
+						row.size=split_1
+
 				
 
 
@@ -611,7 +637,7 @@ def  copy_attribute_child(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def enabled_items(doc,method):
 	if doc.item_code and doc.variant_of:
 		kits=doc.item_code
@@ -620,7 +646,7 @@ def enabled_items(doc,method):
 		old=kits+"-k"
 		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(kits),as_dict=1)
 		if len(e)==0 and not frappe.db.exists("Item",old) :
-			n.insert()
+			n.save(ignore_permissions=True)
 			if frappe.db.exists("Item",kits):
 				doc_item=frappe.get_doc("Item",kits)
 				n.db_set("kit_for",doc_item.item_code, update_modified=False)
@@ -628,7 +654,7 @@ def enabled_items(doc,method):
 					n.db_set("project",doc_item.project, update_modified=False)
 			
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def add_attributes_temp(doc,method):
 	old_doc=doc.get_doc_before_save()
 	if old_doc!=None and doc.project_item_attribute!=None:
@@ -728,7 +754,7 @@ def remove_duplicate(item=None):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def enabled_items_kit(doc,method):
 	if not doc.get("__islocal"):
 		if doc.item_code and doc.variant_of:
@@ -738,7 +764,7 @@ def enabled_items_kit(doc,method):
 			old=kit_items+"-k"
 			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(kit_items),as_dict=1)
 			if len(e)==0 and not frappe.db.exists("Item",old):
-				n.insert()
+				n.save(ignore_permissions=True)
 				if frappe.db.exists("Item",kit_items):
 					doc_item=frappe.get_doc("Item",kit_items)
 					n.db_set("kit_for",doc_item.item_code, update_modified=False)
@@ -749,7 +775,7 @@ def enabled_items_kit(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def make_kit_for_item(name=None):
 	if not name:
 		return
@@ -778,7 +804,7 @@ def make_kit_for_item(name=None):
 
 
 #create custom variant for variants
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def make_custom_variants(items=None,custom=None):
 	if not  items and not custom:
 		return
@@ -804,3 +830,60 @@ def make_custom_variants(items=None,custom=None):
 			variants.set("item_group","Customise")
 			variants.save(ignore_permissions=True)
 			frappe.msgprint("Item created successfully")
+
+
+
+
+@frappe.whitelist(allow_guest=True)
+def make_custom_variants_so(items=None,customer=None):
+	if not  items:
+		return
+	items=json.loads(items)
+	try:
+		print(items,999999999)
+		for i in items:
+			doc_items=frappe.get_doc("Item",i)
+			parent=doc_items.variant_of
+			d={}
+			for m in doc_items.attributes:
+				if m.attribute_value=="Sample":
+					d[m.attribute]="Customise"
+					
+				else:
+					d[m.attribute]=m.attribute_value
+					
+			
+			variants=create_variant(parent,d)
+			if doc_items.project:
+				variants.set("project",doc_items.project)
+				
+				
+			variants.set("item_group","Customise")
+			customer=customer.split(" ")
+			if len(customer)==1:
+				cus=customer[0][:1]
+				#variants.set("item_name",variants.item_name+"-"+customer[0])
+				variants.set("item_code",variants.item_name+"-"+customer[0])
+				#variants.db_set("item_code",variants.item_name+"-"+customer[0], update_modified=False)
+				
+			if len(customer)==2:
+				cus=customer[0][:1]+customer[1][:1]
+				cus_f=customer[0]+"-"+customer[1]
+				#variants.set("item_name",variants.item_name+"-"+cus_f)
+				variants.set("item_code",variants.item_name+"-"+cus_f)
+				#variants.db_set("item_code",variants.item_name+"-"+cus_f, update_modified=False)
+			variants.save(ignore_permissions=True)
+			print(variants.name,'variants.name')
+			TAG_RE = re.compile(r'<[^>]+>')
+			des=TAG_RE.sub('', variants.description)
+			item_dict={}
+			item_dict['item_code']=variants.name
+			item_dict['item_name']=variants.item_name
+			item_dict['description']=des
+			item_dict['stock_uom']=variants.stock_uom
+			print(item_dict,'item_dict')
+			return item_dict
+			#frappe.msgprint("Item created successfully")
+			
+	except:
+		pass

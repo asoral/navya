@@ -69,7 +69,7 @@ def fetch_warehouse_wo(doc,method):
 					#frappe.throw(" {} {} =={} ".format(i.item_code,warehouse,qty_max))			
 			else:
 				msg="Insufficient stock for this Item({})".format(i.item_code)
-				frappe.throw(msg)
+				#frappe.throw(msg)
 			
 			
 

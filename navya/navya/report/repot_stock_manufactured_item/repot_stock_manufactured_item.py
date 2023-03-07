@@ -34,12 +34,10 @@ def get_data(filters):
 	# 	record_filters.append(["stock_entry_type", "=", filters.type])
 	cond=[]
 	if 'bom' in filters:
-		cond.append("  docstatus=1 and work_order is null and bom_no='{}' and stock_entry_type in ('Manufacture','Material Transfer for Manufacture') ".format(filters.bom))
+		cond.append("  docstatus=1 and name='{}' ".format(filters.bom))
 	else:
-		cond.append(" docstatus=1 and  work_order is null  and stock_entry_type in ('Manufacture','Material Transfer for Manufacture') ")
+		cond.append(" docstatus=1   ")
 
-	if "type" in filters:
-		cond.insert(0,cond[0] + "   and stock_entry_type='{}'  ".format(filters.type))
 
 
 	group=[]
@@ -50,50 +48,142 @@ def get_data(filters):
 	
 
 
-	se =frappe.db.sql("""select name ,bom_no from `tabStock Entry`  where  {}  """.format(cond[0]),as_dict=1)
+	bm=frappe.db.sql("""select name ,item from `tabBOM`  where  {}  """.format(cond[0]),as_dict=1)
 
-	if se:
-		for s in se:
-			doc_se=frappe.get_doc("Stock Entry",s['name'])
-
-			for i in doc_se.items:
-
+	if bm:
+		item_list=[]
+		for s in bm:
+			if frappe.db.exists("Item",s['item']):
+				item_doc=frappe.get_doc("Item",s['item'])
+				se_manu=frappe.db.sql("""select sum(fg_completed_qty) as qty from `tabStock Entry` where item_to_manufacture='{}' and docstatus=1 and stock_entry_type='Manufacture' """.format(s['item']),as_dict=1)
+				se_mt=frappe.db.sql("""select sum(fg_completed_qty) as qty from `tabStock Entry` where item_to_manufacture='{}' and docstatus=1 and stock_entry_type='Material Transfer for Manufacture' """.format(s['item']),as_dict=1)
 				if not group:
 					d={}
-					d['stock_entry']=doc_se.name
-					d['se_type']=doc_se.stock_entry_type
-					d['item']=i.item_code
-					d['item_name']=i.item_name
-					d['se_warehouse']=i.s_warehouse
-					d['tr_warehouse']=i.t_warehouse
-					d['boms']=doc_se.bom_no
+					d['item']=s['item']
+					d['item_name']=item_doc.item_name
+					if se_mt:
+						#print("88888888888")
+						if se_mt[0]['qty']!=None:
+							d['mt_qty']=se_mt[0]['qty']
+							
+						else:
+							get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Material Transfer for Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+							if len(get_child)!=0:
+								if get_child[0]['parent']!=None:
+									d['mt_qty']=len(get_child)
+								else:
+									d['mt_qty']=0
 
-					if doc_se.stock_entry_type=="Manufacture":
-						d['m_qty']=float(i.qty)
-					if doc_se.stock_entry_type=="Material Transfer for Manufacture":
-						d['mt_qty']=float(i.qty)
-					data.append(d)
+							else:
+								d['mt_qty']=0
+
+
+					else:
+						get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Material Transfer for Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+						if len(get_child)!=0:
+							if get_child[0]['parent']!=None:
+								d['mt_qty']=len(get_child)
+							else:
+								d['mt_qty']=0
+
+						else:
+							d['mt_qty']=0
 						
+					if se_manu:
+						#print("9333333333333333333")
+						if se_manu[0]['qty']!=None:
+							d['m_qty']=se_manu[0]['qty']
+							
+						else:
+							get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+							if len(get_child)!=0:
+								if get_child[0]['parent']!=None:
+									d['m_qty']=len(get_child)
+								else:
+									d['m_qty']=0
+							else:
+								d['m_qty']=0
+
+					
+					else:
+						get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+						if len(get_child)!=0:
+							if get_child[0]['parent']!=None:
+								d['m_qty']=len(get_child)
+							else:
+								d['m_qty']=0
+
+						else:
+							d['m_qty']=0
+					
+					if s['item'] not in item_list:
+						data.append(d)
+						item_list.append(s['item'])
+							
 				if group:
-					frappe.log_error(i.item_code,"item group")
-					item_group=frappe.db.sql(""" select name from `tabItem` where item_code='{}'  and item_group='{}'   """.format(str(i.item_code),str(group[0])),as_dict=1)
+					#frappe.log_error(i.item_code,"item group")
+					item_group=frappe.db.sql(""" select name from `tabItem` where item_code='{}'  and item_group='{}'   """.format(s['item'],str(group[0])),as_dict=1)
 					if item_group:
 						d={}
-						d['stock_entry']=doc_se.name
-						d['se_type']=doc_se.stock_entry_type
-						d['item']=i.item_code
-						d['item_name']=i.item_name
-						d['se_warehouse']=i.s_warehouse
-						d['tr_warehouse']=i.t_warehouse
-						d['boms']=doc_se.bom_no
+						d['item']=s['item']
+						d['item_name']=item_doc.item_name
+						if se_mt:
+							if se_mt[0]['qty']!=None:
+								d['mt_qty']=se_mt[0]['qty']
+								
+							else:
+								get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Material Transfer for Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+								if len(get_child)!=0:
+									if get_child[0]['parent']!=None:
+										d['mt_qty']=len(get_child)
+									else:
+										d['mt_qty']=0
 
-						if doc_se.stock_entry_type=="Manufacture":
-							d['m_qty']=float(i.qty)
-						if doc_se.stock_entry_type=="Material Transfer for Manufacture":
-							d['mt_qty']=float(i.qty)
+								else:
+									d['mt_qty']=0
+
+
+						else:
+							get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Material Transfer for Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+							if len(get_child)!=0:
+								if get_child[0]['parent']!=None:
+									d['mt_qty']=len(get_child)
+								else:
+									d['mt_qty']=0
+
+							else:
+								d['mt_qty']=0
 							
+						if se_manu:
+							if se_manu[0]['qty']!=None:
+								d['m_qty']=se_manu[0]['qty']
+								
+							else:
+								get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+								if len(get_child)!=0:
+									if get_child[0]['parent']!=None:
+										d['m_qty']=len(get_child)
+									else:
+										d['m_qty']=0
+								else:
+									d['m_qty']=0
+
 						
-						data.append(d)
+						else:
+							get_child=frappe.db.sql("""select parent from `tabStock Entry Detail` where item_code='{}' and parent in  (select name from `tabStock Entry` where stock_entry_type='Manufacture' and docstatus=1 and bom_no='{}'   ) """.format(s['item'],s['name']),as_dict=1)
+							if len(get_child)!=0:
+								if get_child[0]['parent']!=None:
+									d['m_qty']=len(get_child)
+								else:
+									d['m_qty']=0
+
+							else:
+								d['m_qty']=0
+						
+						if s['item'] not in item_list:
+							data.append(d)
+						item_list.append(s['item'])
+						
 
 
 	return data
@@ -110,6 +200,7 @@ def get_columns():
 			"fieldname": "stock_entry",
 			"options": "Stock Entry",
 			"width":150,
+			"hidden":1,
 		},
 		{
 			"label": _("Stock Entry Type"),
@@ -139,6 +230,7 @@ def get_columns():
 			"fieldname": "boms",
 			"options": "BOM",
 			"width":150,
+			"hidden":1,
 		},
 		
 		{

@@ -27,7 +27,8 @@ frappe.query_reports["Repot Stock Manufactured Item"] = {
 			"fieldname": "type",
 			"label": __("Stock Type Entry"),
 			"fieldtype": "Select",
-			"options": ["", "Material Transfer for Manufacture","Manufacture"]
+			"options": ["", "Material Transfer for Manufacture","Manufacture"],
+			"hidden":1
 		},
 
 		{

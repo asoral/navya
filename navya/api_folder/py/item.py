@@ -2,6 +2,7 @@ import frappe
 import json 
 import re 
 import random
+from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import make_autoname
 from erpnext.controllers.item_variant import (create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant,
 			copy_attributes_to_variant,make_variant_item_code)
@@ -13,7 +14,7 @@ from erpnext.controllers.item_variant import (create_multiple_variants,generate_
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def set_project_att(doc,method):
 	if doc.project and doc.variant_of:
 		for i in  doc.attributes:
@@ -65,7 +66,7 @@ def price_update_variant(doc,method):
 					doc_price.db_set("price_list_rate",doc.price_list_rate, update_modified=False)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def create_variant_project(item, args):
 
 	print(item,"111122222222222ssssssssssssss")
@@ -174,7 +175,7 @@ def stock_value_update(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def make_price_doc_save(doc,metod):
 	
 	if not doc.get("__islocal"):
@@ -191,11 +192,11 @@ def make_price_doc_save(doc,metod):
 					
 					})
 					
-				child_doc.insert()
+				child_doc.save(ignore_permissions=True)
 				child_doc.db_set("workflow_state","Approved", update_modified=False)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def make_price_doc_save_cs(name=None):
 	if not name:
 		return
@@ -224,7 +225,7 @@ def make_price_doc_save_cs(name=None):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def stock_value_update_manual(item=None):
 	if not item:
 		return
@@ -239,7 +240,7 @@ def stock_value_update_manual(item=None):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def stock_value_update_bin(doc,method):
 	if not doc.get("__islocal"):
 		bin=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(doc.item_code),as_dict=1)
@@ -251,7 +252,7 @@ def stock_value_update_bin(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def custom_title_fields(doc,method):
 	if not doc.get("__islocal"):
 		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
@@ -273,3 +274,58 @@ def custom_title_fields(doc,method):
 def filter_item_code_drw(doctype, txt, searchfield, start, page_len, filters):
 	if filters.get('customer_order_number'):
 		return frappe.db.sql("""select item_code from `tabSales Order Item` where parent='{}' """.format(filters.get('customer_order_number')) )
+
+
+
+@frappe.whitelist(allow_guest=True)
+def stock_reconcilation_ev(source_name, target_doc=None):
+        target_doc = get_mapped_doc("Events", source_name,
+                {"Events": {
+                        "doctype": "Stock Reconciliation",
+                                "field_map": {
+                                        "event_name": "event_name"
+   					}                                     
+
+                         },
+			"Event Item": {
+            			"doctype": "Stock Reconciliation Item",
+            			"field_map": {
+               				"item_code":"item_code",
+                            "source_warehouse":"warehouse"
+				}
+            		},
+				"Event Child 2": {
+            				"doctype": "Stock Reconciliation Item",
+           				 	"field_map": {
+									"item_code":"item_code",
+                        			"source_warehouse":"warehouse"
+
+           		 }
+
+
+
+        }}, target_doc)
+        return target_doc
+
+
+
+@frappe.whitelist(allow_guest=True)
+def check_item_disabled(doc,method):
+	if not doc.get("__islocal"):
+		if doc.workflow_state in ['Authorisation Pending','Authorised','Send For Authorisation']:
+			prod=frappe.get_doc("Item",doc.item)
+			if prod.disabled==1:
+				frappe.throw("Production Item is disabled")
+				
+			for i in doc.items:
+				item_doc=frappe.get_doc("Item",i.item_code)
+				if item_doc.disabled==1:
+					msg="Item {} is disabled row: {}".format(i.item_code,i.idx)
+					frappe.throw(msg)
+
+@frappe.whitelist(allow_guest=True)
+def pattern_not_required(doc,method):
+	if doc.item:
+		items=frappe.get_doc("Item",doc.item)
+		if items.has_variants==0 and not items.variant_of:
+			doc.set('pattern_not_required',1)

@@ -1,6 +1,6 @@
 import frappe
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def link_so_pttern(doc,method):
 	for i in doc.items:
 		frappe.db.sql("""update `tabPattern` set customer_order_number="{}" where item_code="{}" and workflow_state!="Cancelled"  """.format(doc.name,i.item_code))
@@ -8,7 +8,7 @@ def link_so_pttern(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def link_bom_checked(doc,method):
 	bom_list=[]
 	bom=frappe.db.sql("""select name from `tabBOM` where default_pattern="{}" """.format(doc.name),as_dict=1)
@@ -24,7 +24,7 @@ def link_bom_checked(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def sheet_no_approved_before(doc,method):
 	sheet_not_approved=[]
 	old_item=[]
@@ -55,7 +55,7 @@ def sheet_no_approved_before(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def set_so_link_item(doc,method):
 	if not doc.get("__islocal"):
 		if doc.items:
@@ -67,14 +67,14 @@ def set_so_link_item(doc,method):
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def advance_calculate(doc,method):
 	cal=(doc.total*50)/100
 	doc.set("advance_required",cal)
 
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def price_not_changed(doc,method):
 	user=frappe.session.user
 	#old_docs=doc.get_doc_before_save()

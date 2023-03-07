@@ -86,7 +86,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Type",
-   "options": "Seminar\nTheory\nWorkshop\nConference\nExam\nInternet\nSelf-Study\nNew collection display\nExhibition\nFashion show",
+   "options": "Seminar\nTheory\nWorkshop\nConference\nExam\nInternal\nSelf-Study\nNew collection display\nExhibition\nFashion show",
    "reqd": 1
   },
   {
@@ -255,7 +255,7 @@
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-02-27 12:04:31.646969",
+ "modified": "2023-03-02 09:57:39.719185",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",
