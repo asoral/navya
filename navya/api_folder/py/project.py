@@ -838,52 +838,70 @@ def make_custom_variants(items=None,custom=None):
 def make_custom_variants_so(items=None,customer=None):
 	if not  items:
 		return
+		
+		
+		
 	items=json.loads(items)
-	try:
-		print(items,999999999)
-		for i in items:
-			doc_items=frappe.get_doc("Item",i)
-			parent=doc_items.variant_of
-			d={}
-			for m in doc_items.attributes:
-				if m.attribute_value=="Sample":
-					d[m.attribute]="Customise"
-					
-				else:
-					d[m.attribute]=m.attribute_value
-					
+	print(items,999999999)
+	for i in items:
+		doc_items=frappe.get_doc("Item",i)
+		parent=doc_items.variant_of
+		check_att=frappe.db.sql("""select parent from `tabItem Variant Attribute` where parent='{}' and attribute="Item Group"  """.format(parent),as_dict=1)
+		if len(check_att)==0:
+			print("aparent")
+			parent_doc=frappe.get_doc("Item",parent)
+			row = parent_doc.append("attributes", {})
+			row.attribute="Item Group"
+			parent_doc.save(ignore_permissions=True)
+
+		d={}
+		print("2222222222222222")
+		for m in doc_items.attributes:
+			d[m.attribute]=m.attribute_value
+				
+		all_keys=list(d.keys())
+		if "Item Group" not in all_keys:
+			d['Item Group']="Customise"
+
+		print(d,"ddddddddddddddddd")
+
+		variants=create_variant(parent,d)
+		if doc_items.project:
+			variants.set("project",doc_items.project)
 			
-			variants=create_variant(parent,d)
-			if doc_items.project:
-				variants.set("project",doc_items.project)
-				
-				
-			variants.set("item_group","Customise")
-			customer=customer.split(" ")
-			if len(customer)==1:
-				cus=customer[0][:1]
-				#variants.set("item_name",variants.item_name+"-"+customer[0])
-				variants.set("item_code",variants.item_name+"-"+customer[0])
-				#variants.db_set("item_code",variants.item_name+"-"+customer[0], update_modified=False)
-				
-			if len(customer)==2:
-				cus=customer[0][:1]+customer[1][:1]
-				cus_f=customer[0]+"-"+customer[1]
-				#variants.set("item_name",variants.item_name+"-"+cus_f)
-				variants.set("item_code",variants.item_name+"-"+cus_f)
-				#variants.db_set("item_code",variants.item_name+"-"+cus_f, update_modified=False)
-			variants.save(ignore_permissions=True)
-			print(variants.name,'variants.name')
-			TAG_RE = re.compile(r'<[^>]+>')
-			des=TAG_RE.sub('', variants.description)
-			item_dict={}
-			item_dict['item_code']=variants.name
-			item_dict['item_name']=variants.item_name
-			item_dict['description']=des
-			item_dict['stock_uom']=variants.stock_uom
-			print(item_dict,'item_dict')
-			return item_dict
-			#frappe.msgprint("Item created successfully")
+		print(d,"ddddddddddddddddd")
+		variants.set("item_group","Customise")
+		customer=customer.split(" ")
+		if len(customer)==1:
+			cus=customer[0][:1]
+			#variants.set("item_name",variants.item_name+"-"+customer[0])
+			variants.set("item_code",variants.item_name+"-"+cus)
+			#variants.db_set("item_code",variants.item_name+"-"+customer[0], update_modified=False)
 			
-	except:
-		pass
+		if len(customer)==2:
+			cus=customer[0][:1]+customer[1][:1]
+			cus_f=customer[0]+"-"+customer[1]
+			#variants.set("item_name",variants.item_name+"-"+cus_f)
+			variants.set("item_code",variants.item_name+"-"+cus)
+			#variants.db_set("item_code",variants.item_name+"-"+cus_f, update_modified=False)
+		variants.save(ignore_permissions=True)
+		print(variants.name,'variants.name')
+		TAG_RE = re.compile(r'<[^>]+>')
+		des=TAG_RE.sub('', variants.description)
+		fetch_prices=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'   """.format(variants.name),as_dict=1)
+
+
+		item_dict={}
+		item_dict['item_code']=variants.name
+		item_dict['item_name']=variants.item_name
+		item_dict['description']=des
+		item_dict['stock_uom']=variants.stock_uom
+		if len(fetch_prices)!=0:
+			item_dict['rate']=fetch_prices[0]['price_list_rate']
+
+
+
+		print(item_dict,'item_dict')
+		
+	return item_dict
+

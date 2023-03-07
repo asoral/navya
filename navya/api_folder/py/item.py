@@ -131,6 +131,10 @@ def remove_duplicate(doc,metod):
 
 @frappe.whitelist()
 def make_price_doc(doc,metod):
+	from datetime import datetime
+	from frappe.utils import add_to_date
+	today = datetime.now().strftime('%Y-%m-%d')
+	before_2_days = add_to_date(datetime.now(), days=-2, as_string=True)
 	if doc.item_code:
 		get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.item_code),as_dict=1)
 		if  not get_variant_price and  doc.variant_of:
@@ -142,11 +146,13 @@ def make_price_doc(doc,metod):
 					'item_code':doc.item_code,
 					"price_list":price_doc.price_list,
 					"price_list_rate":price_doc.price_list_rate,
+					"valid_from":before_2_days,
 					
 					})
 					
 				child_doc.insert()
 				child_doc.db_set("workflow_state","Approved", update_modified=False)
+				child_doc.db_set("valid_from",before_2_days, update_modified=False)
 
 
 
