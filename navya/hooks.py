@@ -259,6 +259,7 @@ doc_events = {
 		},
             "Events":{
                     "validate":["navya.api_folder.py.events.images_fetch_events"],
+                    "before_save":["navya.api_folder.py.events.calculate_qty_se"],
 
                 },
                 "Payment Entry":{

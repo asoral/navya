@@ -36,8 +36,16 @@
   "employee_emails",
   "item_list_section",
   "event_item",
+  "section_break_rt0py",
+  "qty_1",
+  "column_break_mxgwr",
+  "qty_6",
   "section_break_29",
   "event_items",
+  "section_break_wxpjg",
+  "qty_3",
+  "column_break_5tbag",
+  "qty_4",
   "section_break_31",
   "asset_movement",
   "section_break_33",
@@ -249,13 +257,61 @@
    "fieldtype": "Link",
    "label": "Contact",
    "options": "Contact"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "qty_1",
+   "fieldtype": "Int",
+   "label": "Sample Table Qty Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_mxgwr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "qty_3",
+   "fieldtype": "Int",
+   "label": "Read Table Qty Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_5tbag",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "qty_4",
+   "fieldtype": "Int",
+   "label": "Ready Table Sent Qty Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_rt0py",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_wxpjg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "qty_6",
+   "fieldtype": "Int",
+   "label": "Sample Table  Sent Qty Total",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-03-02 09:57:39.719185",
+ "modified": "2023-03-09 16:17:17.579333",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",

@@ -335,3 +335,47 @@ def pattern_not_required(doc,method):
 		items=frappe.get_doc("Item",doc.item)
 		if items.has_variants==0 and not items.variant_of:
 			doc.set('pattern_not_required',1)
+
+
+
+
+@frappe.whitelist(allow_guest=True)
+def set_barcode_and_serial(name=None):
+	return
+	# if not name:
+	# 	return
+		
+	# doc=frappe.get_doc("Item",name)
+	# get_all=frappe.db.sql("""select name from `tabSerial No` where item_code='{}' and status="Active"  """.format(name),as_dict=1)
+	# if len(get_all)!=0:
+	# 	for i in get_all:
+	# 		row = doc.append("barcodes", {})
+	# 		row.barcode=i['name']
+			
+	# doc.save(ignore_permissions=True)
+	# tag_exists=frappe.db.sql("""select name from `tabItem Tag` where tag_item_serial='{}' """.format(name),as_dict=1)
+	# if len(tag_exists)!=0:
+	# 	tag_doc=frappe.get_doc("Item Tag",tag_exists[0]['name'])
+	# 	for j in get_all:
+	# 		check_bcode=frappe.db.sql("""select name from `tabItem tag child` where  bcode='{}'  and parent='{}'  """.format(i['name'],name),as_dict=1)
+	# 		if len(check_bcode)==0:
+	# 			row = tag_doc.append("items", {})
+	# 			row.item_code=name
+	# 			row.bcode=j['name']
+	# 			row.qty=1
+	# 	tag_doc.save(ignore_permissions=True)
+	# else:
+	# 	tags = frappe.get_doc({"doctype":"Item Tag","tag_item_serial":name})
+	# 	for k in get_all:
+	# 		row = tags.append("items", {})
+	# 		row.item_code=name
+	# 		row.bcode=k['name']
+	# 		row.qty=1
+			
+	# 	tags.save(ignore_permissions=True)
+
+
+
+
+
+
