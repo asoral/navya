@@ -212,7 +212,7 @@ doc_events = {
             "Item":{
                    "after_insert":["navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
                   "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save',"navya.api_folder.py.project.enabled_items_kit",'navya.api_folder.py.item.stock_value_update'],
-                   #"autoname":"navya.api_folder.py.item.item_auto_name",
+                  "on_update":["navya.api_folder.py.item.serial_no_gen"],
 
                 },
             "Purchase Order":{
@@ -284,6 +284,10 @@ doc_events = {
                 "Bin":{
                    # "after_insert":["navya.api_folder.py.item.stock_value_update"],
                 },
+                "Stock Ledger Entry":{
+                    "on_submit":["navya.api_folder.py.item.barcode_serial_sle"],
+                },
+
 
 
 

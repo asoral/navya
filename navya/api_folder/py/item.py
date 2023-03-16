@@ -339,40 +339,70 @@ def pattern_not_required(doc,method):
 
 
 
+
+
 @frappe.whitelist(allow_guest=True)
-def set_barcode_and_serial(name=None):
-	return
-	# if not name:
-	# 	return
-		
-	# doc=frappe.get_doc("Item",name)
-	# get_all=frappe.db.sql("""select name from `tabSerial No` where item_code='{}' and status="Active"  """.format(name),as_dict=1)
-	# if len(get_all)!=0:
-	# 	for i in get_all:
-	# 		row = doc.append("barcodes", {})
-	# 		row.barcode=i['name']
-			
-	# doc.save(ignore_permissions=True)
-	# tag_exists=frappe.db.sql("""select name from `tabItem Tag` where tag_item_serial='{}' """.format(name),as_dict=1)
-	# if len(tag_exists)!=0:
-	# 	tag_doc=frappe.get_doc("Item Tag",tag_exists[0]['name'])
-	# 	for j in get_all:
-	# 		check_bcode=frappe.db.sql("""select name from `tabItem tag child` where  bcode='{}'  and parent='{}'  """.format(i['name'],name),as_dict=1)
-	# 		if len(check_bcode)==0:
-	# 			row = tag_doc.append("items", {})
-	# 			row.item_code=name
-	# 			row.bcode=j['name']
-	# 			row.qty=1
-	# 	tag_doc.save(ignore_permissions=True)
-	# else:
-	# 	tags = frappe.get_doc({"doctype":"Item Tag","tag_item_serial":name})
-	# 	for k in get_all:
-	# 		row = tags.append("items", {})
-	# 		row.item_code=name
-	# 		row.bcode=k['name']
-	# 		row.qty=1
-			
-	# 	tags.save(ignore_permissions=True)
+def serial_no_gen(doc,method):
+	if doc.project and doc.has_variants==0:
+		print(34777777)
+		project=doc.project
+		project_split=project.split("-")
+		print(project,"project")
+		print(project_split,'project_split')
+		find_digit=[]
+		for m in project_split:
+			m_strip=m.strip()
+			if m_strip.isdigit():
+				find_digit.append(m_strip)
+				
+		if find_digit:
+			serial_no="{}.####".format(find_digit[0])
+			doc.db_set("has_serial_no",1, update_modified=False)
+			doc.db_set("serial_no_series",serial_no, update_modified=False)
+		else:
+			frappe.msgprint("Serial No digit not found in project series")
+
+
+@frappe.whitelist(allow_guest=True)
+def barcode_serial_sle(doc,method):
+	doc.queue_action('set_barcode_and_serial', timeout=30000)
+
+
+
+@frappe.whitelist(allow_guest=True)
+def set_barcode_and_serial(doc,method=None):
+	#----------------barcode save-------
+	if doc.serial_no:
+		#frappe.throw("lllllll")
+		doc_no=doc.serial_no
+		split_son=doc_no.split("\n")
+		for s in split_son:
+			son_doc=frappe.get_doc("Serial No",s)
+			item_doc=frappe.get_doc("Item",son_doc.item_code)
+			br_exists=frappe.db.sql("""select parent from `tabItem Barcode` where barcode='{}' """.format(son_doc.name),as_dict=1)
+			if len(br_exists)==0:
+				row = item_doc.append("barcodes", {})
+				row.barcode=son_doc.name
+				item_doc.save(ignore_permissions=True)
+
+			tag_exists=frappe.db.sql("""select name from `tabItem Tag` where tag_item_serial='{}' """.format(son_doc.item_code),as_dict=1)
+			if len(tag_exists)!=0:
+				tag_doc=frappe.get_doc("Item Tag",tag_exists)
+				check_bcode=frappe.db.sql("""select name from `tabItem tag child` where  bcode='{}'  and parent='{}'  """.format(son_doc.name,tag_doc),as_dict=1)
+				if len(check_bcode)==0:
+					row = tag_doc.append("items", {})
+					row.item_code=son_doc.item_code
+					row.bcode=son_doc.name
+					row.qty=1
+					tag_doc.save(ignore_permissions=True)
+			else:
+				tags = frappe.get_doc({"doctype":"Item Tag","tag_item_serial":son_doc.item_code})
+				row = tags.append("items", {})
+				row.item_code=son_doc.item_code
+				row.bcode=son_doc.name
+				row.qty=1
+				tags.save(ignore_permissions=True)
+
 
 
 

@@ -100,7 +100,7 @@
    "fieldtype": "Select",
    "in_standard_filter": 1,
    "label": "Issue Status",
-   "options": "Open\nClose\nOnhold\nReopen\nWe are testing"
+   "options": "Open\nClose\nOnhold\nReopen\nWe are testing\nLock Solution"
   },
   {
    "fieldname": "issue__description_section",
@@ -232,7 +232,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-01-13 11:36:22.653357",
+ "modified": "2023-03-15 10:00:01.697422",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

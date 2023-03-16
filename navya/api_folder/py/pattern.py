@@ -80,7 +80,6 @@ def pattern_create_for_this(item="",variant_of=None):
 				ptt_doc=frappe.get_doc("Pattern",i.name)
 				pkl=frappe.db.sql("""select name from `tabPattern` where item_code="{}" and sheet_no={}  """.format(item,ptt_doc.sheet_no),as_dict=1)
 				if len(pkl)==0:
-					print(84)
 					dc={"doctype":"Pattern", "sheet_no":ptt_doc.sheet_no,"item_code":item,"item_type":"Variant","pattern_image":ptt_doc.pattern_image}
 					if ptt_doc.naming_series!=None:
 						dc['naming_series']=ptt_doc.naming_series
@@ -95,3 +94,42 @@ def pattern_create_for_this(item="",variant_of=None):
 					frappe.db.commit()
 					
 		return frappe.msgprint("Pattern Sync successfully")
+
+
+
+
+@frappe.whitelist()
+def pattern_create_for_this_temp(item=None):
+	print(item,"item")
+	get_all_variants=frappe.db.sql("""select name from `tabItem` where variant_of='{}'   """.format(item),as_dict=1)
+	if get_all_variants:
+		print(get_all_variants,'get_all_variants')
+		for k in get_all_variants:
+			get_all_pattern=[]
+			data=frappe.db.sql("""select name from `tabPattern` where docstatus=1 and item_code="{}" """.format(k['name']),as_dict=1)
+			if len(data)!=0:
+				for j in data:
+					get_all_pattern.append(j['name'])
+					
+			if get_all_pattern:
+				for i in get_all_pattern:
+					print(i,'116')
+					ptt_doc=frappe.get_doc("Pattern",i)
+					print(ptt_doc.sheet_no,'ptt_doc')
+					pkl=frappe.db.sql("""select name from `tabPattern` where item_code="{}" and sheet_no={}  """.format(item,ptt_doc.sheet_no),as_dict=1)
+					print(pkl,"pkl")
+					if len(pkl)==0:
+						print(1200000)
+						dc={"doctype":"Pattern","sheet_no":ptt_doc.sheet_no,"item_code":k['name'],"item_type":"Variant","pattern_image":ptt_doc.pattern_image}
+						if ptt_doc.naming_series!=None:
+							dc['naming_series']=ptt_doc.naming_series
+							
+						if ptt_doc.project:
+							dc['project']=ptt_doc.project
+						
+						dc['patterns']=ptt_doc.patterns
+						dc['sizes']=ptt_doc.sizes
+						todo = frappe.get_doc(dc)
+						todo.save(ignore_permissions=True)
+						frappe.db.commit()
+						return frappe.msgprint("Pattern Sync successfully")

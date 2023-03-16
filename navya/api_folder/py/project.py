@@ -836,72 +836,151 @@ def make_custom_variants(items=None,custom=None):
 
 @frappe.whitelist(allow_guest=True)
 def make_custom_variants_so(items=None,customer=None):
-	if not  items:
-		return
-		
-		
-		
-	items=json.loads(items)
-	print(items,999999999)
-	for i in items:
-		doc_items=frappe.get_doc("Item",i)
-		parent=doc_items.variant_of
-		check_att=frappe.db.sql("""select parent from `tabItem Variant Attribute` where parent='{}' and attribute="Item Group"  """.format(parent),as_dict=1)
-		if len(check_att)==0:
-			print("aparent")
-			parent_doc=frappe.get_doc("Item",parent)
-			row = parent_doc.append("attributes", {})
-			row.attribute="Item Group"
-			parent_doc.save(ignore_permissions=True)
-
-		d={}
-		print("2222222222222222")
-		for m in doc_items.attributes:
-			d[m.attribute]=m.attribute_value
-				
-		all_keys=list(d.keys())
-		if "Item Group" not in all_keys:
-			d['Item Group']="Customise"
-
-		print(d,"ddddddddddddddddd")
-
-		variants=create_variant(parent,d)
-		if doc_items.project:
-			variants.set("project",doc_items.project)
-			
-		print(d,"ddddddddddddddddd")
-		variants.set("item_group","Customise")
+	if items and customer:
+		if not frappe.db.exists("Item",items):
+			return
+		doc=frappe.get_doc("Item",items)
+		customer_list=[]
 		customer=customer.split(" ")
 		if len(customer)==1:
 			cus=customer[0][:1]
-			#variants.set("item_name",variants.item_name+"-"+customer[0])
-			variants.set("item_code",variants.item_name+"-"+cus)
-			#variants.db_set("item_code",variants.item_name+"-"+customer[0], update_modified=False)
+			customer_list.append(cus)
 			
-		if len(customer)==2:
+		if len(customer)>1:
 			cus=customer[0][:1]+customer[1][:1]
-			cus_f=customer[0]+"-"+customer[1]
-			#variants.set("item_name",variants.item_name+"-"+cus_f)
-			variants.set("item_code",variants.item_name+"-"+cus)
-			#variants.db_set("item_code",variants.item_name+"-"+cus_f, update_modified=False)
-		variants.save(ignore_permissions=True)
-		print(variants.name,'variants.name')
+			customer_list.append(cus)
+			
+		if not customer_list:
+			frappe.msgprint("Not Found customer")
+			return
+			
+		d={'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":doc.item_code+"-"+customer_list[0],"image":doc.image}
+		n=frappe.get_doc(d)
+		n.save(ignore_permissions=True)
+		bom_copy_so_enabled_item(items,n.name)
+		make_pattren_from_variant_so(items,n.name)
 		TAG_RE = re.compile(r'<[^>]+>')
-		des=TAG_RE.sub('', variants.description)
-		fetch_prices=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'   """.format(variants.name),as_dict=1)
-
-
+		des=TAG_RE.sub('', doc.description)
+		fetch_prices=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}' and workflow_state='Approved'  """.format(doc.item_code),as_dict=1)
+		if len(fetch_prices)==0:
+			frappe.msgprint("Item Price is missing for this Item")
+			
+			
 		item_dict={}
-		item_dict['item_code']=variants.name
-		item_dict['item_name']=variants.item_name
+		item_dict['item_code']=n.name
+		item_dict['item_name']=n.item_name
 		item_dict['description']=des
-		item_dict['stock_uom']=variants.stock_uom
+		item_dict['stock_uom']=n.stock_uom
 		if len(fetch_prices)!=0:
 			item_dict['rate']=fetch_prices[0]['price_list_rate']
-
-
-
-		print(item_dict,'item_dict')
 		
-	return item_dict
+		return item_dict
 
+
+
+
+@frappe.whitelist()
+def bom_copy_so_enabled_item(variant=None,item=None):
+	if not variant and not item:
+		return
+
+	doc=frappe.get_doc("Item",variant)
+	if  doc.variant_of:
+		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  and is_default=1 limit 1  """.format(doc.variant_of),as_dict=1)
+		if len(get_bom_name)!=0:
+			frappe.logger().debug(f"pkijk----------oooooowwwooooo-------- {get_bom_name[0]['project']}")
+			bom=frappe.get_doc({
+				'doctype': 'BOM',
+				'item':item,
+				"default_pattern":get_bom_name[0]['default_pattern'],
+				#"project":get_bom_name[0]['project']
+			})
+			if get_bom_name[0]['project']!=None:
+				bom.set("project",get_bom_name[0]['project'])
+
+			bom_tb=frappe.get_doc("BOM",get_bom_name[0]['name'])
+			
+			for item in   bom_tb.items:
+				row=bom.append('items', {})
+				row.item_code=item.item_code
+				row.qty=item.qty
+				row.uom=item.uom
+
+			if len(bom_tb.scrap_items)!=0:
+				for sc in bom_tb.scrap_items:
+					row=bom.append('scrap_items', {})
+					row.item_code=sc.item_code
+					row.stock_qty=sc.stock_qty
+
+			if len(bom_tb.exploded_items)!=0:
+				for ei in bom_tb.exploded_items:
+					row=bom.append('exploded_items', {})
+					row.item_code=ei.item_code
+					row.stock_qty=ei.stock_qty
+
+			if bom_tb.operations:
+				bom.routing=bom_tb.routing
+				bom.set('operations',bom_tb.operations)
+				bom.with_operations = 1
+
+			bom.set('plc_conversion_rate',bom_tb.plc_conversion_rate)
+			bom.conversion_rate=bom_tb.conversion_rate
+
+			bom.save(ignore_permissions=True)
+
+
+
+
+@frappe.whitelist()
+def make_pattren_from_variant_so(variant=None,item=None):
+	if not variant and not item:
+		return
+		
+	doc=frappe.get_doc("Item",variant)
+	if not doc.variant_of:
+		return
+
+	
+
+	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,"workflow_state":"Approved"},fields = ['name','sheet_no'])
+	variant_exits_sheet=[]
+	#frappe.logger().debug(f"variant_exits_sheet--------------- {variant_exits_sheet}")
+	if check_pattern_template:
+		sheet_no_temp=[num for num in range(1,len(check_pattern_template)+1)]
+		for sheet_num in sheet_no_temp:
+			sheet_exits_variant=frappe.get_all('Pattern', filters ={'item_code':item,'sheet_no':sheet_num,"workflow_state":"Approved"},fields = ['project','sheet_no'])
+			if not sheet_exits_variant:
+				frappe.logger().debug(f"jjjjjjjjjjjjjjjjjjjj---------- {sheet_num}")
+				variant_exits_sheet.append(sheet_num)
+		frappe.logger().debug(f"qqqqqqqqqqq---------- {variant_exits_sheet}")
+		if variant_exits_sheet:
+			frappe.logger().debug(f"ttttttttttttt--------------- {variant_exits_sheet}")
+			for sheet_no in variant_exits_sheet:
+				frappe.logger().debug(f"ssssssssss---------- {sheet_no}")
+				make_pattern= frappe.get_doc({
+					'doctype': 'Pattern',
+					'item_code':item,
+					"sheet_no":sheet_no,
+                    "created_on":"automated",
+					#"naming_series":check_pattern_template[0]['name']+"-"
+				})
+				temp_prt=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no,"workflow_state":"Approved"},fields = ['name','pattern_image'])
+				if len(temp_prt)!=0:
+					if temp_prt[0]['pattern_image']!=None:
+						make_pattern.set('pattern_image',temp_prt[0]['pattern_image'])
+						get_doc=frappe.get_doc("Pattern",temp_prt[0]['name'])
+						siz=get_doc.sizes
+						ptr=get_doc.patterns
+						if len(ptr)!=0:
+							for p in ptr:
+								rows=make_pattern.append("patterns",{})
+								rows.size=p.size
+								rows.pattern_attachment=p.pattern_attachment
+								rows.fabric_1=p.fabric_1
+								rows.fabric_2=p.fabric_2
+						if len(siz)!=0:
+							for s in  siz:
+								row=make_pattern.append("sizes",{})
+								row.size=s.size
+								row.image_ptrn=s.image_ptrn
+				make_pattern.save(ignore_permissions=True)

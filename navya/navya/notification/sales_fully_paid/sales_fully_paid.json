@@ -1,0 +1,29 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.status==\"Paid\"",
+ "creation": "2023-03-15 16:22:27.770139",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Sales Invoice",
+ "enabled": 1,
+ "event": "Submit",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Hey,\nPlease Make Delivery Note for This Sales invoice.",
+ "modified": "2023-03-15 16:25:44.623257",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Sales Fully Paid",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Manufacturing Manager"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "Sales Invoice is Fully Paid ,Now ready to delivery"
+}

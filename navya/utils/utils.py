@@ -479,20 +479,20 @@ def stock_from_events(source_name, target_doc=None):
             			"doctype": "Stock Entry Detail",
             			"field_map": {
                					"item_code":"item_code",
-						"qty":"qty",
+						"qty_sent":"qty",
 						"uom":"uom",
 						"rate":"items_price",
-                                                "source_warehouse":"s_warehouse"
+                        "source_warehouse":"s_warehouse"
 				}
             		},
 				"Event Child 2": {
-            				"doctype": "Stock Entry Detail",
-           				 "field_map": {
-						"item_code":"item_code",
-                                                "qty":"qty",
-                                                "uom":"uom",
-						"rate":"items_price",
-                                                "source_warehouse":"s_warehouse"
+            					"doctype": "Stock Entry Detail",
+           						 "field_map": {
+									"item_code":"item_code",
+                      			  "qty_sent":"qty",
+                      		  "uom":"uom",
+								"rate":"items_price",
+                      		  "source_warehouse":"s_warehouse"
 
            		 }
 

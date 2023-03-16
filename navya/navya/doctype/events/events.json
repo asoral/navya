@@ -13,6 +13,7 @@
   "event_status",
   "has_certificate",
   "location",
+  "rack_print",
   "column_break_2",
   "type",
   "level",
@@ -305,13 +306,18 @@
    "fieldtype": "Int",
    "label": "Sample Table  Sent Qty Total",
    "read_only": 1
+  },
+  {
+   "fieldname": "rack_print",
+   "fieldtype": "Int",
+   "label": "Rack Print"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-03-09 16:17:17.579333",
+ "modified": "2023-03-14 19:43:04.580143",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",
