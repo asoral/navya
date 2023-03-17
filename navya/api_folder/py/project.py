@@ -861,7 +861,7 @@ def make_custom_variants_so(items=None,customer=None):
 		make_pattren_from_variant_so(items,n.name)
 		TAG_RE = re.compile(r'<[^>]+>')
 		des=TAG_RE.sub('', doc.description)
-		fetch_prices=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}' and workflow_state='Approved'  """.format(doc.item_code),as_dict=1)
+		fetch_prices=frappe.db.sql("""select name,price_list_rate from `tabItem Price` where item_code='{}' and workflow_state='Approved'  """.format(doc.item_code),as_dict=1)
 		if len(fetch_prices)==0:
 			frappe.msgprint("Item Price is missing for this Item")
 			
@@ -872,6 +872,7 @@ def make_custom_variants_so(items=None,customer=None):
 		item_dict['description']=des
 		item_dict['stock_uom']=n.stock_uom
 		if len(fetch_prices)!=0:
+			make_price_doc(new=n.name,old=fetch_prices[0]['name'])
 			item_dict['rate']=fetch_prices[0]['price_list_rate']
 		
 		return item_dict
@@ -984,3 +985,25 @@ def make_pattren_from_variant_so(variant=None,item=None):
 								row.size=s.size
 								row.image_ptrn=s.image_ptrn
 				make_pattern.save(ignore_permissions=True)
+
+
+@frappe.whitelist()
+def make_price_doc(new=None,old=None):
+	if not new and not old:
+		return 
+	old=frappe.get_doc("Item Price",old)
+	from datetime import datetime
+	from frappe.utils import add_to_date
+	today = datetime.now().strftime('%Y-%m-%d')
+	before_2_days = add_to_date(datetime.now(), days=-2, as_string=True)
+	child_doc= frappe.get_doc({
+					'doctype': 'Item Price',
+					'item_code':new,
+					"price_list":old.price_list,
+					"price_list_rate":old.price_list_rate,
+					"valid_from":before_2_days,
+					
+					})
+	child_doc.save(ignore_permissions=True)
+	child_doc.db_set("workflow_state","Approved", update_modified=False)
+	child_doc.db_set("valid_from",before_2_days, update_modified=False)

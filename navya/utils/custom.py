@@ -65,7 +65,7 @@ def bom_copy(doc,method):
 			bom.set('plc_conversion_rate',bom_tb.plc_conversion_rate)
 			bom.conversion_rate=bom_tb.conversion_rate
 
-			bom.insert()
+			bom.insert(ignore_permissions=True)
 
 @frappe.whitelist()
 def check_pro_task(doc,method):
@@ -237,7 +237,7 @@ def so_link_pattern(doc,method):
 			for  pt in  pattren:
 				pt_doc=frappe.get_doc("Pattern",pt['name'])
 				pt_doc.set("customer_order_number",doc.name)
-				pt_doc.save()
+				pt_doc.save(ignore_permissions=True)
 			doc.set("pattern",pattren[0]['name'])
 
 
@@ -288,7 +288,7 @@ def bom_approval_so(doc,method):
 			for  b in  bom:
 				bm_doc=frappe.get_doc("BOM",b['name'])
 				bm_doc.set("so_approve",1)
-				bm_doc.save()
+				bm_doc.save(ignore_permissions=True)
 			#doc.set("pattern",pattren[0]['name'])
 
 
@@ -344,7 +344,7 @@ def automate_customer_contact(doc,method):
 				links=contact.append("links",{})
 				links.link_doctype="Customer"
 				links.link_name=doc.customer_name
-				contact.insert()
+				contact.insert(ignore_permissions=True)
 				#docs.db_set("status",, update_modified=False)
 
 
@@ -356,7 +356,7 @@ def automate_customer_contact(doc,method):
 			ph.phone=doc.customer_mobile_no
 			cont_doc.set("mobile_no",doc.customer_mobile_no)
 			cont_doc.set("phone",doc.customer_mobile_no)
-			cont_doc.save()
+			cont_doc.save(ignore_permissions=True)
 
 		doc.set("customer_primary_contact",conact_exists[0]['parent'])
 		doc.set("mobile_no",doc.customer_mobile_no)
@@ -370,7 +370,7 @@ def create_warehouse_events(doc,method):
 		warehouse_data={"doctype": "Warehouse","warehouse_name":doc.training_program}
 		if not frappe.db.exists('Warehouse',doc.training_program):
 			create_warehouse=frappe.get_doc(warehouse_data)
-			create_warehouse.insert()
+			create_warehouse.insert(ignore_permissions=True)
 
 
 

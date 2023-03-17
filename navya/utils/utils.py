@@ -542,7 +542,7 @@ def events_table_images(project=None):
 								"events":"Table No.1",
                                                                 "fid":project_img['name']
 							})
-							disp_4.insert()
+							disp_4.insert(ignore_permissions=True)
 
 
 	if table_3 and len(table_3_list)!=0:
@@ -571,7 +571,7 @@ def events_table_images(project=None):
 								"events":"Table No.3",
                                                                 "fid":project_img['name']
 							})
-							disp_7.insert()
+							disp_7.insert(ignore_permissions=True)
 	if table_2 and len(table_2_list)!=0:
 		frappe.logger().debug(f"table_2...{table_2_list}")
 		if (table_2_list)!=0:
@@ -598,7 +598,7 @@ def events_table_images(project=None):
 								"events":"Table No.2",
                                                                 "fid":project_img['name']
 							})
-							disp_5.insert()
+							disp_5.insert(ignore_permissions=True)
 
 
 
