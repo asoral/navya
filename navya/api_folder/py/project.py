@@ -836,6 +836,7 @@ def make_custom_variants(items=None,custom=None):
 
 @frappe.whitelist(allow_guest=True)
 def make_custom_variants_so(items=None,customer=None):
+	customer_default=customer
 	if items and customer:
 		if not frappe.db.exists("Item",items):
 			return
@@ -854,7 +855,22 @@ def make_custom_variants_so(items=None,customer=None):
 			frappe.msgprint("Not Found customer")
 			return
 			
-		d={'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":doc.item_code+"-"+customer_list[0],"image":doc.image}
+			
+		codes=doc.item_code
+		codes_split=codes.split("-")
+		code_split_no=codes_split[0].split(" ")
+		item_code_set=[]
+		item_name_set=[]
+		for i in codes_split:
+			if i.isupper():
+				item_code_set.append(i)
+			else:
+				item_name_set.append(i)
+				
+		item_code_join=str(code_split_no[0])+"-"+"-".join(item_code_set)
+		item_name_join="-".join(item_name_set)
+		d={'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":item_code_join+"-"+customer_list[0],"item_name":item_name_join+"-"+customer_default,"image":doc.image}
+		#d={'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":doc.item_code+"-"+customer_list[0],"image":doc.image}
 		n=frappe.get_doc(d)
 		n.save(ignore_permissions=True)
 		bom_copy_so_enabled_item(items,n.name)

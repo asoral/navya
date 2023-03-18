@@ -173,11 +173,15 @@ def item_auto_name(doc,method):
 
 @frappe.whitelist()
 def stock_value_update(doc,method):
-	if not doc.get("__islocal"):
-		bin=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(doc.item_code),as_dict=1)
-		if len(bin)!=0:
-			if bin[0]['qty']!=None:
-				doc.db_set("net_stock_value",bin[0]['qty'], update_modified=False)
+	if doc.item_code and doc.is_cancelled==0:
+		doc_item=frappe.get_doc("Item",doc.item_code)
+		if doc.qty_after_transaction!=None:
+			current_val=float(doc.qty_after_transaction)
+			bin=frappe.db.sql("""select sum(qty_after_transaction) as qty from `tabStock Ledger Entry` where item_code='{}' and name!='{}' and docstatus=1  """.format(doc.item_code,doc.name),as_dict=1)
+			if len(bin)!=0:
+				if bin[0]['qty']!=None:
+					latest_stock=float(bin[0]['qty'])+current_val
+					doc_item.db_set("net_stock_value",latest_stock, update_modified=False)
 
 
 
@@ -341,26 +345,14 @@ def pattern_not_required(doc,method):
 
 
 
+
 @frappe.whitelist(allow_guest=True)
 def serial_no_gen(doc,method):
-	if doc.project and doc.has_variants==0:
-		print(34777777)
-		project=doc.project
-		project_split=project.split("-")
-		print(project,"project")
-		print(project_split,'project_split')
-		find_digit=[]
-		for m in project_split:
-			m_strip=m.strip()
-			if m_strip.isdigit():
-				find_digit.append(m_strip)
-				
-		if find_digit:
-			serial_no="{}.####".format(find_digit[0])
-			doc.db_set("has_serial_no",1, update_modified=False)
-			doc.db_set("serial_no_series",serial_no, update_modified=False)
-		else:
-			frappe.msgprint("Serial No digit not found in project series")
+	item_serial=doc.item_code.split(" ")
+	serial_no="{}.####".format(item_serial[0])
+	doc.db_set("has_serial_no",1, update_modified=False)
+	doc.db_set("serial_no_series",serial_no, update_modified=False)
+
 
 
 @frappe.whitelist(allow_guest=True)
@@ -404,6 +396,21 @@ def set_barcode_and_serial(doc,method=None):
 				tags.save(ignore_permissions=True)
 
 
+@frappe.whitelist()
+def stock_value_command_line():
+	doc_all=frappe.db.sql("""select name from `tabItem` where has_variants=0 and disabled=0 """,as_dict=1)
+	for i in doc_all:
+		print(i['name'],'name')
+		if frappe.db.exists("Item",i['name']):
+			doc=frappe.get_doc("Item",i['name'])
+			#current_val=float(doc.qty_after_transaction)
+			bin=frappe.db.sql("""select sum(qty_after_transaction) as qty from `tabStock Ledger Entry` where item_code='{}'  and docstatus=1  """.format(doc.item_code),as_dict=1)
+			if len(bin)!=0:
+				if bin[0]['qty']!=None:
+					latest_stock=float(bin[0]['qty'])
+					doc.db_set("net_stock_value",latest_stock, update_modified=False)
+					doc.save()
+					frappe.db.commit()
 
 
 

@@ -118,10 +118,10 @@ doc_events = {
 # 		"on_trash": "method"
 #	}
     "Timesheet": {
-	        "before_submit":["navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.salary_slip.overtime_hours_ts","navya.api_folder.py.timesheet.item_required_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
-                "after_insert":["navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc","navya.api_folder.py.timesheet.set_from_time_slot"],
-                "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces","navya.api_folder.py.timesheet.today_day"],
-                "validate":["navya.utils.api.set_shift_type"],
+	        "before_submit":["navya.api_folder.py.timesheet.set_to_time_none_before_submit","navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.salary_slip.overtime_hours_ts","navya.api_folder.py.timesheet.item_required_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
+            "after_insert":["navya.api_folder.py.timesheet.set_to_time_none_before_insert","navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc","navya.api_folder.py.timesheet.set_from_time_slot"],
+            "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces","navya.api_folder.py.timesheet.today_day"],
+            "validate":["navya.utils.api.set_shift_type"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
         "Scheduled Timer":{
@@ -211,8 +211,8 @@ doc_events = {
                 },
             "Item":{
                    "after_insert":["navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
-                  "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save',"navya.api_folder.py.project.enabled_items_kit",'navya.api_folder.py.item.stock_value_update'],
-                  "on_update":["navya.api_folder.py.item.serial_no_gen"],
+                  "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save',"navya.api_folder.py.project.enabled_items_kit"],
+                  #"on_update":["navya.api_folder.py.item.serial_no_gen"],
 
                 },
             "Purchase Order":{
@@ -285,7 +285,7 @@ doc_events = {
                    # "after_insert":["navya.api_folder.py.item.stock_value_update"],
                 },
                 "Stock Ledger Entry":{
-                    "on_submit":["navya.api_folder.py.item.barcode_serial_sle"],
+                    "on_submit":["navya.api_folder.py.item.barcode_serial_sle","navya.api_folder.py.item.stock_value_update"],
                 },
 
 

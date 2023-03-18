@@ -75,6 +75,9 @@ def make_reverse_se(name=None):
 	if doc_old.work_order:
 		d['work_order']=doc_old.work_order
 	d['fg_completed_qty']=doc_old.fg_completed_qty
+	if doc_old.event_name:
+		d['event_name']=doc_old.event_name
+
 	se=frappe.get_doc(d)
 	for s in doc_old.items:
 		row = se.append("items", {})

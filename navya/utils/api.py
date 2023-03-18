@@ -288,6 +288,7 @@ def create_timesheet_from_jc(doc,method):
 					make_timesheet.insert()
 					make_timesheet.submit()
 				except  Exception as e:
+					#create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=e)
 					pass
 
 
@@ -340,6 +341,9 @@ def submit_timesheet_bulk():
 				ts_doc.submit()
 
 			except  Exception as e:
+				from navya.api_folder.py.logs import create_timesheets_log
+				create_timesheets_log(method="submit",from_time=td.from_time,to_time=to_time_now,error_result=e)
+				#frappe.db.sql(""" update `tabTimesheet` set docstatus=1,  """)
 				pass
 	frappe.db.commit()
 

@@ -1,6 +1,7 @@
 import frappe
 from frappe.model.mapper import get_mapped_doc
-from frappe.utils import time_diff,now,today
+from frappe import utils
+from frappe.utils import time_diff,now,today,time_diff_in_hours
 
 @frappe.whitelist()
 def check_from_time_ts(doc,method):
@@ -263,3 +264,25 @@ def lunch_time_not_add(doc,method):
 	min=int(tsplit[1])+1
 	if hours==13 and min>35:
 		frappe.throw("Lunch Time not include in Timesheet")
+
+
+@frappe.whitelist()
+def set_to_time_none_before_insert(doc,method):
+	if doc.time_logs and doc.without_source==0:
+		tnow=utils.now()
+		for i in doc.time_logs:
+			i.db_set("to_time",None, update_modified=False)
+			i.db_set("from_time",tnow, update_modified=False)
+			i.db_set("completed",0, update_modified=False)
+			i.db_set("hours",0, update_modified=False)
+
+
+@frappe.whitelist()
+def set_to_time_none_before_submit(doc,method):
+	if doc.time_logs and doc.without_source==0:
+		tnow=utils.now()
+		for i in doc.time_logs:
+			hours=float(time_diff_in_hours(tnow,i.from_time))
+			i.db_set("to_time",tnow, update_modified=False)
+			i.db_set("hours",hours, update_modified=False)
+			
