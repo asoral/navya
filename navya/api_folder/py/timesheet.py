@@ -84,7 +84,7 @@ def make_ts_events(source_name, target_doc=None):
                 {"Events": {
                         "doctype": "Timesheet",
                                 "field_map": {
-                                        "event_name": "event_name"
+                                "event_name": "event_name"
 
                          }
 
@@ -275,6 +275,8 @@ def set_to_time_none_before_insert(doc,method):
 			i.db_set("from_time",tnow, update_modified=False)
 			i.db_set("completed",0, update_modified=False)
 			i.db_set("hours",0, update_modified=False)
+			
+		doc.db_set("total_hours",0, update_modified=False)
 
 
 @frappe.whitelist()

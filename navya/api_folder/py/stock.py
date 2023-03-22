@@ -66,7 +66,13 @@ def make_reverse_se(name=None):
 	if not name:
 		return
 	doc_old=frappe.get_doc("Stock Entry",name)
-	d={'doctype':"Stock Entry","stock_entry_type":"Material Transfer for Manufacture"}
+	if doc_old.reverse_entry==1:
+		frappe.throw("its made(Reverse Entry)")
+		
+	if doc_old.reverse_stock_entry_from:
+		frappe.throw("It is Reverse Entry")
+
+	d={'reverse_stock_entry_from':doc_old.name,'doctype':"Stock Entry","stock_entry_type":"Material Transfer for Manufacture"}
 	if doc_old.from_bom:
 		d['bom_no']=doc_old.bom_no
 		d['from_bom']=1
@@ -99,3 +105,4 @@ def make_reverse_se(name=None):
 		row.basic_rate=s.basic_rate
 	se.insert(ignore_permissions=True)
 	frappe.msgprint("Stock Entry created successfully")
+	doc_old.db_set("reverse_entry",1, update_modified=False)

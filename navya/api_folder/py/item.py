@@ -4,6 +4,7 @@ import re
 import random
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import make_autoname
+from navya.api_folder.py.item_variants import make_variant_item_code_custom
 from erpnext.controllers.item_variant import (create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant,
 			copy_attributes_to_variant,make_variant_item_code)
 
@@ -89,7 +90,8 @@ def create_variant_project(item, args):
 
 		variant.set("attributes", variant_attributes)
 		copy_attributes_to_variant(template, variant)
-		make_variant_item_code(template.item_code, template.item_name, variant)
+		#make_variant_item_code(template.item_code, template.item_name, variant)
+		make_variant_item_code_custom(template.item_code, template.item_name, variant)
 		variant.save(ignore_permissions=True)
 
 
@@ -273,7 +275,19 @@ def custom_title_fields(doc,method):
 		if size:
 			size=size[0]['attribute_value']
 			data="Stock:{},Size:{}".format(doc.net_stock_value or 0,size)
-			doc.set('custom_title',data) 
+			doc.db_set("custom_title",data, update_modified=False)
+			doc.db_set("item_size",size, update_modified=False)
+			
+			
+		from erpnext.stock.dashboard.item_dashboard import get_data
+		net_stock=0
+		get_stock=get_data(item_code=doc.item_code)
+		for jk in get_stock:
+			if not jk['actual_qty']<0:
+				net_stock+=jk['actual_qty']
+				
+		doc.db_set("net_stock_value",net_stock, update_modified=False)
+					
 
 
 
@@ -348,16 +362,17 @@ def pattern_not_required(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def serial_no_gen(doc,method):
-	item_serial=doc.item_code.split(" ")
-	serial_no="{}.####".format(item_serial[0])
+	item_serial=re.findall(r'\d+',doc.item_code)
+	n = str(random.random())
+	serial_no="{}.####".format(item_serial[0] or n[2:])
 	doc.db_set("has_serial_no",1, update_modified=False)
 	doc.db_set("serial_no_series",serial_no, update_modified=False)
 
 
 
-@frappe.whitelist(allow_guest=True)
-def barcode_serial_sle(doc,method):
-	doc.queue_action('set_barcode_and_serial', timeout=30000)
+# @frappe.whitelist(allow_guest=True)
+# def barcode_serial_sle(doc,method):
+# 	doc.queue_action('set_barcode_and_serial', timeout=30000)
 
 
 
@@ -398,21 +413,67 @@ def set_barcode_and_serial(doc,method=None):
 
 @frappe.whitelist()
 def stock_value_command_line():
-	doc_all=frappe.db.sql("""select name from `tabItem` where has_variants=0 and disabled=0 """,as_dict=1)
+	doc_all=frappe.db.sql(""" select name,project,variant_of from `tabItem` where has_variants=0 and disabled=0 and ignore_project=1 and item_code like "1540%" """,as_dict=1)
+	disks=[]
+	print(len(doc_all),'doc_all')
 	for i in doc_all:
 		print(i['name'],'name')
-		if frappe.db.exists("Item",i['name']):
-			doc=frappe.get_doc("Item",i['name'])
-			#current_val=float(doc.qty_after_transaction)
-			bin=frappe.db.sql("""select sum(qty_after_transaction) as qty from `tabStock Ledger Entry` where item_code='{}'  and docstatus=1  """.format(doc.item_code),as_dict=1)
-			if len(bin)!=0:
-				if bin[0]['qty']!=None:
-					latest_stock=float(bin[0]['qty'])
-					doc.db_set("net_stock_value",latest_stock, update_modified=False)
-					doc.save()
-					frappe.db.commit()
+		if i['project']:
+			if not frappe.db.exists("Project",i['project']):
+				continue
+		if i['variant_of']:
+			if not frappe.db.exists("Item",i['variant_of']):
+				continue
 
 
 
+	
+		if i['name'] not in ['841 -M-PEA-CTON-BP-k','841 -L-SK BL-CTON-BP-k','682NAVDS19DBPDHE02.1T-DPCH-M-CTON-BP-SHW-KFBPHW','840-M-BLU-BP-k','841 -L-PEA-CTON-BP-k','591 NAVDS19DBPPMEHE03.1T-PLIN-OFW-S','2SOZS7"','2SOZS14"','2SOZG7"','2SOZG14"','2" Trim GLD','1576 -71 Peonica-Coll-2 Pc Cullote Set-L-BLU-CTON-DP-HE-CTM-k','1576 -71 Peonica-Coll-2 Pc Cullote Set-L-BLU-CTON-DP-HE-CTM','1564 -27 Femyna-Long Top-M-YEL-CCREP-BP-CTM-k','1576 -47 Peonica-Maxi Dress-XS-BLU-CHA-CTM-HE-DP','1540 -55 Moroccan-2 piece Pant Set-M-MDAL-BP','1540 -55 Moroccan-2 piece Pant Set-L-MDAL-WHI-BP','1515 Jaipore Lehnga Set-C-PIS GRE-CHA-BP-MHW','1502 -1 Patch Match -Dress-M-OR-CHA-BP-RTW','1472 -47 Paisley -Coll-Maxi Dress-S-MDAL-BLA-BP-DP','1472 -47 Paisley -Coll-Maxi Dress-M-MDAL-BLA-BP-DP','1472 -47 Paisley -Coll-Maxi Dress-L-MDAL-BLA-BP-DP','1310 Periwinkle Paisley Garara-M-CHA-HE-PCHPNK','1310 Periwinkle Paisley Anarkali-M-CHA-PCHPNK-HE-MEMB-BP','1304 P193-DR-193','1284 AF20-JRSY-BLA-XS','1284 AF20-JRSY-BLA-XS','123 -1 test -Dress-M-INK BL','1131 NAVF20 P-614-XS-CHA-BP-PEA-','1130NAVSS20D-XS-CHA-PCHPNK-BP','1111 P-146 NAVF20-L-OFW-CHA-BP--','0587SS18DBPP02.1-TUR-M-CHA.','0483-BLA-C-CAS P-740-Kit','0483-BLA-C-CAS P-740','0032 -103 DS18DBPF02.1-MLT C-S-MDAL','0032','2" Trim','1.25" Elastic','1.25" Trim','1003 AW19DS42-BLA-L-RAY','1003 AW19DS42-CL-GRY-LNT-TNC','1003 AW19DS42-CS-GRY-LNT-TNC']:
+			if frappe.db.exists("Item",i['name']):
+				doc=frappe.get_doc("Item",i['name'])
+				if doc.ignore_project==0:
+					net_stock=0
+					from erpnext.stock.dashboard.item_dashboard import get_data
+					get_stock=get_data(item_code=doc.item_code)
+					for jk in get_stock:
+							if not jk['actual_qty']<0:
+								net_stock+=jk['actual_qty']
+								
+					doc.db_set("net_stock_value",net_stock, update_modified=False)
+					doc.db_set("ignore_project",1, update_modified=False)
+					try:
+						doc.save()
+						frappe.db.commit()
+					except:
+						from navya.api_folder.py.test_1 import remove_duplicate_attribute
+						m=[]
+						#d={'item_code':i['name']}
+						#m.append(d)
+						#remove_duplicate_attribute(m)
+						continue
+
+
+
+
+
+@frappe.whitelist()
+def net_stock_update_data(item=None):
+	if not item:
+		return
+	
+	doc=frappe.get_doc("Item",item)
+	old_stock=int(doc.net_stock_value)
+	from erpnext.stock.dashboard.item_dashboard import get_data
+	net_stock=0
+	get_stock=get_data(item_code=doc.item_code)
+	for jk in get_stock:
+		if not jk['actual_qty']<0:
+			net_stock+=jk['actual_qty']
+			
+	if old_stock!=int(net_stock):
+		doc.db_set("net_stock_value",net_stock, update_modified=False)
+		doc.save(ignore_permissions=True)
+		return 1
+		
 
 

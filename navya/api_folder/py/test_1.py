@@ -85,11 +85,12 @@ def custom_logs(data=None):
 
 
 @frappe.whitelist()
-def remove_duplicate_attribute():
+def remove_duplicate_attribute(get_items=None):
+	#get_items=json.loads(get_items)
 	#get_items=frappe.db.sql("""select item_code from `tabItem` where has_variants=0 and variant_of is not null  """,as_dict=1)
-	get_items=frappe.db.sql("""select item_code from `tabItem` where has_variants=1   """,as_dict=1)
+	#get_items=frappe.db.sql("""select item_code from `tabItem` where has_variants=1   """,as_dict=1)
 	added_attributes=[]
-	#get_items=[{"item_code":"1472 -62 Paisley -Coll-Hoodie set"}]
+	get_items=get_items
 	for i in get_items:
 		print(i['item_code'])
 		if i['item_code'] not in ["0587SS18DBPP02.1-TUR-M-CHA\\"]:

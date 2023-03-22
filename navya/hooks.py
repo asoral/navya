@@ -149,7 +149,7 @@ doc_events = {
             "before_submit":["navya.api_folder.py.sales.advance_calculate"],
             "on_update_after_submit":["navya.api_folder.py.sales.price_not_changed","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "on_update":["navya.api_folder.py.sales.set_so_link_item"],
-            "before_save":["navya.api_folder.py.sales.price_not_changed"],
+            "before_save":["navya.api_folder.py.sales.update_customer_attribute","navya.api_folder.py.sales.price_not_changed"],
         },
         "Job Card":{
 
@@ -184,7 +184,7 @@ doc_events = {
             },
             "BOM":{
                 "before_insert":["navya.api_folder.py.item.pattern_not_required","navya.utils.utils.bom_save_on_project","navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.bom.bom_copy_template"],
-                "before_submit":["navya.api_folder.py.bom.set_pattern_links","navya.api_folder.py.api.check_pattern_stage","navya.utils.api.make_item_price","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
+                "before_submit":["navya.utils.api.make_item_price","navya.api_folder.py.bom.set_pattern_links","navya.api_folder.py.api.check_pattern_stage","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
                 "on_update":["navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
                 #"validate":["navya.api_folder.py.item.check_item_disabled"],
 
@@ -210,7 +210,7 @@ doc_events = {
 
                 },
             "Item":{
-                   "after_insert":["navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
+                   "after_insert":["navya.api_folder.py.item.serial_no_gen","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
                   "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save',"navya.api_folder.py.project.enabled_items_kit"],
                   #"on_update":["navya.api_folder.py.item.serial_no_gen"],
 
@@ -285,7 +285,7 @@ doc_events = {
                    # "after_insert":["navya.api_folder.py.item.stock_value_update"],
                 },
                 "Stock Ledger Entry":{
-                    "on_submit":["navya.api_folder.py.item.barcode_serial_sle","navya.api_folder.py.item.stock_value_update"],
+                    "on_submit":["navya.api_folder.py.item.set_barcode_and_serial"],
                 },
 
 
@@ -353,6 +353,7 @@ override_whitelisted_methods = {
  	"frappe.desk.form.utils.utils.remove_attach": "navya.utils.utils.remove_attach",
     "erpnext.projects.doctype.task.task.make_timesheet":"navya.utils.timesheet.make_timesheet",
     #"frappe.desk.reportview.get":"navya.utils.custom_filters.get",
+    "erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item_variants.create_variant_custom",
      #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
     "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",
     # "erpnext.payroll.doctype.payroll_entry.payroll_entry.fill_employee_details":"navya.api_folder.py.enpe.fill_employee_details",

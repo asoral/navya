@@ -1,4 +1,5 @@
 import frappe
+import re
 
 @frappe.whitelist(allow_guest=True)
 def link_so_pttern(doc,method):
@@ -88,5 +89,38 @@ def price_not_changed(doc,method):
 					
 	if items_list:
 		split_msg=",".join(items_list)
-		msg="Item:-{}/Sorry Item Price are not matched for these Item".format(split_msg)
+		msg="Sorry Item Price are not matched for Item {}".format(split_msg)
 		frappe.throw(msg)
+
+
+@frappe.whitelist(allow_guest=True)
+def update_customer_attribute(doc,method):
+	exits_changes=[]
+	TAG_RE = re.compile(r'<[^>]+>')
+	if doc.customer and doc.docstatus!=2:
+		customer_doc=frappe.get_doc("Customer",doc.customer)
+		for i in doc.items:
+			exists_so=frappe.db.sql("""select name,item ,sales_order from `tabCustomer History` where item='{}' and sales_order='{}'  """.format(i.item_code,i.parent),as_dict=1)
+			if len(exists_so)==0:
+				row = customer_doc.append("customer_history", {})
+				row.item=i.item_code
+				row.sales_order=i.parent
+				if i.custom_attributes:
+					d=TAG_RE.sub(' ',i.custom_attributes)
+					row.custom_attributes=d
+					exits_changes.append('aa')
+
+			else:
+				if i.custom_attributes:
+					d=TAG_RE.sub(' ',i.custom_attributes)
+					exits_changes.append('aa')
+					for j in customer_doc.customer_history:
+						if exists_so[0]['name']==j.name and j.sales_order==exists_so[0]['sales_order']:
+							j.db_set("custom_attributes",d, update_modified=False)
+						
+
+		if exits_changes:
+			customer_doc.save(ignore_permissions=True)
+		
+
+

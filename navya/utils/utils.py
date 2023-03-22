@@ -8,6 +8,7 @@ import frappe.desk.form.meta
 import frappe.desk.form.load
 from datetime import date
 from frappe.model.naming import make_autoname
+from navya.api_folder.py.item_variants import create_multiple_variants_custom
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
 
 
@@ -190,7 +191,8 @@ def make_template_item(doc,method):
 				parent=item.name
 				m_str=json.dumps(multiple_variant)
 				if parent:
-					create_multiple_variants(parent,m_str)
+					#create_multiple_variants(parent,m_str)
+					create_multiple_variants_custom(parent,m_str)
 
 
 	#get_all_item=frappe.db.sql("""select item_code,variant_of,has_variants  from `tabItem` where project="{}"  """.format(doc.name),as_dict=1)

@@ -7,6 +7,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
+from navya.api_folder.py.item_variants import create_multiple_variants_custom,create_variant_custom
 import re
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
 
@@ -824,7 +825,8 @@ def make_custom_variants(items=None,custom=None):
 			d['Custom']=s
 			#d['Random']=ran
 			print(d,777777777777777)
-			variants=create_variant(parent,d)
+			#variants=create_variant(parent,d)
+			variants=create_variant_custom(parent,d)
 			if doc_items.project:
 				variants.set("project",doc_items.project)
 			variants.set("item_group","Customise")

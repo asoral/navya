@@ -455,10 +455,10 @@ def submit_timesheet():
 						td.set("completed",1)
 						td.set("source_type","scheduled")
 						td.set("hours",float(hours))
-					try:
-						ts.submit()
-					except  Exception as e:
-						create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=e)
+				try:
+					ts.submit()
+				except  Exception as e:
+					create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=e)
 
 
 
