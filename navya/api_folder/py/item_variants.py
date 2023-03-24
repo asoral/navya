@@ -99,22 +99,36 @@ def make_variant_item_code_custom(template_item_code, template_item_name, varian
         
         
     if abbreviations:
-        variant.item_code = "{0}-{1}".format(template_item_code, "-".join(abbreviations))
-        variant.item_name = "{0}-{1}".format(template_item_name, "-".join(abbreviations))
-        codes=variant.item_code
-        codes_split=codes.split("-")
-        code_split_no=codes_split[0].split(" ")
-        item_code_set=[]
-        item_name_set=[]
-        for i in codes_split:
-            if i.isupper():
-                item_code_set.append(i)
-            else:
-                item_name_set.append(i)
+        digit_temp=template_item_code.split("-")
+        temp_no=digit_temp[0]+"-"+digit_temp[1]
+        item_name_custom=''.join([i for i in template_item_name if not i.isdigit()])
+        item_name_replace=item_name_custom.replace("-", "")
+        item_name_strip=item_name_replace.strip()
+        item_list=[]
+        for m in digit_temp:
+            if not m.isdigit():
+                item_list.append(m)
                 
-        item_code_join=str(code_split_no[0])+"-"+"-".join(item_code_set)
-        item_name_join="-".join(item_name_set)
-        item_name_last=''.join([i for i in item_name_join if not i.isdigit()])
-        item_name_final=item_name_last.replace("-", "")
-        variant.item_code=item_code_join
-        variant.item_name=item_name_final
+        item_name_joins="-".join(item_list)
+        item_name_default=item_name_joins.strip()
+
+
+        variant.item_code = "{0}-{1}".format(temp_no, "-".join(abbreviations))
+        variant.item_name =item_name_default
+        # codes=variant.item_code
+        # codes_split=codes.split("-")
+        # code_split_no=codes_split[0].split(" ")
+        # item_code_set=[]
+        # item_name_set=[]
+        # for i in codes_split:
+        #     if i.isupper():
+        #         item_code_set.append(i)
+        #     else:
+        #         item_name_set.append(i)
+                
+        # item_code_join=str(code_split_no[0])+"-"+"-".join(item_code_set)
+        # item_name_join="-".join(item_name_set)
+        # item_name_last=''.join([i for i in item_name_join if not i.isdigit()])
+        # item_name_final=item_name_last.replace("-", "")
+        # variant.item_code=item_code_join
+        # variant.item_name=item_name_final

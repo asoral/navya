@@ -160,8 +160,9 @@ def make_template_item(doc,method):
 		for  pslvit in doc.project_silhoutte:
 			p_name=doc.project_name.split(" ")
 			get_no=frappe.db.sql(""" select silhouette_no from `tabSilhouette`  where name="{}" """.format(pslvit.silhoutte),as_dict=1)
-			p_name.insert(1,"-"+get_no[0]['silhouette_no'])
-			project_name_doc=" ".join(p_name)
+			strip_no=get_no[0]['silhouette_no'].strip()
+			p_name.insert(1,strip_no)
+			project_name_doc="-".join(p_name)
 			
 
 			if doc.project_name:

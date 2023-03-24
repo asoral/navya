@@ -7,12 +7,12 @@
  "docstatus": 0,
  "doctype": "Notification",
  "document_type": "Job Card",
- "enabled": 1,
+ "enabled": 0,
  "event": "Value Change",
  "idx": 0,
  "is_standard": 1,
- "message": "<p>Job Card {{ doc.name }} has scheduled Due Date. Please take necessary action.</p>\n",
- "modified": "2022-11-05 17:00:22.934052",
+ "message": "Add your message here",
+ "modified": "2023-03-23 14:56:27.462687",
  "modified_by": "pawasthy11@gmail.com",
  "module": "Navya",
  "name": "Job card in Sequence",
@@ -20,7 +20,7 @@
  "recipients": [
   {
    "receiver_by_document_field": "owner",
-   "receiver_by_role": "Managing Director"
+   "receiver_by_role": ""
   }
  ],
  "send_system_notification": 1,
