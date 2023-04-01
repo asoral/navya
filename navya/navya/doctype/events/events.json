@@ -37,6 +37,7 @@
   "amended_from",
   "employee_emails",
   "item_list_section",
+  "scan_barcode",
   "event_item",
   "section_break_rt0py",
   "qty_1",
@@ -318,13 +319,19 @@
    "fieldname": "bag_print",
    "fieldtype": "Int",
    "label": "Bag Print"
+  },
+  {
+   "fieldname": "scan_barcode",
+   "fieldtype": "Data",
+   "label": "Scan Barcode",
+   "options": "Barcode"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-03-17 11:14:26.241846",
+ "modified": "2023-03-27 13:01:40.316137",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",

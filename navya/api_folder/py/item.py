@@ -352,7 +352,7 @@ def pattern_not_required(doc,method):
 	if doc.item:
 		items=frappe.get_doc("Item",doc.item)
 		if items.has_variants==0 and not items.variant_of:
-			doc.set('pattern_not_required',1)
+			doc.db_set("pattern_not_required",1, update_modified=False)
 
 
 
@@ -364,9 +364,10 @@ def pattern_not_required(doc,method):
 def serial_no_gen(doc,method):
 	item_serial=re.findall(r'\d+',doc.item_code)
 	n = str(random.random())
-	serial_no="{}.####".format(item_serial[0] or n[2:])
-	doc.db_set("has_serial_no",1, update_modified=False)
-	doc.db_set("serial_no_series",serial_no, update_modified=False)
+	if len(item_serial)!=0:
+		serial_no="{}.####".format(item_serial[0])
+		doc.db_set("has_serial_no",1, update_modified=False)
+		doc.db_set("serial_no_series",serial_no, update_modified=False)
 
 
 
@@ -477,3 +478,30 @@ def net_stock_update_data(item=None):
 		
 
 
+
+@frappe.whitelist()
+def total_save_estimate(doc,method):
+	if doc.items:
+		amount=[0]
+		for i in doc.items:
+			amount.append(i.amount)
+			
+		doc.set("total_amount",sum(amount))
+
+
+
+
+@frappe.whitelist()
+def update_valuation_rate(name=None):
+	if name:
+		doc=frappe.get_doc("Events",name)
+		if doc.event_item:
+			for j in doc.event_item:
+				itemdoc=frappe.get_doc("Item",j.item_code)
+				j.db_set("valuation_rate",itemdoc.valuation_rate, update_modified=False)
+		if doc.event_items:
+			for j in doc.event_items:
+				itemdoc=frappe.get_doc("Item",j.item_code)
+				j.db_set("valuation_rate",itemdoc.valuation_rate, update_modified=False)
+		doc.save()
+		frappe.msgprint("Rate updated")

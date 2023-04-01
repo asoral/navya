@@ -25,7 +25,7 @@ def  images_fetch_events(doc,method):
 
 @frappe.whitelist()
 def  images_fetch_events_cs(name=None):
-	if not name:
+	if not name and frappe.db.exists("Events",name):
 		return
 	doc=frappe.get_doc("Events",name)
 	if not doc.get("__islocal"):
@@ -283,7 +283,7 @@ def get_stock_prices(item=None):
 
 @frappe.whitelist()
 def delete_item_from_event(event=None):
-	if not event:
+	if not event and frappe.db.exists("Events",event):
 		return
 
 	doc=frappe.get_doc("Events",event)
@@ -349,7 +349,7 @@ def insert_event_imes(event=None):
 
 @frappe.whitelist()
 def remove_duplicate(name=None):
-	if name==None:
+	if name==None and frappe.db.exists("Events",name):
 		return
 	doc=frappe.get_doc("Events",name)
 	from navya.utils.utils import fetch_qty
@@ -384,7 +384,11 @@ def remove_duplicate(name=None):
 							row.qty_sent=x.qty_sent
 							row.event_price=x.event_price
 							row.rack_no=x.rack_no
-							row.source_warehouse=x.source_warehouse
+							# count_qty_fields=0
+							# qtys=calculate_warehouse(qty_sent=None,item=None)
+							# for qty in qtys:
+							# 	count_qty_fields=+1
+							# row.source_warehouse=x.source_warehouse
 
 	if  doc.event_items:
 		duplicate_sample=[]
@@ -562,4 +566,48 @@ def calculate_qty_se(doc,method):
 			doc.db_set("qty_4",0, update_modified=False)
 
 		
+
+
+@frappe.whitelist()
+def calculate_warehouse(qty_sent=None,item=None):
+	qty_sent=int(qty_sent)
+	if qty_sent==0:
+		frappe.throw("Qty Sent Should not be Zero")
+	if frappe.db.exists("Item",item):
+		frappe.throw("Item not Found {} ".format(item))
 		
+	from erpnext.stock.dashboard.item_dashboard import get_data
+	warehouse_count=0
+	qty_count=0
+	used_qty_field=[]
+	used_qty=[0]
+	data_return=[]
+	get_ware=get_data(item_code=item)
+	if len(get_ware)!=0:
+		for i in get_ware:
+			if not i['actual_qty']<0:
+				actual=int(i['actual_qty'])
+				if qty_sent==sum(used_qty):
+					break
+				remain_qty=qty_sent-sum(used_qty)
+				if remain_qty>0:
+					check_qty=remain_qty-actual
+					if check_qty<0:
+						d={}
+						d['warehouse']=i['warehouse']
+						d['qty']=remain_qty
+						data_return.append(d)
+						break
+					
+					if check_qty>0:
+						d={}
+						d['warehouse']=i['warehouse']
+						d['qty']=check_qty
+						data_return.append(d)
+						used_qty.append(check_qty)
+	if not data_return:
+		frappe.throw("Stock Not Found item for {}".format(item))
+	
+	if data_return:
+		return data_return
+

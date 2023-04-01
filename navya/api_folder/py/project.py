@@ -892,6 +892,9 @@ def make_custom_variants_so(items=None,customer=None):
 		if len(fetch_prices)!=0:
 			make_price_doc(new=n.name,old=fetch_prices[0]['name'])
 			item_dict['rate']=fetch_prices[0]['price_list_rate']
+			
+		else:
+			item_dict['rate']=1
 		
 		return item_dict
 

@@ -1,6 +1,11 @@
 import frappe
 from navya.utils.utils import fetch_item_price
 from navya.utils.utils import fetch_qty
+from erpnext.stock.dashboard.item_dashboard import get_data
+import random
+import json
+import re
+
 
 @frappe.whitelist()
 def create_tag_by_stock(doc,method):
@@ -106,3 +111,305 @@ def make_reverse_se(name=None):
 	se.insert(ignore_permissions=True)
 	frappe.msgprint("Stock Entry created successfully")
 	doc_old.db_set("reverse_entry",1, update_modified=False)
+
+
+
+@frappe.whitelist()
+def stock_reconcilation_match(event=None):
+	if not event:
+		return
+	doc=frappe.get_doc("Events",event)
+	all_items=[]
+	stock_items=[]
+	item_repeat=[]
+	duplicate_item=[]
+	for i in doc.event_item:
+		from erpnext.stock.dashboard.item_dashboard import get_data
+		data=get_data(item_code=i.item_code)
+		if data and i.item_code not in duplicate_item:
+			sent_qty=int(i.qty_sent)
+			duplicate_item.append(i.item_code)
+			for n in data:
+				if not  n['actual_qty']<0 and sent_qty!=0:
+					actual_qty=int(n['actual_qty'])
+					if actual_qty>=sent_qty:
+						qty_adjust=actual_qty-sent_qty
+						if qty_adjust==0:
+							d={}
+							item_doc=frappe.get_doc("Item",n['item_code'])
+							d['item_code']=n['item_code']
+							d['qty']=sent_qty
+							d['valuation_rate']=item_doc.valuation_rate
+							d['warehouse']=n['warehouse']
+							stock_items.append(d)
+							sent_qty=0
+							continue
+						else:
+							if qty_adjust>0:
+								d={}
+								item_doc=frappe.get_doc("Item",n['item_code'])
+								d['item_code']=n['item_code']
+								d['qty']=sent_qty
+								d['valuation_rate']=item_doc.valuation_rate
+								d['warehouse']=n['warehouse']
+								stock_items.append(d)
+								sent_qty=0
+								continue
+							else:
+								d={}
+								make_positive_no=abs(qty_adjust)
+								item_doc=frappe.get_doc("Item",n['item_code'])
+								d['item_code']=n['item_code']
+								d['qty']=make_positive_no
+								d['valuation_rate']=item_doc.valuation_rate
+								d['warehouse']=n['warehouse']
+								sent_qty=sent_qty-make_positive_no
+								stock_items.append(d)
+
+
+
+	for i in doc.event_items:
+		from erpnext.stock.dashboard.item_dashboard import get_data
+		data=get_data(item_code=i.item_code)
+		if data and i.item_code not in duplicate_item:
+			sent_qty=int(i.qty_sent)
+			duplicate_item.append(i.item_code)
+			for n in data:
+				if not  n['actual_qty']<0 and sent_qty!=0:
+					actual_qty=int(n['actual_qty'])
+					if actual_qty>=sent_qty:
+						qty_adjust=actual_qty-sent_qty
+						if qty_adjust==0:
+							d={}
+							item_doc=frappe.get_doc("Item",n['item_code'])
+							d['item_code']=n['item_code']
+							d['qty']=sent_qty
+							d['valuation_rate']=item_doc.valuation_rate
+							d['warehouse']=n['warehouse']
+							stock_items.append(d)
+							sent_qty=0
+							continue
+						else:
+							if qty_adjust>0:
+								d={}
+								item_doc=frappe.get_doc("Item",n['item_code'])
+								d['item_code']=n['item_code']
+								d['qty']=sent_qty
+								d['valuation_rate']=item_doc.valuation_rate
+								d['warehouse']=n['warehouse']
+								stock_items.append(d)
+								sent_qty=0
+								continue
+							else:
+								d={}
+								make_positive_no=abs(qty_adjust)
+								item_doc=frappe.get_doc("Item",n['item_code'])
+								d['item_code']=n['item_code']
+								d['qty']=make_positive_no
+								d['valuation_rate']=item_doc.valuation_rate
+								d['warehouse']=n['warehouse']
+								stock_items.append(d)
+								sent_qty=sent_qty-make_positive_no
+
+
+					
+	return stock_items
+
+
+
+@frappe.whitelist()
+def bulk_serial_no_create(event=None):
+	import re
+	import random
+	if not event:
+		return
+		
+	doc=frappe.get_doc("Events",event)
+	all_items=[]
+	for i in doc.event_item:
+		all_items.append(i.item_code)
+		
+	for j in doc.event_items:
+		all_items.append(j.item_code)
+		
+	all_item=list(set(all_items))
+	for m in all_item:
+		print(m,'mmmmmmmmmmm')
+		if frappe.db.exists("Item",m) and m not in ['0032 -103 DS18DBPF02.1-MLT C-S-MDAL']:
+			doc_item=frappe.get_doc("Item",m)
+			item_serial=re.findall(r'\d+',doc_item.item_code)
+			n = str(random.random())
+			serial_no="{}.####".format(item_serial[0] or n[2:])
+			doc_item.db_set("has_serial_no",1, update_modified=False)
+			doc_item.db_set("serial_no_series",serial_no, update_modified=False)
+			doc_item.save(ignore_permissions=True)
+			frappe.msgprint(" Serial No Created")
+
+
+
+
+@frappe.whitelist()
+def bulk_stock_reconcilation_for_serial(project=None):
+	get_project=frappe.db.sql("""select project from `tabStock Reconciliation` where project='{}'  """.format(project),as_dict=1)
+	if len(get_project)!=0:
+		frappe.msgprint("Already hai")
+		return
+		
+	get_all_items=frappe.db.sql(""" select  item_code from `tabItem` where project='{}'   """.format(project),as_dict=1)
+	all_items=[]
+	for i in get_all_items:
+		if frappe.db.exists("Item",i['item_code']):
+			without_serial=frappe.db.sql(""" select name from `tabSerial No` where item_code='{}' and status="Active"    """.format(i['item_code']),as_dict=1)
+			if len(without_serial)==0:
+				all_items.append(i['item_code'])
+			
+	get_with_stocks=[]
+	all_items=list(set(all_items))
+	if all_items:
+		for j in all_items:
+			print(j,'jjjjjjjjjjjj')
+			create_serial_no_project(j)
+			data=get_data(item_code=j)
+			if data:
+				for n in data:
+					if not  n['actual_qty']<0:
+						d={}
+						item_doc=frappe.get_doc("Item",n['item_code'])
+						d['item_code']=n['item_code']
+						d['qty']=n['actual_qty']
+						d['valuation_rate']=item_doc.valuation_rate
+						d['warehouse']=n['warehouse']
+						get_with_stocks.append(d)
+	
+	if get_with_stocks:
+		make_se_with_zero(items=get_with_stocks,project=project)
+		
+	if get_with_stocks:
+		print('  ')
+		make_se_with_stock(items=get_with_stocks,project=project)
+
+		
+@frappe.whitelist()
+def bulk_stock_reconcilation_for_serial_item(item=None):
+	if not item:
+		return
+
+	all_items=[]
+	without_serial=frappe.db.sql(""" select name from `tabSerial No` where item_code='{}' and status="Active"    """.format(item),as_dict=1)
+	if len(without_serial)==0:
+		all_items.append(item)
+		
+	get_with_stocks=[]
+	all_items=list(set(all_items))
+	if all_items:
+		for j in all_items:
+			print(j,'jjjjjjjjjjjj')
+			create_serial_no_project(j)
+			data=get_data(item_code=j)
+			if data:
+				for n in data:
+					if not  n['actual_qty']<0:
+						d={}
+						item_doc=frappe.get_doc("Item",n['item_code'])
+						d['item_code']=n['item_code']
+						d['qty']=n['actual_qty']
+						d['valuation_rate']=item_doc.valuation_rate
+						d['warehouse']=n['warehouse']
+						get_with_stocks.append(d)
+	
+	if get_with_stocks:
+		make_se_with_zero(items=get_with_stocks)
+		
+	if get_with_stocks:
+		print('  ')
+		make_se_with_stock(items=get_with_stocks)
+
+
+
+
+
+
+@frappe.whitelist()
+def make_se_with_zero(items=None,project=None):
+	d={"doctype":"Stock Reconciliation","purpose":"Stock Reconciliation","project":project}
+	se=frappe.get_doc(d)
+	for i in items:
+		row = se.append("items", {})
+		row.item_code=i['item_code']
+		row.qty=0
+		row.valuation_rate=i['valuation_rate']
+		row.warehouse=i['warehouse']
+		
+	if project:
+		se.set("project",project)
+		
+	se.insert(ignore_permissions=True)
+	se.submit()
+	frappe.msgprint(" Serial progess")
+	#se.submit()
+
+
+@frappe.whitelist()
+def make_se_with_stock(items=None,project=None):
+	d={"doctype":"Stock Reconciliation","purpose":"Stock Reconciliation","project":project}
+	se=frappe.get_doc(d)
+	for i in items:
+		row = se.append("items", {})
+		row.item_code=i['item_code']
+		row.qty=i['qty']
+		row.valuation_rate=i['valuation_rate']
+		row.warehouse=i['warehouse']
+
+	if project:
+		se.set("project",project)
+		
+	se.insert(ignore_permissions=True)
+	se.submit()
+	frappe.msgprint(" Serial progess")
+
+
+
+@frappe.whitelist()
+def create_serial_no_project(item=None):
+	print(item,999999999999)
+	if not item and frappe.db.exists("Item",item):
+		return
+	
+	doc_item=frappe.get_doc("Item",item)
+	item_serial=re.findall(r'\d+',doc_item.item_code)
+	n = str(random.random())
+	serial_no="{}.####".format(item_serial[0] or n[2:])
+	doc_item.db_set("has_serial_no",1, update_modified=False)
+	doc_item.db_set("serial_no_series",serial_no, update_modified=False)
+	doc_item.save(ignore_permissions=True)
+	frappe.msgprint(" Serial progess")
+
+					
+@frappe.whitelist()
+def combine_tag_sr(name=None):
+	if not name:
+		return
+	d=frappe.db.sql("""  select name,item_code from `tabSerial No` where  purchase_document_no='{}'   """.format(name),as_dict=1)
+	m={"doctype":"Item Tag"}
+	itag=frappe.get_doc(m)
+	for i in d:
+		doc=frappe.get_doc("Item",i['item_code'])
+		row = itag.append("items", {})
+		row.item_code=doc.name
+		row.item_name=doc.item_name
+		row.qty=1
+		row.bcode=i['name']
+		it=int(fetch_item_price(i['item_code']))
+		row.rate=it
+	itag.save(ignore_permissions=True)
+	frappe.msgprint("Tag created")
+
+
+
+@frappe.whitelist()
+def fetch_item_barcode(barcode=None):
+	val=frappe.db.sql(""" select parent from `tabItem Barcode` where barcode='{}'   """.format(barcode),as_dict=1)
+	if val:
+		item=val[0]['parent']
+		return item
+	

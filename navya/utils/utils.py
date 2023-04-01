@@ -71,16 +71,21 @@ def fetch_qty(item_code=None):
 def update_measurements(items=None,customer=None,doctype=None,silhouette=None):
 	if items!=None and silhouette!=None:
 		measurements=json.loads(items)
-		if doctype=="Sales Order":
-			customer=frappe.get_doc("Customer",customer)
-			customer.set("silhouette",silhouette)
-			if customer.silhouette!=None:
-				customer.measurement=[]
-				for  measurement in  measurements:
-					row=customer.append("measurement",{})
-					row.parameter=measurement['parameter']
-					row.round=measurement['round']
-					row.label=measurement['label']
+		if doctype in ["Sales Order","Estimate Sheet"]:
+			if frappe.db.exists("Customer",customer):
+				customer=frappe.get_doc("Customer",customer)
+				cus_dict=customer.as_dict()
+				ms=str(cus_dict['measurement'])
+				customer.set("silhouette",silhouette)
+				customer.set("measurement_history",ms)
+				if customer.silhouette!=None:
+					customer.measurement=[]
+					for  measurement in  measurements:
+						row=customer.append("measurement",{})
+						row.parameter=measurement['parameter']
+						row.round=measurement['round']
+						row.label=measurement['label']
+						
 				customer.save()
 
 @frappe.whitelist()

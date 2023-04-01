@@ -14,7 +14,20 @@
   "rack_no",
   "source_warehouse",
   "image",
-  "image_view"
+  "image_view",
+  "section_break_mtwuv",
+  "serial_no",
+  "section_break_po6lg",
+  "warehouse_1",
+  "warehouse_2",
+  "warehouse_3",
+  "warehouse_4",
+  "column_break_kqglu",
+  "wqty1",
+  "wqty2",
+  "wqty3",
+  "wqty4",
+  "valuation_rate"
  ],
  "fields": [
   {
@@ -91,12 +104,81 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Qty Sent"
+  },
+  {
+   "fieldname": "section_break_mtwuv",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "serial_no",
+   "fieldtype": "Small Text",
+   "label": "Serial no"
+  },
+  {
+   "fieldname": "section_break_po6lg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "warehouse_1",
+   "fieldtype": "Link",
+   "label": "Warehouse 1",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "warehouse_2",
+   "fieldtype": "Link",
+   "label": "Warehouse 2",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "warehouse_3",
+   "fieldtype": "Link",
+   "label": "Warehouse 3",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "warehouse_4",
+   "fieldtype": "Link",
+   "label": "Warehouse 4",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "column_break_kqglu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "wqty1",
+   "fieldtype": "Int",
+   "label": "Wqty1"
+  },
+  {
+   "fieldname": "wqty2",
+   "fieldtype": "Int",
+   "label": "Wqty2"
+  },
+  {
+   "fieldname": "wqty3",
+   "fieldtype": "Int",
+   "label": "Wqty3"
+  },
+  {
+   "fieldname": "wqty4",
+   "fieldtype": "Int",
+   "label": "Wqty4"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "valuation_rate",
+   "fieldtype": "Data",
+   "ignore_user_permissions": 1,
+   "label": "Valuation Rate",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2022-11-26 08:57:36.208879",
+ "modified": "2023-03-30 09:54:00.280239",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Event Item",
