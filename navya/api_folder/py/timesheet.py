@@ -285,6 +285,13 @@ def set_to_time_none_before_submit(doc,method):
 		tnow=utils.now()
 		for i in doc.time_logs:
 			hours=float(time_diff_in_hours(tnow,i.from_time))
+			# if hours<0:
+			# 	doc.delete()
+			# 	return
+			# if hours<10:
+			# 	doc.delete()
+			# 	return
+				
 			i.db_set("to_time",tnow, update_modified=False)
 			i.db_set("hours",hours, update_modified=False)
 			

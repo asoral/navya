@@ -55,17 +55,9 @@ def drawing_custom_attribute(doc,method):
 @frappe.whitelist()
 def fetch_qty(item_code=None):
 	if item_code:
-		qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item_code),as_dict=1)
-		if len(qty)!=0:
-			if qty[0]['qty']!=None:
-				return float(abs(qty[0]['qty']))
-
-
-	return  0.0
-			#else:
-			#	frappe.throw("Stock not available for this Item:-{}".format(item_code))
-		#else:
-			#frappe.throw("Stock Not Available for this Item:-{}".format(item_code))
+		from navya.api_folder.py.stock import calculate_qty_of_item
+		data=calculate_qty_of_item(item=item_code)
+		return data or 0.0
 
 @frappe.whitelist()
 def update_measurements(items=None,customer=None,doctype=None,silhouette=None):

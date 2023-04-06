@@ -129,8 +129,9 @@ doc_events = {
                 "validate":["navya.utils.timesheet.make_timesheet_scheduled_timer"],
 
             },
-	"Sales Invoice": {
-		#"autoname": "navya.utils.utils.auto_name_si"
+	    "Sales Invoice": {
+             #"after_insert":["navya.api_folder.py.stock.set_serial_invoice"],
+        
 	},
 	"Project": {
 		    "autoname":["navya.utils.api.so_project_name"],
@@ -210,8 +211,8 @@ doc_events = {
 
                 },
             "Item":{
-                   "after_insert":["navya.api_folder.py.item.serial_no_gen","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
-                  "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save',"navya.api_folder.py.project.enabled_items_kit"],
+                   "after_insert":["navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.serial_no_gen","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
+                  "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
                   #"on_update":["navya.api_folder.py.item.serial_no_gen"],
 
                 },
@@ -259,7 +260,8 @@ doc_events = {
 		},
             "Events":{
                     "validate":["navya.api_folder.py.events.images_fetch_events"],
-                    "before_save":["navya.api_folder.py.events.calculate_qty_se"],
+                    "before_save":["navya.api_folder.py.events.update_all_things_events","navya.api_folder.py.events.calculate_qty_se"],
+                    "before_submit":["navya.api_folder.py.events.set_date_of_submit"],
 
                 },
                 "Payment Entry":{
@@ -270,7 +272,8 @@ doc_events = {
 
                     },
                 "Item Price":{
-                            "on_update":["navya.api_folder.py.item.price_update_variant"],
+                            "on_update":["navya.api_folder.py.item.make_price_for_child","navya.api_folder.py.item.price_update_variant"],
+                            "after_insert":["navya.api_folder.py.item.day_subtract_price"],
 
                         },
                 "Purchase Receipt":{
@@ -289,6 +292,10 @@ doc_events = {
                 },
                 "Estimate Sheet":{
                     "before_save":["navya.api_folder.py.item.total_save_estimate"],
+                },
+                "Stock Entry":{
+                       # "on_submit":["navya.api_folder.py.stock.wait_wsubmit"],
+
                 },
 
 

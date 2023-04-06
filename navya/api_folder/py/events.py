@@ -1,6 +1,12 @@
 import  frappe
 import math
 import json
+import re
+from frappe.utils import today 
+from navya.utils.utils import fetch_qty
+from navya.utils.utils import fetch_item_price
+from navya.api_folder.py.stock import calculate_qty_of_item
+	
 
 
 @frappe.whitelist()
@@ -8,17 +14,32 @@ def  images_fetch_events(doc,method):
 	if not doc.get("__islocal"):
 		all_images=[]
 		count=0
+		sample_items=[]
+		ready_items=[]
+		sample_dup=[]
+		ready_dup=[]
+		
 		if doc.event_item:
-			count+=1
-			for tb1 in   doc.event_item:
-				#print(tb1.idx,"14444444444")
-				insert_items(item=tb1.item_code,table="Table No.1",event=doc.name)
-				
+			for item_1 in doc.event_item:
+				if item_1.item_code not in sample_dup:
+					sample_items.append(item_1.item_code)
+					sample_dup.append(item_1.item_code)
+					
 		if doc.event_items:
-			for tb2 in doc.event_items:
-				#print(tb2.idx,"19999999")
-				insert_items(item=tb2.item_code,table="Table No.2",event=doc.name)
+			for item_2 in doc.event_items:
+				if item_2.item_code not in ready_dup:
+					ready_dup.append(item_2.item_code)
+					ready_items.append(item_2.item_code)
 
+
+		if sample_items:
+			for item1 in sample_items:
+				insert_items(item=item1,table="Table No.1",event=doc.name)
+				
+		if ready_items:
+			for item12 in ready_items:
+				insert_items(item=item12,table="Table No.2",event=doc.name)
+				
 		insert_event_imes(event=doc.name)
 		delete_item_from_event(event=doc.name)
 
@@ -30,22 +51,30 @@ def  images_fetch_events_cs(name=None):
 	doc=frappe.get_doc("Events",name)
 	if not doc.get("__islocal"):
 		all_images=[]
-		count=0
+		sample_items=[]
+		ready_items=[]
+		sample_dup=[]
+		ready_dup=[]
 		if doc.event_item:
-			for tb1 in   doc.event_item:
-				count+=1
-				print(count,"count")
-				#print(tb1.idx,"37777777")
-				insert_items(item=tb1.item_code,table="Table No.1",event=doc.name)
-
-		sum=0	
+			for item_1 in doc.event_item:
+				if item_1.item_code not in sample_dup:
+					sample_items.append(item_1.item_code)
+					sample_dup.append(item_1.item_code)
+					
 		if doc.event_items:
-			for tb2 in doc.event_items:
-				sum+=1
-				#print(sum,'sum')
-				#print(tb2.idx,"4222222222")
-				insert_items(item=tb2.item_code,table="Table No.2",event=doc.name)
-		print(count,sum)
+			for item_2 in doc.event_items:
+				if item_2.item_code not in ready_dup:
+					ready_dup.append(item_2.item_code)
+					ready_items.append(item_2.item_code)
+					
+		if sample_items:
+			for item1 in sample_items:
+				insert_items(item=item1,table="Table No.1",event=doc.name)
+				
+		if ready_items:
+			for item12 in ready_items:
+				insert_items(item=item12,table="Table No.2",event=doc.name)
+		
 
 
 		insert_event_imes(event=doc.name)
@@ -177,9 +206,6 @@ def delete_from_events(doc,method):
 				frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code="{}" and parenttype="Events" """.format(doc.item))
 				frappe.db.commit()
 				
-		else:
-			frappe.db.sql("""DELETE from `tabImage View` where event='{}' """.format(doc.event))
-			frappe.db.commit()
 				
 
 
@@ -192,7 +218,7 @@ def insert_items(item=None,table=None,event=None):
 		if doc.image!="None":
 			file_1=doc.image
 			file_split=file_1.split("/")
-			file_exits=frappe.db.sql("""select name from `tabFile` where file_name='{}'  """.format(file_split[2]),as_dict=1)
+			file_exits=frappe.db.sql("""select name from `tabFile` where file_name='{}'  """.format(file_split[-1]),as_dict=1)
 		
 			if len(file_exits)!=0:
 				exits_img_none=frappe.db.sql("""select name from `tabImage View` where image is null and event="{}" and item="{}" """.format(event,item),as_dict=1)
@@ -306,7 +332,7 @@ def delete_item_from_event(event=None):
 
 	for s in  eitem:
 		if s  not in all_item:
-			frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item="{}"  """.format(s))
+			frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item="{}" and event='{}'  """.format(s,event))
 			frappe.db.commit()
 
 	event_image=[]
@@ -377,7 +403,7 @@ def remove_duplicate(name=None):
 					row.item_code=item
 					row.item_name=docitem.item_name
 					row.image=docitem.image
-					row.qty=fetch_qty(item)
+					row.qty=calculate_qty_of_item(item)
 					row.rate=fetch_item_price(item)
 					for   x  in old_table_1:
 						if x.item_code==item:
@@ -409,7 +435,7 @@ def remove_duplicate(name=None):
 					row = doc.append("event_items", {})
 					row.item_code=item
 					row.item_name=docitem.item_name
-					row.qty=fetch_qty(item)
+					row.qty=calculate_qty_of_item(item)
 					row.rate=fetch_item_price(item)
 					row.image=docitem.image
 					for   x  in old_table_2:
@@ -439,7 +465,7 @@ def remove_duplicate(name=None):
 					row = doc.append("events_product", {})
 					row.item_code=item
 					row.item_name=docitem.item_name
-					row.qty=fetch_qty(item)
+					row.qty=calculate_qty_of_item(item)
 					row.rate=fetch_item_price(item)
 					row.image=docitem.image
 					for   x  in old_table_3:
@@ -610,4 +636,123 @@ def calculate_warehouse(qty_sent=None,item=None):
 	
 	if data_return:
 		return data_return
+
+
+
+@frappe.whitelist()
+def set_date_of_submit(doc,method):
+	date=today()
+	doc.db_set("submit_date",date, update_modified=False)
+
+
+
+@frappe.whitelist()
+def create_events_entry(val=None,se=None):
+	val=json.loads(val)
+	print(val.get('sdate'),'b')
+	doc=frappe.get_doc("Stock Entry",se)
+	d={"doctype":"Events","contact_number":val.get("contact"),"event_name":val.get("event_name")}
+	d['introduction']=val.get("introf")
+	d['start_time']=str(val.get("sdate"))
+	d['end_time']=str(val.get("edate"))
+	event=frappe.get_doc(d)
+	dup=[]
+	for i in doc.items:
+		TAG_RE = re.compile(r'<[^>]+>')
+		sr=TAG_RE.sub(' ',i.serial_no)
+
+		get_qty=frappe.db.sql("""select sum(qty) as qty from `tabStock Entry Detail` where parent='{}' and  item_code='{}'  """.format(doc.name,i.item_code),as_dict=1)
+		itemdoc=frappe.get_doc("Item",i.item_code)
+		if itemdoc.item_group=="Sample":
+			row = event.append("event_item", {})
+			row.item_code=itemdoc.name
+			row.qty_sent=get_qty[0]['qty']
+			row.qty=calculate_qty_of_item(itemdoc.name)
+			row.rate=fetch_item_price(itemdoc.name)
+			row.image=itemdoc.image
+			row.serial_no=sr
+		if itemdoc.item_group=="Ready Stock":
+			row = event.append("event_items", {})
+			row.item_code=itemdoc.name
+			row.qty_sent=get_qty[0]['qty']
+			row.qty=calculate_qty_of_item(itemdoc.name)
+			row.rate=fetch_item_price(itemdoc.name)
+			row.image=itemdoc.image
+			row.serial_no=sr
+			
+	event.save(ignore_permissions=True)
+	doc.db_set("event_name",doc.name, update_modified=False)
+	frappe.msgprint("Created")
+
+					
+
+
+@frappe.whitelist()
+def update_all_things_events(doc,method):
+	if not doc.get("__islocal"):
+		sample_items=[]
+		ready_items=[]
+		sitems=[]
+		ritems=[]
+		sdup=[]
+		rdup=[]
+		olddoc=frappe.get_doc("Events",doc.name)
+		olddocs=olddoc.as_dict()
+		if olddocs.event_item:
+			for item_1 in olddocs.event_item:
+				sitems.append(item_1.get('item_code'))
+				if item_1.get('item_code') not in sdup:
+					sample_items.append(item_1)
+					sdup.append(item_1.get('item_code'))
+					
+		if olddocs.event_items:
+			for item_2 in olddocs.event_items:
+				ritems.append(item_2.get('item_code'))
+				if item_2.get('item_code') not in rdup:
+					ready_items.append(item_2)
+					rdup.append(item_2.get('item_code'))
+					
+		sample_items_set=list(set(sitems))
+		ready_items_set=list(set(ritems))
+		print(sample_items_set,'sample_items_set')
+		print(ready_items_set,'ready_items_set')
+		print(ritems,'ritems')
+		print(sitems,'sitems')
+
+					
+		
+		if len(sample_items_set)!=len(sitems):
+			doc.event_item=[]
+			for k in sample_items:
+				row = doc.append("event_item", {})
+				row.item_code=k.get('item_code')
+				row.item_name=k.get('item_name')
+				row.image=k.get('image')
+				row.qty=k.get('qty')
+				row.rate=k.get('rate')
+				row.qty_sent=k.get('qty_sent')
+				row.event_price=k.get('event_price')
+				row.rack_no=k.get('rack_no')
+		if len(ready_items_set)!=len(ritems):
+			print('aaaaaaaaa')
+			doc.event_items=[]
+			print()
+			for j in ready_items:
+				print(j.get("item_code"))
+				row = doc.append("event_items", {})
+				row.item_code=j.get('item_code')
+				row.item_name=j.get('item_name')
+				row.image=j.get('image')
+				row.qty=j.get('qty')
+				row.rate=j.get('rate')
+				row.qty_sent=j.get('qty_sent')
+				row.bag_no=j.get('bag_no')
+				row.event_price=j.get('event_price')
+				
+
+
+		
+
+
+
 

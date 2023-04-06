@@ -5,7 +5,9 @@ from erpnext.stock.dashboard.item_dashboard import get_data
 import random
 import json
 import re
-
+from erpnext.stock.doctype.serial_no.serial_no import auto_fetch_serial_number
+from erpnext.stock.utils import get_incoming_rate
+from frappe.utils import cstr, flt, now, nowdate, nowtime
 
 @frappe.whitelist()
 def create_tag_by_stock(doc,method):
@@ -133,38 +135,49 @@ def stock_reconcilation_match(event=None):
 				if not  n['actual_qty']<0 and sent_qty!=0:
 					actual_qty=int(n['actual_qty'])
 					if actual_qty>=sent_qty:
+						d={}
+						item_doc=frappe.get_doc("Item",n['item_code'])
+						d['item_code']=n['item_code']
+						d['qty']=sent_qty
+						d['valuation_rate']=item_doc.valuation_rate
+						d['warehouse']=n['warehouse']
+						#get rate serial no
+						args={"item_code":n['item_code'],"qty":sent_qty}
+						args['company']=frappe.defaults.get_user_default("Company")
+						args['voucher_type']="Stock Entry"
+						args['allow_zero_valuation']=1
+						get_rate=get_incoming_rate(args)
+						d['basic_rate']=get_rate
+						d['conversion_factor']=1
+						get_srial_no=auto_fetch_serial_number(qty=sent_qty,item_code=n['item_code'],warehouse=n['warehouse'])
+						if len(get_srial_no)!=0:
+							d['serial_no']="\n".join(get_srial_no)
+						stock_items.append(d)
+						sent_qty=0
+						continue
+						
+					else:
+						d={}
 						qty_adjust=actual_qty-sent_qty
-						if qty_adjust==0:
-							d={}
-							item_doc=frappe.get_doc("Item",n['item_code'])
-							d['item_code']=n['item_code']
-							d['qty']=sent_qty
-							d['valuation_rate']=item_doc.valuation_rate
-							d['warehouse']=n['warehouse']
-							stock_items.append(d)
-							sent_qty=0
-							continue
-						else:
-							if qty_adjust>0:
-								d={}
-								item_doc=frappe.get_doc("Item",n['item_code'])
-								d['item_code']=n['item_code']
-								d['qty']=sent_qty
-								d['valuation_rate']=item_doc.valuation_rate
-								d['warehouse']=n['warehouse']
-								stock_items.append(d)
-								sent_qty=0
-								continue
-							else:
-								d={}
-								make_positive_no=abs(qty_adjust)
-								item_doc=frappe.get_doc("Item",n['item_code'])
-								d['item_code']=n['item_code']
-								d['qty']=make_positive_no
-								d['valuation_rate']=item_doc.valuation_rate
-								d['warehouse']=n['warehouse']
-								sent_qty=sent_qty-make_positive_no
-								stock_items.append(d)
+						make_positive_no=abs(qty_adjust)
+						item_doc=frappe.get_doc("Item",n['item_code'])
+						d['item_code']=n['item_code']
+						d['qty']=make_positive_no
+						d['valuation_rate']=item_doc.valuation_rate
+						d['warehouse']=n['warehouse']
+						sent_qty=sent_qty-make_positive_no
+						#------------------------
+						args={"item_code":n['item_code'],"qty":make_positive_no}
+						args['company']=frappe.defaults.get_user_default("Company")
+						args['voucher_type']="Stock Entry"
+						args['allow_zero_valuation']=1
+						get_rate=get_incoming_rate(args)
+						d['basic_rate']=get_rate
+						d['conversion_factor']=1
+						get_srial_no=auto_fetch_serial_number(qty=make_positive_no,item_code=n['item_code'],warehouse=n['warehouse'])
+						if len(get_srial_no)!=0:
+							d['serial_no']="\n".join(get_srial_no)
+						stock_items.append(d)
 
 
 
@@ -178,38 +191,49 @@ def stock_reconcilation_match(event=None):
 				if not  n['actual_qty']<0 and sent_qty!=0:
 					actual_qty=int(n['actual_qty'])
 					if actual_qty>=sent_qty:
+						d={}
+						item_doc=frappe.get_doc("Item",n['item_code'])
+						d['item_code']=n['item_code']
+						d['qty']=sent_qty
+						d['valuation_rate']=item_doc.valuation_rate
+						d['warehouse']=n['warehouse']
+						#---------------------------
+						args={"item_code":n['item_code'],"qty":sent_qty}
+						args['company']=frappe.defaults.get_user_default("Company")
+						args['voucher_type']="Stock Entry"
+						args['allow_zero_valuation']=1
+						get_rate=get_incoming_rate(args)
+						d['basic_rate']=get_rate
+						d['conversion_factor']=1
+						get_srial_no=auto_fetch_serial_number(qty=sent_qty,item_code=n['item_code'],warehouse=n['warehouse'])
+						if len(get_srial_no)!=0:
+							d['serial_no']="\n".join(get_srial_no)
+						
+						stock_items.append(d)
+						sent_qty=0
+						continue
+					else:
+						d={}
 						qty_adjust=actual_qty-sent_qty
-						if qty_adjust==0:
-							d={}
-							item_doc=frappe.get_doc("Item",n['item_code'])
-							d['item_code']=n['item_code']
-							d['qty']=sent_qty
-							d['valuation_rate']=item_doc.valuation_rate
-							d['warehouse']=n['warehouse']
-							stock_items.append(d)
-							sent_qty=0
-							continue
-						else:
-							if qty_adjust>0:
-								d={}
-								item_doc=frappe.get_doc("Item",n['item_code'])
-								d['item_code']=n['item_code']
-								d['qty']=sent_qty
-								d['valuation_rate']=item_doc.valuation_rate
-								d['warehouse']=n['warehouse']
-								stock_items.append(d)
-								sent_qty=0
-								continue
-							else:
-								d={}
-								make_positive_no=abs(qty_adjust)
-								item_doc=frappe.get_doc("Item",n['item_code'])
-								d['item_code']=n['item_code']
-								d['qty']=make_positive_no
-								d['valuation_rate']=item_doc.valuation_rate
-								d['warehouse']=n['warehouse']
-								stock_items.append(d)
-								sent_qty=sent_qty-make_positive_no
+						make_positive_no=abs(qty_adjust)
+						item_doc=frappe.get_doc("Item",n['item_code'])
+						d['item_code']=n['item_code']
+						d['qty']=make_positive_no
+						d['valuation_rate']=item_doc.valuation_rate
+						d['warehouse']=n['warehouse']
+						d['conversion_factor']=1
+						args={"item_code":n['item_code'],"qty":make_positive_no}
+						args['company']=frappe.defaults.get_user_default("Company")
+						args['voucher_type']="Stock Entry"
+						args['allow_zero_valuation']=1
+						get_rate=get_incoming_rate(args)
+						d['basic_rate']=get_rate
+						get_srial_no=auto_fetch_serial_number(qty=make_positive_no,item_code=n['item_code'],warehouse=n['warehouse'])
+						if len(get_srial_no)!=0:
+							d['serial_no']="\n".join(get_srial_no)
+							
+						stock_items.append(d)
+						sent_qty=sent_qty-make_positive_no
 
 
 					
@@ -413,3 +437,182 @@ def fetch_item_barcode(barcode=None):
 		item=val[0]['parent']
 		return item
 	
+
+
+@frappe.whitelist()
+def stock_reconcilation_match_stock(event=None):
+	if not event:
+		return
+	doc=frappe.get_doc("Events",event)
+	all_items=[]
+	stock_items=[]
+	item_repeat=[]
+	all_items=[]
+	duplicate_item=[]
+	for i in doc.event_item:
+		if i.item_code not in all_items:
+			all_items.append(i.item_code)
+			
+	for j in doc.event_items:
+		if j.item_code not in all_items:
+			all_items.append(j.item_code)
+
+	
+
+	for i in all_items:
+		from erpnext.stock.dashboard.item_dashboard import get_data
+		data=get_data(item_code=i)
+		if data:
+			for n in data:
+				if not  n['actual_qty']<0:
+					d={}
+					item_doc=frappe.get_doc("Item",n['item_code'])
+					d['item_code']=n['item_code']
+					d['qty']=n['actual_qty']
+					d['valuation_rate']=item_doc.valuation_rate
+					d['warehouse']=n['warehouse']
+					stock_items.append(d)
+	
+
+
+	return stock_items
+							
+
+
+@frappe.whitelist()
+def combine_tag_mnaul(name=None):
+
+	items=[]
+	alls=[]
+	df=frappe.get_doc("Item Tag",name)
+	for k in df.items:
+		alls.append(k.item_code)
+	for j in alls:
+		d=frappe.db.sql("""  select name,item_code from `tabSerial No` where  item_code='{}'   """.format(j),as_dict=1)
+	
+		for i in d:
+			doc=frappe.get_doc("Item",i['item_code'])
+			d={}
+			d['item_code']=doc.name
+			d['item_name']=doc.item_name
+			d['qty']=1
+			d['bcode']=i['name']
+			it=int(fetch_item_price(i['item_code']))
+			d['rate']=it
+			items.append(d)
+	
+	m={"doctype":"Item Tag"}
+	itag=frappe.get_doc(m)
+	for i in items:
+		row = itag.append("items",{})
+		row.item_code=i['item_code']
+		row.item_name=i['item_name']
+		row.qty=i['qty']
+		row.rate=i['rate']
+		row.bcode=i['bcode']
+	itag.insert(ignore_permissions=True)
+	frappe.db.commit()
+
+
+@frappe.whitelist()
+def remain_item(se=None,ev=None):
+	event_doc=frappe.get_doc("Events",ev)
+	stock_doc=frappe.get_doc("Stock Entry",se)
+	item_event_item=[]
+	item_stock=[]
+	item_event_items=[]
+	qty_stock=[0]
+	qty_event_item=[0]
+	qty_event_items=[0]
+
+	#stock
+	for i in stock_doc.items:
+		qty_stock.append(i.qty)
+		item_stock.append(i.item_code)
+
+	print(len(item_stock),'stock entry Item list Length')
+	print(sum(qty_stock),'stock entry qty sum')
+
+	#evnet
+	table_1_duplicate=[]
+	table_2_duplicate=[]
+	dup1=[]
+	dup2=[]
+	for j in event_doc.event_item:
+		if j.item_code not in dup1:
+			qty_event_item.append(j.qty_sent)
+			item_event_item.append(i.item_code)
+			dup1.append(j.item_code)
+		else:
+			d={}
+			d['rwo']=i.idx
+			d['item']=j.item_code
+			table_1_duplicate.append(d)
+
+
+	
+	for k in event_doc.event_items:
+		if k.item_code not in dup2:
+			qty_event_items.append(k.qty_sent)
+			item_event_items.append(k.item_code)
+			dup2.append(k.item_code)
+		else:
+			d={}
+			d['rwo']=k.idx
+			d['item']=k.item_code
+			table_2_duplicate.append(d)
+
+	
+
+	print(sum(qty_event_item),"qty_event_item sum table 1")
+	print(len(item_event_item),"item_event_item sum table 1")
+	print(sum(qty_event_items),"qty_event_item sum table 2")
+	print(len(item_event_items),"item_event_item sum table 2")
+	print("event total item both table:-",len(item_event_items)+len(item_event_item))
+	print("qty both table sum:-",sum(qty_event_item)+sum(qty_event_items))
+	print(table_2_duplicate,'table_2_duplicate ')
+	print(table_1_duplicate,"table_1_duplicate")
+	both_items=len(set(dup1+dup2))
+	print("total event items both table no dup:-",both_items)
+	both_items_with_dup=item_event_items+item_event_item
+	check_final_miss_item=[]
+	for n in both_items_with_dup:
+		if n not in item_stock:
+			check_final_miss_item.append(n)
+			
+	print("missing item:-",check_final_miss_item)
+
+
+
+
+
+@frappe.whitelist()
+def set_serial_invoice(doc,method):
+	if doc.items:
+		for i in doc.items:
+			get_srial_no=auto_fetch_serial_number(qty=int(i.qty),item_code=i.item_code,warehouse=i.warehouse)
+			if len(get_srial_no)!=0:
+				serialno="\n".join(get_srial_no)
+				doc.db_set("serial_no",serialno, update_modified=False)
+						
+
+@frappe.whitelist()
+def wait_wsubmit(doc,method):
+	if doc.name=="MAT-STE-2023-00944":
+		frappe.throw("wait we are testing confirm ")
+
+
+
+@frappe.whitelist(allow_guest=True)
+def calculate_qty_of_item(item=None):
+	if item:
+		get_datas=get_data(item_code=item)
+		qty=0
+		if len(get_datas)!=0:
+			for i in get_datas:
+				if not i['actual_qty']<0:
+					qty+=int(i['actual_qty'])
+					
+		return qty or 0
+	return 0
+					

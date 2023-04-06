@@ -768,7 +768,7 @@ def enabled_items_kit(doc,method):
 				n.save(ignore_permissions=True)
 				if frappe.db.exists("Item",kit_items):
 					doc_item=frappe.get_doc("Item",kit_items)
-					n.db_set("kit_for",doc_item.item_code, update_modified=False)
+					n.db_set("parent_item",doc_item.item_code, update_modified=False)
 					if doc_item.project:
 						n.db_set("project",doc_item.project, update_modified=False)
 
@@ -843,6 +843,8 @@ def make_custom_variants_so(items=None,customer=None):
 		if not frappe.db.exists("Item",items):
 			return
 		doc=frappe.get_doc("Item",items)
+		new_code=doc.item_code
+		new_name=doc.item_name
 		customer_list=[]
 		customer=customer.split(" ")
 		if len(customer)==1:
@@ -861,19 +863,44 @@ def make_custom_variants_so(items=None,customer=None):
 		codes=doc.item_code
 		codes_split=codes.split("-")
 		code_split_no=codes_split[0].split(" ")
+		get_digit=re.findall(r'\d+',codes)
+		cutsom_name=re.findall("[a-zA-Z]+",codes)
+		
+
 		item_code_set=[]
 		item_name_set=[]
-		for i in codes_split:
+		for i in cutsom_name:
 			if i.isupper():
 				item_code_set.append(i)
 			else:
 				item_name_set.append(i)
 				
-		item_code_join=str(code_split_no[0])+"-"+"-".join(item_code_set)
-		item_name_join="-".join(item_name_set)
-		d={'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":item_code_join+"-"+customer_list[0],"item_name":item_name_join+"-"+customer_default,"image":doc.image}
+		combine_digit=[]
+		if get_digit:
+			if len(get_digit)>1:
+				dg=get_digit[0]+get_digit[1]
+				combine_digit.append(dg)
+			if len(get_digit)==1:
+				dg=get_digit[0]
+				combine_digit.append(dg)
+				
+		item_code_join=str(combine_digit[0])+"-"+"-".join(item_code_set)
+		join_name="".join(item_name_set).strip()
+		first_name=re.sub(r"^\W+", "",join_name)
+		first_name_item=re.sub(r"^\W+", "",first_name).strip()
+		item_name_join=first_name_item
+		d={"image":doc.image,'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":new_code+"-"+customer_list[0],"image":doc.image}
+		d['item_name']=new_name+"-"+customer_default
+		d['parent_item']=doc.item_code
+		# if item_name_join:
+		# 	d['item_name']=item_name_join+"-"+customer_default
+		# else:
+		# 	d['item_name']=customer_default
+
 		#d={'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":doc.item_code+"-"+customer_list[0],"image":doc.image}
 		n=frappe.get_doc(d)
+		row =n.append("customer_list", {})
+		row.customer=customer_default
 		n.save(ignore_permissions=True)
 		bom_copy_so_enabled_item(items,n.name)
 		make_pattren_from_variant_so(items,n.name)
@@ -1028,3 +1055,14 @@ def make_price_doc(new=None,old=None):
 	child_doc.save(ignore_permissions=True)
 	child_doc.db_set("workflow_state","Approved", update_modified=False)
 	child_doc.db_set("valid_from",before_2_days, update_modified=False)
+
+
+
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def filters_item_of_customer(doctype, txt, searchfield, start, page_len, filters):
+    if filters.get("customer"):
+	    print(filters.get("customer"),'filters.get("customer")')
+	    return frappe.db.sql("""select parent from `tabCustomer Item` where customer='{}' and parenttype="Item" """.format(filters.get("customer")))

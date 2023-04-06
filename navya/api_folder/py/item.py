@@ -505,3 +505,32 @@ def update_valuation_rate(name=None):
 				j.db_set("valuation_rate",itemdoc.valuation_rate, update_modified=False)
 		doc.save()
 		frappe.msgprint("Rate updated")
+
+
+
+@frappe.whitelist()
+def day_subtract_price(doc,method):
+	from datetime import datetime
+	from frappe.utils import add_to_date
+	today = datetime.now().strftime('%Y-%m-%d')
+	before_03_days = add_to_date(datetime.now(), days=-3, as_string=True)
+	doc.db_set("valid_from",before_03_days, update_modified=False)
+
+
+
+@frappe.whitelist()
+def make_price_for_child(doc,method):
+	get_parent_child=frappe.db.sql("""select name from `tabItem` where parent_item='{}'  """.format(doc.item_code),as_dict=1)
+	if len(get_parent_child)!=0:
+		for i in get_parent_child:
+			d={"doctype":"Item Price","price_list":"Selling","price_list_rate":doc.price_list_rate}
+			d['item_code']=i['name']
+			check_price_exists=frappe.db.sql("""select name from `tabItem Price` where item_code='{}'  """.format(i['name']),as_dict=1)
+			if len(check_price_exists)==0:
+				child_price=frappe.get_doc(d)
+				child_price.insert(ignore_permissions=True)
+				child_price.db_set("workflow_state","Approved",update_modified=False)
+			else:
+				frappe.db.sql("""update `tabItem Price` set price_list_rate='{}' where item_code='{}' """.format(doc.price_list_rate,i['name']))
+				frappe.db.commit()
+
