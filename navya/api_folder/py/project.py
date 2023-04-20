@@ -935,7 +935,7 @@ def bom_copy_so_enabled_item(variant=None,item=None):
 
 	doc=frappe.get_doc("Item",variant)
 	if  doc.variant_of:
-		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  and is_default=1 limit 1  """.format(doc.variant_of),as_dict=1)
+		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  and is_default=1 limit 1  """.format(doc.name),as_dict=1)
 		if len(get_bom_name)!=0:
 			frappe.logger().debug(f"pkijk----------oooooowwwooooo-------- {get_bom_name[0]['project']}")
 			bom=frappe.get_doc({
@@ -991,7 +991,7 @@ def make_pattren_from_variant_so(variant=None,item=None):
 
 	
 
-	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,"workflow_state":"Approved"},fields = ['name','sheet_no'])
+	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.name,"workflow_state":"Approved"},fields = ['name','sheet_no'])
 	variant_exits_sheet=[]
 	#frappe.logger().debug(f"variant_exits_sheet--------------- {variant_exits_sheet}")
 	if check_pattern_template:

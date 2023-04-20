@@ -25,6 +25,9 @@ app_license = "MIT"
 # web_include_js = "/assets/navya/js/navya.js"
 #fixtures = [ 'Custom Field', 'Property Setter', 'Workflow', 'Workflow State', 'Workflow Action','Print Format']
 
+app_include_js = [
+	"navya.bundle.js",
+]
 
 
 # include js in page
@@ -119,9 +122,9 @@ doc_events = {
 #	}
     "Timesheet": {
 	        "before_submit":["navya.api_folder.py.timesheet.set_to_time_none_before_submit","navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.salary_slip.overtime_hours_ts","navya.api_folder.py.timesheet.item_required_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
-            "after_insert":["navya.api_folder.py.timesheet.set_to_time_none_before_insert","navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc","navya.api_folder.py.timesheet.set_from_time_slot"],
+            "after_insert":["navya.utils.api.set_shift_type","navya.api_folder.py.timesheet.set_to_time_none_before_insert","navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc","navya.api_folder.py.timesheet.set_from_time_slot"],
             "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces","navya.api_folder.py.timesheet.today_day"],
-            "validate":["navya.utils.api.set_shift_type"],
+            #"validate":["navya.utils.api.set_shift_type"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
         "Scheduled Timer":{
@@ -324,11 +327,11 @@ scheduler_events = {
 
         "cron":{
 
-		"35 19 * * *": [
+		"30 19 * * *": [
 		       "navya.utils.api.submit_timesheet_bulk",
                        "navya.api_folder.override.jc_custom.make_time_log_custom",
 		],
-		"35 21 * * *": [
+		"30 22 * * *": [
                         "navya.utils.api.submit_timesheet_bulk"
                 ],
                 "35 13 * * *": [
@@ -341,10 +344,10 @@ scheduler_events = {
                         "navya.api_folder.py.api.submit_timesheet_doc"
 
                 ],
-                "35 21 * * *":[
-                        "navya.api_folder.py.miss.automate_timesheet"
+                # "35 21 * * *":[
+                #         "navya.api_folder.py.miss.automate_timesheet"
 
-                    ],
+                #     ],
 
 
 
@@ -363,6 +366,7 @@ override_whitelisted_methods = {
  	"frappe.desk.form.utils.utils.remove_attach": "navya.utils.utils.remove_attach",
     "erpnext.projects.doctype.task.task.make_timesheet":"navya.utils.timesheet.make_timesheet",
     #"frappe.desk.reportview.get":"navya.utils.custom_filters.get",
+    #"hrms.payroll.doctype.payroll_entry.payroll_entry.fill_employee_details":"navya.utils.custom_payrol_entry.fill_employee_details",
     "erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item_variants.create_variant_custom",
      #"erpnext.controllers.item_variant.create_variant":"navya.api_folder.py.item.create_variant",
     "erpnext.selling.doctype.sales_order.sales_order.make_work_orders":"navya.api_folder.py.api.make_work_orders",

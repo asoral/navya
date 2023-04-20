@@ -185,10 +185,6 @@ def add_deductions_emp_changes(emp=None,start_date=None,end_date=None):
 
 	return  data
 
-
-
-	return  data
-
 @frappe.whitelist()
 def overtime_hours_ts(doc,method):
 	return

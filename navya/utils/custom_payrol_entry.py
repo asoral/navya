@@ -35,6 +35,52 @@ class CustomPayrollEntry(PayrollEntry):
 			create_salary_slips_for_employees(employees, args, publish_progress=False)
 			# since this method is called via frm.call this doc needs to be updated manually
 			self.reload()
+	
+	
+	@frappe.whitelist()
+	def fill_employee_details(self):
+		self.set("employees", [])
+		end_date=utils.today()
+		start_date=str(get_first_day(end_date))
+		print(start_date,'99999')
+		employees = self.get_emp_list()
+		print(employees)
+		if not employees:
+			error_msg = _(
+				"No employees found for the mentioned criteria:<br>Company: {0}<br> Currency: {1}<br>Payroll Payable Account: {2}"
+			).format(
+				frappe.bold(self.company),
+				frappe.bold(self.currency),
+				frappe.bold(self.payroll_payable_account),
+			)
+			if self.branch:
+				error_msg += "<br>" + _("Branch: {0}").format(frappe.bold(self.branch))
+			if self.department:
+				error_msg += "<br>" + _("Department: {0}").format(frappe.bold(self.department))
+			if self.designation:
+				error_msg += "<br>" + _("Designation: {0}").format(frappe.bold(self.designation))
+			if self.start_date:
+				error_msg += "<br>" + _("Start date: {0}").format(frappe.bold(self.start_date))
+			if self.end_date:
+				error_msg += "<br>" + _("End date: {0}").format(frappe.bold(self.end_date))
+			frappe.throw(error_msg, title=_("No employees found"))
+			
+		for d in employees:
+			print(d['employee'],'ddd')
+			print(end_date,'end')
+			print(start_date,'start')
+			hours_se=frappe.db.sql("""select sum(total_hours) as hrss from `tabTimesheet` where employee="{}" and start_date between '{}' and '{}' and docstatus=1 """.format(d.get("employee"),str(start_date),str(end_date)),as_dict=1)
+			print(hours_se,d)
+			if len(hours_se)!=0:
+				if hours_se[0]['hrss']!=None:
+					if int(hours_se[0]['hrss'])>95:
+						self.append("employees", d)
+					
+					
+		self.number_of_employees = len(self.employees)
+		if self.validate_attendance:
+			return self.validate_employee_attendance()
+
 
 
 @frappe.whitelist()
@@ -128,39 +174,44 @@ def add_deductions_emp_changes_pe(emp=None,start_date=None,end_date=None):
 		d['date']=dd
 		data.append(d)
 
-	emps=frappe.db.sql("""select name from  `tabEmployee` where off_weekday="namazi" and employee="{}"  """.format(emp),as_dict=1)
-	if len(emps)!=0:
-		d={}
-		amount=hour_rate*4
-		d["salary_component"]="Deduction for namaaz"
-		d["amount"]=amount
-		data.append(d)
+	# emps=frappe.db.sql("""select name from  `tabEmployee` where off_weekday="namazi" and employee="{}"  """.format(emp),as_dict=1)
+	# if len(emps)!=0:
+	# 	d={}
+	# 	amount=hour_rate*4
+	# 	d["salary_component"]="Deduction for namaaz"
+	# 	d["amount"]=amount
+	# 	data.append(d)
 
 
-	check_advance=frappe.db.sql(""" select sum(advance_amount) as adm from `tabEmployee Advance` where posting_date="{}" and employee="{}"   """.format(dd,emp),as_dict=1)
-	if  check_advance[0]['adm']!=None:
-		d={}
-		d["salary_component"]="Advance Payment"
-		d["amount"]=check_advance[0]['adm']
-		data.append(d)
+	# check_advance=frappe.db.sql(""" select sum(advance_amount) as adm from `tabEmployee Advance` where posting_date="{}" and employee="{}"   """.format(dd,emp),as_dict=1)
+	# if  check_advance[0]['adm']!=None:
+	# 	d={}
+	# 	d["salary_component"]="Advance Payment"
+	# 	d["amount"]=check_advance[0]['adm']
+	# 	data.append(d)
 
 	#108 hours
-	end_date=utils.today()
-	start_date=str(get_first_day(end_date))
-	hours_se=frappe.db.sql("""select sum(total_hours) as hrs from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" and docstatus=1 """.format(emp,start_date,end_date),as_dict=1)
-	if len(hours_se)!=0:
-		if hours_se[0]['hrs']!=None:
-			frappe.logger("my").debug(f"hoursi....")
-			if int(hours_se[0]['hrs'])<109:
-				less_hours=108-hours_se[0]['hrs']
-				#row=doc.append("deductions", {})
-				ded_amount=less_hours*hour_rate
-				if frappe.db.exists("Salary Component","Security Deduction"):
-					frappe.logger("my").debug(f"new675.... {ded_amount}")
-					d={}
-					d["salary_component"]="Security Deduction"
-					d["amount"]=ded_amount
-					d['less_hours']=less_hours
-					data.append(d)
+	# end_date=utils.today()
+	# start_date=str(get_first_day(end_date))
+	# hours_se=frappe.db.sql("""select sum(total_hours) as hrs from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" and docstatus=1 """.format(emp,start_date,end_date),as_dict=1)
+	# if len(hours_se)!=0:
+	# 	if hours_se[0]['hrs']!=None:
+	# 		frappe.logger("my").debug(f"hoursi....")
+	# 		if int(hours_se[0]['hrs'])<100:
+	# 			less_hours=108-hours_se[0]['hrs']
+	# 			#row=doc.append("deductions", {})
+	# 			ded_amount=less_hours*hour_rate
+	# 			if frappe.db.exists("Salary Component","Security Deduction"):
+	# 				frappe.logger("my").debug(f"new675.... {ded_amount}")
+	# 				d={}
+	# 				d["salary_component"]="Security Deduction"
+	# 				d["amount"]=ded_amount
+	# 				d['less_hours']=less_hours
+	# 				data.append(d)
 
 	return  data
+
+
+
+
+

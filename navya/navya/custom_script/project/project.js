@@ -1412,3 +1412,79 @@ frappe.ui.form.on('Project',  'refresh',  function(frm) {
 frappe.ui.form.on('Sales Order',  'scan_barcode',  function(frm) {
     alter(cur_frm.doc.scan_barcode)
 });
+
+
+//--------------------
+frappe.ui.form.on('Project', 'refresh', function(frm) {
+	frm.add_custom_button(__('Make multi Variant'), function() {
+		  var fields = [];
+		  var tem_list=[];
+		  for (var i = 0; i < cur_frm.doc.project_item.length; i++) {
+					  var row = cur_frm.doc.project_item[i];
+					  tem_list.push(row.item_code)
+			  }
+			  var f = {
+		   label:"Template",
+		   fieldname:"template",
+		   fieldtype:'MultiSelectPills',
+		   reqd:1,
+		   options:tem_list,
+		};
+			  fields.push(f);
+			  console.log(tem_list,'aaaaaaaaaaaaaaaaa')
+  for (var i = 0; i < cur_frm.doc.project_item_attribute.length; i++) {
+	 var row = cur_frm.doc.project_item_attribute[i];
+	   console.log(row.created_attribute,'created_attributesss')
+	 if (row.created_attribute!=undefined) {
+		let attributes = row.attribute
+		var fieldnames = attributes.toLowerCase();
+		var atts_name = row.created_attribute;
+		var att_list = atts_name.split(",");
+			  console.log(att_list,'att_list')
+			  console.log(attributes)
+		var m = {
+		   label: row.attribute,
+		   fieldname:row.attribute,
+		   fieldtype: 'MultiSelectPills',
+		   options:att_list,
+		};
+			  console.log(m,'m')
+		fields.push(m)
+	 }
+  
+  
+  
+  }
+  console.log(fields,'fileds')
+	  let d = new frappe.ui.Dialog({
+		title: 'Multiple Variant',
+		fields:fields,
+		primary_action_label: 'Submit',
+		primary_action(values) {
+  
+		  frappe.call({
+			method: "navya.api_folder.py.item.make_muli_variants_pro",
+			args: {
+			  "values": values
+			},
+			callback(r) {
+			  console.log(r.message, 999)
+  
+			}
+		  });
+  
+  
+  
+		  d.hide();
+		}
+	  });
+  
+	  d.show();
+  
+  
+  
+	}, __('Make'));
+  
+  
+  });
+//-------------------------  

@@ -11,8 +11,8 @@
  "event": "Submit",
  "idx": 0,
  "is_standard": 1,
- "message": "Hey,\nPlease Make Delivery Note for This Sales invoice.",
- "modified": "2023-03-15 16:25:44.623257",
+ "message": "Add your message here",
+ "modified": "2023-04-11 09:39:37.778884",
  "modified_by": "pawasthy11@gmail.com",
  "module": "Navya",
  "name": "Sales Fully Paid",
@@ -21,6 +21,10 @@
   {
    "receiver_by_document_field": "owner",
    "receiver_by_role": "Manufacturing Manager"
+  },
+  {
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Amita Mam"
   }
  ],
  "send_system_notification": 0,

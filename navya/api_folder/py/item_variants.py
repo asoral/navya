@@ -21,6 +21,7 @@ def create_multiple_variants_custom(item, args):
         if not get_variant(item, args=attribute_values):
             variant = create_variant_custom(item, attribute_values)
             variant.save()
+            frappe.msgprint("Created")
             
             count += 1
             

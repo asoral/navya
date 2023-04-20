@@ -1,0 +1,1 @@
+import "./quickentry/customerquick.js";

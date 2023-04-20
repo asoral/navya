@@ -323,8 +323,9 @@ def submit_timesheet_doc():
 				hr=str(time_diff(to_time,ft))
 				ht_split=hr.split(":")
 				hrs +=int(ht_split[0])
-				t.db_set("to_time",to_time,update_modified=False)
-				t.db_set("hours",int(ht_split[0]),update_modified=False)
+				if 15>(hrs)>0:
+					t.db_set("to_time",to_time,update_modified=False)
+					t.db_set("hours",int(ht_split[0]),update_modified=False)
 
 			doc.db_set("total_hours",hrs,update_modified=False)
 			doc.submit()

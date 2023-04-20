@@ -5,6 +5,7 @@ from frappe.utils import today
 from frappe.utils import now
 from frappe import _, scrub
 from frappe.utils import get_url
+from navya.api_folder.py.logs import create_timesheets_log
 
 
 #fetch images from project to salees order
@@ -313,10 +314,12 @@ def submit_timesheet_bulk():
 	to_time_now=now()
 	now_split=to_time_now.split(" ")
 	time_split=now_split[1].split(":")
-	if "21"==time_split[0]:
-		ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0,"shift_time":"overtime"},fields = ['name'])
-	else:
-		ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0,"shift_time":["!=","overtime"]},fields = ['name'])
+	# if "21"==time_split[0]:
+	# 	ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0,"shift_time":"overtime"},fields = ['name'])
+	# else:
+	#ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0,"shift_time":["!=","overtime"]},fields = ['name'])
+	ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0},fields = ['name'])
+	
 	#print(ts_draft)
 	#return  "aa"
 
@@ -326,9 +329,12 @@ def submit_timesheet_bulk():
 		for ts in ts_draft:
 			ts_doc=frappe.get_doc('Timesheet',ts['name'])
 			ts_doc.set("without_source",1)
+			check_ts=["ts"]
 			for td in ts_doc.time_logs:
+				check_ts.append("No")
 				hours=time_diff_in_hours(to_time_now,td.from_time)
-				if td.from_time:
+				if td.from_time and 15>int(hours)>0:
+					check_ts.append("Yes")
 					frappe.logger().debug(f"sandeep------{to_time_now}  ---------- ")
 					time_name=ts['name']
 					print(time_name)
@@ -337,14 +343,19 @@ def submit_timesheet_bulk():
 					td.set("completed",1)
 					td.set("source_type","scheduled")
 					td.set("hours",float(hours))
-			try:
-				ts_doc.submit()
+			if check_ts[-1]=="Yes":
+				try:
+					ts_doc.submit()
 
-			except  Exception as e:
-				from navya.api_folder.py.logs import create_timesheets_log
-				create_timesheets_log(method="submit",from_time=td.from_time,to_time=to_time_now,error_result=e)
-				#frappe.db.sql(""" update `tabTimesheet` set docstatus=1,  """)
-				pass
+				except  Exception as e:
+					from navya.api_folder.py.logs import create_timesheets_log
+					create_timesheets_log(method="submit",from_time=td.from_time,to_time=to_time_now,error_result=e)
+					#frappe.db.sql(""" update `tabTimesheet` set docstatus=1,  """)
+					pass
+			else:
+				create_timesheets_log(method="submit",from_time=td.from_time,to_time=to_time_now,error_result="time is not corect")
+					
+
 	frappe.db.commit()
 
 
@@ -569,6 +580,8 @@ def set_shift_type(doc,method):
 			get_time_split=split[1].split(":")
 			hour=int(get_time_split[0])
 			minute=int(get_time_split[1])
+			if int(hour)==19 and int(minute)<30:
+				frappe.throw("Sorry  7:30 के बाद ही overtime  लगा सकते हो  ")
 			if hour>=19:
 				doc.db_set("shift_time","overtime", update_modified=False)
 

@@ -4,7 +4,8 @@ import re
 import random
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import make_autoname
-from navya.api_folder.py.item_variants import make_variant_item_code_custom
+#from navya.api_folder.py.item_variants import make_variant_item_code_custom,
+from navya.api_folder.py.item_variants import create_multiple_variants_custom
 from erpnext.controllers.item_variant import (create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant,
 			copy_attributes_to_variant,make_variant_item_code)
 
@@ -534,3 +535,18 @@ def make_price_for_child(doc,method):
 				frappe.db.sql("""update `tabItem Price` set price_list_rate='{}' where item_code='{}' """.format(doc.price_list_rate,i['name']))
 				frappe.db.commit()
 
+
+
+
+@frappe.whitelist()
+def make_muli_variants_pro(values=None):
+	if not values:
+		return
+	val=json.loads(values)
+	templates=val['template']
+	print(templates,999999999)
+	del val['template']
+	print(val,'val')
+	for i in templates:
+		print(i,'aaaaaaaawwwwwwww')
+		create_multiple_variants_custom(i,val)

@@ -14,8 +14,7 @@ frappe.ui.form.CustomerQuickEntryForm = frappe.ui.form.QuickEntryForm.extend({
 	get_variant_fields: function() {
 		var variant_fields = [{
 			fieldtype: "Section Break",
-			label: __("Primary Contact Details"),
-			collapsible: 1
+			label: __("Primary Contact Details")
 		},
 		{
 			label: __("Email Id"),
@@ -32,8 +31,7 @@ frappe.ui.form.CustomerQuickEntryForm = frappe.ui.form.QuickEntryForm.extend({
 		},
 		{
 			fieldtype: "Section Break",
-			label: __("Primary Address Details"),
-			collapsible: 1
+			label: __("Primary Address Details")
 		},
 		{
 			label: __("Address Line 1"),
