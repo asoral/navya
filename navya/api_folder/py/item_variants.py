@@ -21,7 +21,7 @@ def create_multiple_variants_custom(item, args):
         if not get_variant(item, args=attribute_values):
             variant = create_variant_custom(item, attribute_values)
             variant.save()
-            frappe.msgprint("Created")
+            frappe.msgprint("Item Created")
             
             count += 1
             
@@ -103,8 +103,9 @@ def make_variant_item_code_custom(template_item_code, template_item_name, varian
         get_digit=re.findall(r'\d+',template_item_code)
         combine_digit=[]
         if get_digit:
+            print(get_digit,'get_digit')
             if len(get_digit)>1:
-                dg=get_digit[0]+get_digit[1]
+                dg=get_digit[0]+"-"+get_digit[1]
                 combine_digit.append(dg)
             if len(get_digit)==1:
                 dg=get_digit[0]
@@ -112,8 +113,10 @@ def make_variant_item_code_custom(template_item_code, template_item_name, varian
         #get item name
         cutsom_name= " ".join(re.findall("[a-zA-Z]+",template_item_name))
         if combine_digit and cutsom_name:
+            print(combine_digit,'combine_digit')
             ab="-".join(abbreviations)
             final_code=combine_digit[0]+"-"+ab
+            print(final_code,'final')
             variant.item_code =final_code
             variant.item_name =cutsom_name
 

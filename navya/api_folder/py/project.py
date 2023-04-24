@@ -1,5 +1,6 @@
 
 import frappe
+import re
 from erpnext.accounts.utils import get_fiscal_year
 from frappe.model.naming import make_autoname
 import  json
@@ -8,7 +9,6 @@ from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
 from navya.api_folder.py.item_variants import create_multiple_variants_custom,create_variant_custom
-import re
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
 
 
@@ -785,6 +785,7 @@ def make_kit_for_item(name=None):
 	if doc.item_code and doc.variant_of:
 		kits=doc.item_code
 		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		d['item_name']=doc.item_name
 		n=frappe.get_doc(d)
 		old=kits+"-k"
 		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(kits),as_dict=1)

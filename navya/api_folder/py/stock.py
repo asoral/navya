@@ -616,3 +616,11 @@ def calculate_qty_of_item(item=None):
 		return qty or 0
 	return 0
 					
+
+
+@frappe.whitelist(allow_guest=True)
+def update_item_group(doc,method):
+	frappe.db.sql("""update  `tabItem` set item_group="Sample"    where item_group="Template" and variant_of is not null   """)
+	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
+	frappe.db.commit()

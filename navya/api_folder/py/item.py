@@ -4,8 +4,9 @@ import re
 import random
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import make_autoname
-#from navya.api_folder.py.item_variants import make_variant_item_code_custom,
-from navya.api_folder.py.item_variants import create_multiple_variants_custom
+from erpnext.stock.dashboard.item_dashboard import get_data
+from erpnext.stock.doctype.serial_no.serial_no import auto_fetch_serial_number
+from navya.api_folder.py.item_variants import create_multiple_variants_custom,make_variant_item_code_custom
 from erpnext.controllers.item_variant import (create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant,
 			copy_attributes_to_variant,make_variant_item_code)
 
@@ -94,6 +95,7 @@ def create_variant_project(item, args):
 		#make_variant_item_code(template.item_code, template.item_name, variant)
 		make_variant_item_code_custom(template.item_code, template.item_name, variant)
 		variant.save(ignore_permissions=True)
+		frappe.msgprint("Item Created")
 
 
 
@@ -268,18 +270,10 @@ def stock_value_update_bin(doc,method):
 @frappe.whitelist(allow_guest=True)
 def custom_title_fields(doc,method):
 	if not doc.get("__islocal"):
-		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
-		if not size:
-			data="Stock:{},Size:{}".format(doc.net_stock_value or 0,'None')
-			doc.set('custom_title',data)
-			
-		if size:
-			size=size[0]['attribute_value']
-			data="Stock:{},Size:{}".format(doc.net_stock_value or 0,size)
-			doc.db_set("custom_title",data, update_modified=False)
-			doc.db_set("item_size",size, update_modified=False)
-			
-			
+		nety=doc.net_stock_value or 0
+		net_int=int(nety)
+
+		#net stock latest fetch 
 		from erpnext.stock.dashboard.item_dashboard import get_data
 		net_stock=0
 		get_stock=get_data(item_code=doc.item_code)
@@ -288,6 +282,28 @@ def custom_title_fields(doc,method):
 				net_stock+=jk['actual_qty']
 				
 		doc.db_set("net_stock_value",net_stock, update_modified=False)
+		#-------end-------------
+
+		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
+		if not size:
+			data="Stock:{},Size:{}".format(net_int or 0,'None')
+			doc.set('custom_title',data)
+			
+		if size:
+			size=size[0]['attribute_value']
+			data="Stock:{},Size:{}".format(net_int or 0,size)
+			doc.db_set("custom_title",data, update_modified=False)
+			doc.db_set("item_size",size, update_modified=False)
+			
+			
+		# from erpnext.stock.dashboard.item_dashboard import get_data
+		# net_stock=0
+		# get_stock=get_data(item_code=doc.item_code)
+		# for jk in get_stock:
+		# 	if not jk['actual_qty']<0:
+		# 		net_stock+=jk['actual_qty']
+				
+		# doc.db_set("net_stock_value",net_stock, update_modified=False)
 					
 
 
@@ -550,3 +566,85 @@ def make_muli_variants_pro(values=None):
 	for i in templates:
 		print(i,'aaaaaaaawwwwwwww')
 		create_multiple_variants_custom(i,val)
+
+
+
+
+@frappe.whitelist()
+def finding_warehouse_si(qty=None,item=None):
+	if not qty and not item:
+		return
+	
+	doc=frappe.get_doc("Item",item)
+	qty_count=[]
+	get_stock=get_data(item_code=doc.item_code)
+	for jk in get_stock:
+		if not jk['actual_qty']<0:
+			if int(jk['actual_qty'])>int(qty):
+				qty_count.append("wwww")
+				return jk['warehouse']
+	if not qty_count:
+		frappe.msgprint("Not Stock")
+
+	
+
+@frappe.whitelist()
+def finding_warehouse_si_before_insert(doc,method):
+	qty_count=[]
+	if doc.items:
+		for i in doc.items:
+			get_stock=get_data(item_code=i.item_code)
+			for jk in get_stock:
+				if not jk['actual_qty']<0:
+					if int(jk['actual_qty'])>=int(i.qty):
+						qty_count.append("wwww")
+						i.db_set("warehouse",jk['warehouse'], update_modified=False)
+						get_srial_no=auto_fetch_serial_number(qty=int(i.qty),item_code=i.item_code,warehouse=jk['warehouse'])
+						if len(get_srial_no)!=0:
+							sr="\n".join(get_srial_no)
+							i.db_set("serial_no",sr, update_modified=False)
+							
+					frappe.msgprint("Item not in Stock")
+
+
+
+
+
+@frappe.whitelist()
+def finding_warehouse_si_before_insert_so(doc,method):
+	stock_val=[]
+	idx_count=[]
+	not_stock=[]
+	if doc.items:
+		for i in doc.items:
+			get_stock=get_data(item_code=i.item_code)
+			not_stock=[]
+			idx_count=[]
+			qtys=[]
+			if len(get_stock)!=0:
+				for jk in get_stock:
+					if not jk['actual_qty']<0:
+						if int(jk['actual_qty'])>=int(i.qty):
+							qtys.append(i.idx)
+							i.db_set("warehouse",jk['warehouse'], update_modified=False)
+							
+						else:
+							idx_count.appned(i.idx)
+			else:
+				msg="Row {} Item Out of stock".format(i.idx)
+				frappe.msgprint(msg)
+				
+			if not qtys:
+				msg="Row {} Item Out of stock".format(i.idx)
+				frappe.msgprint(msg)
+
+			
+
+
+
+					
+					
+						
+						
+						
+	
