@@ -99,6 +99,7 @@
    "options": "image"
   },
   {
+   "allow_on_submit": 1,
    "default": "1",
    "fieldname": "qty_sent",
    "fieldtype": "Int",
@@ -178,7 +179,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-03-30 09:54:00.280239",
+ "modified": "2023-05-02 16:58:17.957011",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Event Item",

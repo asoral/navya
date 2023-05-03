@@ -629,7 +629,7 @@ def finding_warehouse_si_before_insert_so(doc,method):
 							i.db_set("warehouse",jk['warehouse'], update_modified=False)
 							
 						else:
-							idx_count.appned(i.idx)
+							idx_count.append(i.idx)
 			else:
 				msg="Row {} Item Out of stock".format(i.idx)
 				frappe.msgprint(msg)

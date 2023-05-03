@@ -11,8 +11,8 @@
  "event": "Submit",
  "idx": 0,
  "is_standard": 1,
- "message": "Add your message here",
- "modified": "2023-04-11 09:39:37.778884",
+ "message": "<p>Sales Invoice is Fully Paid ,Now ready to delivery</p>",
+ "modified": "2023-04-25 11:46:58.440930",
  "modified_by": "pawasthy11@gmail.com",
  "module": "Navya",
  "name": "Sales Fully Paid",
@@ -20,7 +20,7 @@
  "recipients": [
   {
    "receiver_by_document_field": "owner",
-   "receiver_by_role": "Manufacturing Manager"
+   "receiver_by_role": "Projects Manager"
   },
   {
    "receiver_by_document_field": "owner",

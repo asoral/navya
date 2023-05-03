@@ -642,15 +642,18 @@ def  copy_attribute_child(doc,method):
 def enabled_items(doc,method):
 	if doc.item_code and doc.variant_of:
 		kits=doc.item_code
+		parent_doc=frappe.get_doc("Item",doc.variant_of)
 		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		if parent_doc.project:
+			d['project']=parent_doc.project
 		n=frappe.get_doc(d)
 		old=kits+"-k"
-		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(kits),as_dict=1)
+		e=frappe.db.sql("""select name from `tabItem` where  parent_item="{}"   """.format(kits),as_dict=1)
 		if len(e)==0 and not frappe.db.exists("Item",old) :
 			n.save(ignore_permissions=True)
 			if frappe.db.exists("Item",kits):
 				doc_item=frappe.get_doc("Item",kits)
-				n.db_set("kit_for",doc_item.item_code, update_modified=False)
+				n.db_set("parent_item",doc_item.item_code, update_modified=False)
 				if doc_item.project:
 					n.db_set("project",doc_item.project, update_modified=False)
 			
@@ -784,8 +787,11 @@ def make_kit_for_item(name=None):
 	doc=frappe.get_doc("Item",name)
 	if doc.item_code and doc.variant_of:
 		kits=doc.item_code
+		parent_doc=frappe.get_doc("Item",doc.variant_of)
 		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
 		d['item_name']=doc.item_name
+		if parent_doc.project:
+			d['project']=parent_doc.project
 		n=frappe.get_doc(d)
 		old=kits+"-k"
 		e=frappe.db.sql("""select name from `tabItem` where  kit_for="{}"   """.format(kits),as_dict=1)
@@ -893,6 +899,10 @@ def make_custom_variants_so(items=None,customer=None):
 		d={"image":doc.image,'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":new_code+"-"+customer_list[0],"image":doc.image}
 		d['item_name']=new_name+"-"+customer_default
 		d['parent_item']=doc.item_code
+		if doc.variant_of:
+			parent_doc=frappe.get_doc("Item",doc.variant_of)
+			if parent_doc.project:
+				d['project']=parent_doc.project
 		# if item_name_join:
 		# 	d['item_name']=item_name_join+"-"+customer_default
 		# else:

@@ -149,7 +149,7 @@ doc_events = {
         },
         "Sales Order":{
             "after_insert":["navya.api_folder.py.item.finding_warehouse_si_before_insert_so","navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
-            "on_submit":["navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
+            "on_submit":["navya.api_folder.py.stock.history_sizes","navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "before_submit":["navya.api_folder.py.sales.advance_calculate"],
             "on_update_after_submit":["navya.api_folder.py.sales.price_not_changed","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "on_update":["navya.api_folder.py.sales.set_so_link_item"],
@@ -216,7 +216,7 @@ doc_events = {
             "Item":{
                    "after_insert":["navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.serial_no_gen","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
                   "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
-                  #"on_update":["navya.api_folder.py.stock.update_item_group"],
+                  "on_update":["navya.api_folder.py.stock.update_item_group"],
 
                 },
             "Purchase Order":{
@@ -224,7 +224,7 @@ doc_events = {
                     "before_submit":["navya.api_folder.py.job_card.set_record_po"],
                 },
             "Task":{
-                    #"validate":["navya.utils.timesheet.timesheet_submit_on_draft"],
+                    "on_update":["navya.api_folder.py.test_1.set_employee_on_task"],
                     #"before_insert":["navya.utils.custom.check_pro_task"],
 
                 },
@@ -264,6 +264,7 @@ doc_events = {
             "Events":{
                     "validate":["navya.api_folder.py.events.images_fetch_events"],
                     "before_save":["navya.api_folder.py.events.update_all_things_events","navya.api_folder.py.events.calculate_qty_se"],
+                    "before_update_after_submit":["navya.api_folder.py.events.calculate_qty_se"],
                     "before_submit":["navya.api_folder.py.events.set_date_of_submit"],
 
                 },
@@ -389,7 +390,7 @@ override_doctype_class = {
         #"Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
         "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
         "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
-        "Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
+        #"Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
        # "Asset Movement": "navyacustom.custom_asset_movement.CustomAssetMovement"
 }
 

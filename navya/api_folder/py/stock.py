@@ -329,18 +329,19 @@ def bulk_stock_reconcilation_for_serial_item(item=None):
 		for j in all_items:
 			print(j,'jjjjjjjjjjjj')
 			create_serial_no_project(j)
-			data=get_data(item_code=j)
-			if data:
-				for n in data:
-					if not  n['actual_qty']<0:
-						d={}
-						item_doc=frappe.get_doc("Item",n['item_code'])
-						d['item_code']=n['item_code']
-						d['qty']=n['actual_qty']
-						d['valuation_rate']=item_doc.valuation_rate
-						d['warehouse']=n['warehouse']
-						get_with_stocks.append(d)
-	
+			if j not in ['SP2020','CITM01-JA','CITM01-JA','NAV22 05092-2#-13-Cream white-New']:
+				data=get_data(item_code=j)
+				if data:
+					for n in data:
+						if not  n['actual_qty']<0:
+							d={}
+							item_doc=frappe.get_doc("Item",n['item_code'])
+							d['item_code']=n['item_code']
+							d['qty']=n['actual_qty']
+							d['valuation_rate']=item_doc.valuation_rate
+							d['warehouse']=n['warehouse']
+							get_with_stocks.append(d)
+		
 	if get_with_stocks:
 		make_se_with_zero(items=get_with_stocks)
 		
@@ -369,7 +370,8 @@ def make_se_with_zero(items=None,project=None):
 		
 	se.insert(ignore_permissions=True)
 	se.submit()
-	frappe.msgprint(" Serial progess")
+	frappe.db.commit()
+	#frappe.msgprint(" Serial progess")
 	#se.submit()
 
 
@@ -389,7 +391,8 @@ def make_se_with_stock(items=None,project=None):
 		
 	se.insert(ignore_permissions=True)
 	se.submit()
-	frappe.msgprint(" Serial progess")
+	frappe.db.commit()
+	#frappe.msgprint(" Serial progess")
 
 
 
@@ -399,14 +402,16 @@ def create_serial_no_project(item=None):
 	if not item and frappe.db.exists("Item",item):
 		return
 	
-	doc_item=frappe.get_doc("Item",item)
-	item_serial=re.findall(r'\d+',doc_item.item_code)
-	n = str(random.random())
-	serial_no="{}.####".format(item_serial[0] or n[2:])
-	doc_item.db_set("has_serial_no",1, update_modified=False)
-	doc_item.db_set("serial_no_series",serial_no, update_modified=False)
-	doc_item.save(ignore_permissions=True)
-	frappe.msgprint(" Serial progess")
+	if item not in ['SP2020','BRDYECLR','CITM01-DR','CITM01-JA','NAV22 05092-2#-13-Cream white-New']:
+		doc_item=frappe.get_doc("Item",item)
+		item_serial=re.findall(r'\d+',doc_item.item_code)
+		n = str(random.random())
+		if item_serial:
+			serial_no="{}.####".format(item_serial[0] or n[2:])
+			doc_item.db_set("has_serial_no",1, update_modified=False)
+			doc_item.db_set("serial_no_series",serial_no, update_modified=False)
+			doc_item.save(ignore_permissions=True)
+			frappe.msgprint(" Serial progess")
 
 					
 @frappe.whitelist()
@@ -624,3 +629,91 @@ def update_item_group(doc,method):
 	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
 	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
 	frappe.db.commit()
+
+
+
+@frappe.whitelist(allow_guest=True)
+def history_sizes(doc,method):
+	d={"doctype":"Measurement History","customer":doc.customer,"sales_order":doc.name}
+	d['overall_fit']=doc.outfit
+	d['silhouette']=doc.silhouette
+	d['overall_fit']=doc.outfit
+	mh=frappe.get_doc(d)
+	for i in doc.items:
+		row = mh.append("sizes_attributes", {})
+		row.item=i.item_code
+		row.custom_attributes=i.custom_attributes
+		row.tdress=i.tdress
+		row.bottom_length=i.bottom_length
+		row.bottom_waist=i.bottom_waist
+		row.sleeve_length=i.sleeve_length
+	
+	for j in doc.measurements:
+		row = mh.append("measure", {})
+		row.parameter=j.parameter
+		row.label=j.label
+		row.round=j.round
+		
+	mh.save(ignore_permissions=True)
+
+
+@frappe.whitelist(allow_guest=True)
+def get_items(item=None):
+	if not item:
+		return
+	items_stock=[]
+	doc=frappe.get_doc("Item",item)
+	if(doc.variant_of):
+		parent_doc=frappe.get_doc("Item",doc.variant_of)
+		project=parent_doc.project
+		val=[]
+		for i in doc.attributes:
+			if i.attribute!="Size":
+				val.append(i.attribute_value)
+		val_tuple=tuple(val)
+		if len(val)!=1:
+			all_item=frappe.db.sql("""select DISTINCT parent  from  `tabItem Variant Attribute` where variant_of='{}' and attribute_value in {} """.format(parent_doc.name,val_tuple),as_dict=1)
+		else:
+			if val:
+				all_item=frappe.db.sql("""select DISTINCT parent  from  `tabItem Variant Attribute` where variant_of='{}' and attribute_value='{}'  """.format(parent_doc.name,val[0]),as_dict=1)
+		if len(all_item)!=0:
+			for k in all_item:
+				if frappe.db.exists("Item",k['parent']):
+					data=get_data(item_code=k['parent'])
+					if len(data)!=0:
+						for n in data:
+							d={}
+							d['qty']=n['actual_qty']
+							d['warehouse']=n['warehouse']
+							d['item']=k['parent']
+							items_stock.append(d)
+	else:
+		if frappe.db.exists("Item",doc.name):
+			data=get_data(item_code=doc.name)
+			if len(data)!=0:
+				for n in data:
+					d={}
+					d['qty']=n['actual_qty']
+					d['warehouse']=n['warehouse']
+					d['item']=doc.name
+					items_stock.append(d)
+					
+	if items_stock:
+		print(items_stock,'9999999999')
+		return items_stock
+	else:
+		frappe.msgprint("Stock not Found")
+
+
+
+@frappe.whitelist()
+def create_serial_no_items(doc,method):
+	if doc.item_code:
+		item_serial=re.findall(r'\d+',doc.item_code)
+		n = str(random.random())
+		if item_serial:
+			serial_no="{}.####".format(item_serial[0] or n[2:])
+			doc_item.db_set("has_serial_no",1, update_modified=False)
+			doc_item.db_set("serial_no_series",serial_no, update_modified=False)
+			doc_item.save(ignore_permissions=True)
+			#frappe.msgprint(" Serial progess")

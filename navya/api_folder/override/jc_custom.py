@@ -447,6 +447,7 @@ def submit_timesheet():
 		get_ts=frappe.db.sql("""select name from `tabTimesheet` where employee="{}" and docstatus=0 and start_date="{}"   """.format(emp[0]['name'],start_date),as_dict=1)
 		if len(get_ts)!=0:
 			for i in get_ts:
+				thrs=[]
 				ts=frappe.get_doc("Timesheet",i['name'])
 				for td in ts.time_logs:
 					hours=time_diff_in_hours(to_time,td.from_time)
@@ -455,10 +456,16 @@ def submit_timesheet():
 						td.set("completed",1)
 						td.set("source_type","scheduled")
 						td.set("hours",float(hours))
-				try:
-					ts.submit()
-				except  Exception as e:
-					create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=e)
+						if hours<0:
+							thrs.append('yes')
+							ts.delete()
+							return
+							
+				if not thrs:
+					try:
+						ts.submit()
+					except  Exception as e:
+						create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=e)
 
 
 

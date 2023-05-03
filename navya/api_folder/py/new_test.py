@@ -1,6 +1,7 @@
 import frappe
 import json
 from navya.api_folder.py.item_variants import create_multiple_variants_custom
+#from erpnext.manufacturing.doctype.production_plan.production_plan import get_open_sales_orders,add_so_in_table
 
 
 @frappe.whitelist()
@@ -63,5 +64,18 @@ def create_varinat_of_sizes(sizes=None,item=None):
 
 
 
+
+
+@frappe.whitelist()
+def fetch_so_without_wo(doc=None):
+    print()
+    #open_so = get_sales_orders(doc)
+    # print(open_so,'navya')
+    # print(doc,'navya')
+    
+    # if open_so:
+    #     doc.add_so_in_table(open_so)
+    # else:
+    #     frappe.msgprint(_("Sales orders are not available for production"))
 
 

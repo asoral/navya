@@ -32,7 +32,7 @@ frappe.ui.form.on('Events', {
 						doctype: "Opportunity",
 						target:cur_frm,
 						setters: {
-				                    opportunity_from:"Customer",
+				            opportunity_from:"Customer",
 						    party_name:null,
 							
 						},

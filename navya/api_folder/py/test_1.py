@@ -215,3 +215,37 @@ def contact_import():
 					frappe.db.commit()
 	print(df,22)
 	print(count,11)
+
+
+
+@frappe.whitelist()
+def make_stock_entry(warehouse=None):
+	get_serial=frappe.db.sql("""select warehouse,name ,item_code from `tabSerial No` where warehouse='{}'  and status="Active" """.format(warehouse),as_dict=1)
+	if len(get_serial)!=0:
+		for i in get_serial:
+			print(i,'iiii')
+			d={"doctype":"Stock Entry","stock_entry_type":"Material Transfer"}
+			se=frappe.get_doc(d)
+			row = se.append("items", {})
+			row.item_code=i['item_code']
+			row.s_warehouse=i['warehouse']
+			row.t_warehouse="SStore - NAVYA"
+			row.stock_uom="Nos"
+			row.conversion_factor=1
+			row.uom="Nos"
+			row.serial_no=i['name']
+			se.insert()
+			se.submit()
+			frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def set_employee_on_task(doc,method):
+	if doc.project:
+		project=frappe.get_doc("Project",doc.project)
+		if project.project_template:
+			get_emp=frappe.db.sql("""select subject,employee from `tabProject Template Task`  where subject='{}' and parent='{}'   """.format(doc.subject,project.project_template),as_dict=1)
+			if len(get_emp)!=0 and not doc.employee:
+				doc.db_set("employee",get_emp[0]['employee'], update_modified=False)
+		
