@@ -406,8 +406,8 @@ def set_barcode_and_serial(doc,method=None):
 			item_doc=frappe.get_doc("Item",son_doc.item_code)
 			br_exists=frappe.db.sql("""select parent from `tabItem Barcode` where barcode='{}' """.format(son_doc.name),as_dict=1)
 			if len(br_exists)==0:
-				row = item_doc.append("barcodes", {})
-				row.barcode=son_doc.name
+				#row = item_doc.append("barcodes", {})
+				#row.barcode=son_doc.name
 				item_doc.save(ignore_permissions=True)
 
 			tag_exists=frappe.db.sql("""select name from `tabItem Tag` where tag_item_serial='{}' """.format(son_doc.item_code),as_dict=1)

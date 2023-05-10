@@ -291,20 +291,21 @@ def bulk_stock_reconcilation_for_serial(project=None):
 	all_items=list(set(all_items))
 	if all_items:
 		for j in all_items:
-			print(j,'jjjjjjjjjjjj')
-			create_serial_no_project(j)
-			data=get_data(item_code=j)
-			if data:
-				for n in data:
-					if not  n['actual_qty']<0:
-						d={}
-						item_doc=frappe.get_doc("Item",n['item_code'])
-						d['item_code']=n['item_code']
-						d['qty']=n['actual_qty']
-						d['valuation_rate']=item_doc.valuation_rate
-						d['warehouse']=n['warehouse']
-						get_with_stocks.append(d)
-	
+			if frappe.db.exists("Item",j):
+				print(j,'jjjjjjjjjjjj')
+				create_serial_no_project(j)
+				data=get_data(item_code=j)
+				if data:
+					for n in data:
+						if not  n['actual_qty']<0:
+							d={}
+							item_doc=frappe.get_doc("Item",n['item_code'])
+							d['item_code']=n['item_code']
+							d['qty']=n['actual_qty']
+							d['valuation_rate']=item_doc.valuation_rate
+							d['warehouse']=n['warehouse']
+							get_with_stocks.append(d)
+		
 	if get_with_stocks:
 		make_se_with_zero(items=get_with_stocks,project=project)
 		
@@ -315,13 +316,30 @@ def bulk_stock_reconcilation_for_serial(project=None):
 		
 @frappe.whitelist()
 def bulk_stock_reconcilation_for_serial_item(item=None):
-	if not item:
-		return
+	print(item,'item')
+	# if not item :
+	# 	return
 
 	all_items=[]
 	without_serial=frappe.db.sql(""" select name from `tabSerial No` where item_code='{}' and status="Active"    """.format(item),as_dict=1)
 	if len(without_serial)==0:
+		print('yes seril')
 		all_items.append(item)
+	else:
+		rtdoc=frappe.get_doc("Item",item)
+		rtdoc.set('has_serial_no',1)
+		item_serial=re.findall(r'\d+',item)
+		if item_serial and not rtdoc.serial_no_series:
+			n = str(random.random())
+			serial_no="{}.####".format(item_serial[0] or n[2:])
+			#doc_item.db_set("has_serial_no",1, update_modified=False)
+			rtdoc.set("serial_no_series",serial_no)
+			rtdoc.save(ignore_permissions=True)
+			frappe.db.commit()
+			#frappe.msgprint(" Serial progess")
+
+
+
 		
 	get_with_stocks=[]
 	all_items=list(set(all_items))
@@ -329,11 +347,12 @@ def bulk_stock_reconcilation_for_serial_item(item=None):
 		for j in all_items:
 			print(j,'jjjjjjjjjjjj')
 			create_serial_no_project(j)
-			if j not in ['SP2020','CITM01-JA','CITM01-JA','NAV22 05092-2#-13-Cream white-New']:
+			if j not in ['1121 AF20-S-PEA-C-HS','1111 P-146 NAVF20-L-OFW-CHA-BP--SH','1003 AW19DS42-GLD-M','1003 AW19DS42-BLA-L-RAY','1003 AW19DS42-GLD-M']:
 				data=get_data(item_code=j)
 				if data:
 					for n in data:
-						if not  n['actual_qty']<0:
+						rty=n['actual_qty']//10
+						if not  n['actual_qty']<0 and rty!=0.0:
 							d={}
 							item_doc=frappe.get_doc("Item",n['item_code'])
 							d['item_code']=n['item_code']
@@ -402,7 +421,7 @@ def create_serial_no_project(item=None):
 	if not item and frappe.db.exists("Item",item):
 		return
 	
-	if item not in ['SP2020','BRDYECLR','CITM01-DR','CITM01-JA','NAV22 05092-2#-13-Cream white-New']:
+	if item not in ['1121 AF20-S-PEA-C-HS','1111 P-146 NAVF20-L-OFW-CHA-BP--','1111 P-146 NAVF20-L-OFW-CHA-BP--SH','1003 AW19DS42-GLD-M','1003 AW19DS42-BLA-L-RAY','0587SS18DBPP02.1-TUR-M-CHA.','0032 -103 DS18DBPF02.1-MLT C-S-MDAL','0587SS18DBPP02.1-TUR-M-CHA.']:
 		doc_item=frappe.get_doc("Item",item)
 		item_serial=re.findall(r'\d+',doc_item.item_code)
 		n = str(random.random())
@@ -717,3 +736,17 @@ def create_serial_no_items(doc,method):
 			doc_item.db_set("serial_no_series",serial_no, update_modified=False)
 			doc_item.save(ignore_permissions=True)
 			#frappe.msgprint(" Serial progess")
+
+
+
+
+@frappe.whitelist()
+def set_serial_no_enabled(doc,method):
+	if doc.item_group not in ['Raw Material'] and not doc.variant_of:
+		item=doc.item_code
+		item_serial=re.findall(r'\d+',item)
+		if item_serial and not doc.serial_no_series:
+			n = str(random.random())
+			serial_no="{}.####".format(item_serial[0] or n[2:])
+			doc.db_set("has_serial_no",1, update_modified=False)
+			doc.db_set("serial_no_series",serial_no, update_modified=False)

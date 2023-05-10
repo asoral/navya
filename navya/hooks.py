@@ -214,7 +214,7 @@ doc_events = {
 
                 },
             "Item":{
-                   "after_insert":["navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.serial_no_gen","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
+                   "after_insert":["navya.api_folder.py.stock.set_serial_no_enabled","navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.serial_no_gen","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
                   "validate":['navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
                   "on_update":["navya.api_folder.py.stock.update_item_group"],
 
@@ -301,6 +301,9 @@ doc_events = {
                        # "on_submit":["navya.api_folder.py.stock.wait_wsubmit"],
 
                 },
+                "Delivery Note":{
+                    "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
+		},
 
 
 
@@ -390,7 +393,7 @@ override_doctype_class = {
         #"Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
         "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
         "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
-        #"Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
+        "Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
        # "Asset Movement": "navyacustom.custom_asset_movement.CustomAssetMovement"
 }
 

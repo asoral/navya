@@ -51,7 +51,9 @@ class CustomProductionPlan(ProductionPlan):
 						print(i.get('name'),'99999999999999999iii')
 						print(i,'iiiiiiwwwwwwwwwwww')
 						
-			if no_bom:
+			sodoc=frappe.get_doc("Sales Order",i.get('name'))
+			print(sodoc.order_type,'order type')
+			if no_bom and sodoc.order_type!="Maintenance":
 				new_so_list.append(i)
 
 
@@ -66,6 +68,7 @@ class CustomProductionPlan(ProductionPlan):
 	def add_items(self, items):
 		refs = {}
 		for data in items:
+			print(data.item_code,'22222222')
 			if not data.pending_qty:
 				continue
 			

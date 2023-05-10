@@ -248,4 +248,10 @@ def set_employee_on_task(doc,method):
 			get_emp=frappe.db.sql("""select subject,employee from `tabProject Template Task`  where subject='{}' and parent='{}'   """.format(doc.subject,project.project_template),as_dict=1)
 			if len(get_emp)!=0 and not doc.employee:
 				doc.db_set("employee",get_emp[0]['employee'], update_modified=False)
-		
+
+
+
+
+@frappe.whitelist()
+def reverse_item_serial_no(item=None):
+	pass
