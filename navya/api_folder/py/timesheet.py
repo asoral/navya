@@ -5,6 +5,11 @@ from frappe import utils
 from datetime import datetime
 from frappe.utils import time_diff,now,today,time_diff_in_hours,add_to_date
 from navya.utils.test import get_last_month_date,get_all_sunday_of_yr
+from frappe import _
+from frappe.model.document import Document
+from frappe.utils import add_to_date, flt, get_datetime, getdate, time_diff_in_hours
+
+
 
 @frappe.whitelist()
 def check_from_time_ts(doc,method):
@@ -302,7 +307,7 @@ def set_to_time_none_before_submit(doc,method):
 
 #find missing time of employee
 @frappe.whitelist()
-def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None):
+def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 	if miss==0:
 		all_dates=get_last_month_date()
 		#all_dates=["2023-03-17"]
@@ -728,6 +733,11 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None):
 						print(df,'474')
 
 			print(miss_time_final,'miss_time_final88')
+	
+	
+	
+	if report:
+		return miss_time_final
 
 
 	if miss_time_final and miss!=0:
@@ -742,12 +752,54 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None):
 
 
 
-					
-			  	
+#Timesheet missing :-posting date =one day gap
+@frappe.whitelist()
+def missing_time_time(doc,method):
+	from frappe.utils import date_diff
+	time_split=doc.from_time.split(" ")
+	from_time=time_split[0]
+	day_diff_date=abs(int(date_diff(doc.to_time,doc.from_time)))
+	if day_diff_date>0:
+		msg_1="अगर आपके missing time Days 1  से जायदा है||  तो आपको Time  एक एक कर के ही add करना होगा || सभी  Days एक ही  missing Time मैं  add नहीं  कर सकते ||"
+		frappe.throw("msg_1")
+	day_diff=abs(int(date_diff(doc.posting,from_time)))
+	msg="Sorry आप  add  नहीं कर सकते || आपका missing time 1  दिन से जायदा हो गया है || आप एक दिन के अंदर  मैं ही  add कर सकते हो ||"
+	if day_diff>1:
+		frappe.throw(msg)
+		
+
+@frappe.whitelist()
+def get_overlap_for_miss_add(doc,method):
+		timesheet = frappe.qb.DocType("Timesheet")
+		timelog = frappe.qb.DocType("Timesheet Detail")
+		
+		from_time = get_datetime(doc.from_time)
+		to_time = get_datetime(doc.to_time)
+		
+		existing = (
+			frappe.qb.from_(timesheet)
+			.join(timelog)
+			.on(timelog.parent == timesheet.name)
+			.select(
+				timesheet.name.as_("name"), timelog.from_time.as_("from_time"),
+				  timelog.to_time.as_("to_time")
+			)
+			.where(
+				(timesheet.docstatus < 2)
+				& (
+					((from_time > timelog.from_time) & (from_time < timelog.to_time))
+					| ((to_time > timelog.from_time) & (to_time < timelog.to_time))
+					| ((from_time <= timelog.from_time) & (to_time >= timelog.to_time))
+				)
+			)
+		).run(as_dict=True)
+
+		if existing:
+			ts=existing[0]
+			msg="Sorry आपका  Missing From/To Time  सही नहीं है || Please इसे   सही से  add  करे ||"
+			frappe.throw(msg)
 
 
-					
-				
 
 
 

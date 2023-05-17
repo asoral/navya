@@ -314,15 +314,10 @@ def submit_timesheet_bulk():
 	to_time_now=now()
 	now_split=to_time_now.split(" ")
 	time_split=now_split[1].split(":")
-	# if "21"==time_split[0]:
-	# 	ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0,"shift_time":"overtime"},fields = ['name'])
-	# else:
-	#ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0,"shift_time":["!=","overtime"]},fields = ['name'])
 	ts_draft=frappe.get_all('Timesheet', filters ={'start_date':today(),'docstatus':0},fields = ['name'])
-	
-	#print(ts_draft)
-	#return  "aa"
 
+
+	#ts_draft=[{'name':'TS-2022-2023-05854'}]
 	if len(ts_draft)!=0:
 		print(ts_draft)
 		frappe.logger().debug(f"sarukhs--- --{ts_draft} ---------- ")
@@ -331,9 +326,9 @@ def submit_timesheet_bulk():
 			ts_doc.set("without_source",1)
 			check_ts=["ts"]
 			for td in ts_doc.time_logs:
-				check_ts.append("No")
 				hours=time_diff_in_hours(to_time_now,td.from_time)
 				if td.from_time and 15>int(hours)>0:
+					check_ts=[]
 					check_ts.append("Yes")
 					frappe.logger().debug(f"sandeep------{to_time_now}  ---------- ")
 					time_name=ts['name']

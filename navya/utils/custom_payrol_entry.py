@@ -3,6 +3,13 @@ from frappe import _
 from frappe import utils
 from frappe.utils import add_days, getdate, formatdate,get_first_day
 from hrms.payroll.doctype.payroll_entry.payroll_entry import PayrollEntry
+from frappe import _
+from frappe.utils import flt, time_diff_in_hours
+from frappe.utils import (flt, getdate, get_first_day, add_months, add_days, formatdate, cstr, cint)
+from frappe.utils import today
+from datetime import date
+import datetime
+from datetime import date, timedelta
 from hrms.payroll.doctype.payroll_entry.payroll_entry import get_existing_salary_slips
 
 
@@ -44,7 +51,6 @@ class CustomPayrollEntry(PayrollEntry):
 		start_date=str(get_first_day(end_date))
 		print(start_date,'99999')
 		employees = self.get_emp_list()
-		print(employees)
 		if not employees:
 			error_msg = _(
 				"No employees found for the mentioned criteria:<br>Company: {0}<br> Currency: {1}<br>Payroll Payable Account: {2}"
@@ -66,15 +72,62 @@ class CustomPayrollEntry(PayrollEntry):
 			frappe.throw(error_msg, title=_("No employees found"))
 			
 		for d in employees:
-			print(d['employee'],'ddd')
-			print(end_date,'end')
-			print(start_date,'start')
-			hours_se=frappe.db.sql("""select sum(total_hours) as hrss from `tabTimesheet` where employee="{}" and start_date between '{}' and '{}' and docstatus=1 """.format(d.get("employee"),str(start_date),str(end_date)),as_dict=1)
-			print(hours_se,d)
-			if len(hours_se)!=0:
-				if hours_se[0]['hrss']!=None:
-					if int(hours_se[0]['hrss'])>95:
-						self.append("employees", d)
+			filters = frappe._dict()
+			current_month_first_day=date.today().replace(day=1)
+			current_month_last_day=today()
+			todays=date.today()
+			pervious_month_first_day= (todays - timedelta(days=todays.day)).replace(day=1)
+			pervious_month_last_day=current_month_first_day - timedelta(days=1)
+			filters['current_month_first_day']=current_month_first_day
+			filters['current_month_last_day']=current_month_last_day
+			filters['pervious_month_first_day']=pervious_month_first_day
+			filters['pervious_month_last_day']=pervious_month_last_day
+	
+			total_hour_current=[0]
+			total_hour_last=[0]
+			filters['employee']=d['employee']
+			#timesheets= get_timesheets(filters)
+			timesheets_current=get_timesheets_current(filters)
+			timesheets_last=get_timesheets_last(filters)
+
+			filters.current_month_first_day = frappe.utils.get_datetime(filters.current_month_first_day)
+			filters.current_month_last_day = frappe.utils.add_to_date(
+				frappe.utils.get_datetime(filters.current_month_last_day), days=1, seconds=-1
+			)
+
+			filters.pervious_month_first_day = frappe.utils.get_datetime(filters.pervious_month_first_day)
+			filters.pervious_month_last_day = frappe.utils.add_to_date(
+				frappe.utils.get_datetime(filters.pervious_month_last_day), days=1, seconds=-1
+			)
+			#timesheet_details = get_timesheet_details(filters, timesheets.keys())
+			timesheet_details_current = get_timesheet_details_current(filters, timesheets_current.keys())
+			timesheet_details_last= get_timesheet_details_last(filters, timesheets_last.keys())
+
+			#for current hours
+			c=[0]
+			for ts, ts_details in timesheet_details_current.items():
+				total_hours = 0
+				for row in ts_details:
+					from_time, to_time = filters.current_month_first_day, filters.current_month_last_day
+
+					if row.to_time < from_time or row.from_time > to_time:
+						continue
+
+					if row.from_time > from_time:
+						from_time = row.from_time
+
+					if row.to_time < to_time:
+						to_time = row.to_time
+
+					activity_duration, billing_duration= get_billable_and_total_duration(row, from_time, to_time)
+					total_hours += activity_duration
+
+				
+				total_hour_current.append(total_hours)
+			
+			print(sum(total_hour_current),d['employee'])
+			if sum(total_hour_current)>99:
+				self.append("employees", d)
 					
 					
 		self.number_of_employees = len(self.employees)
@@ -173,43 +226,123 @@ def add_deductions_emp_changes_pe(emp=None,start_date=None,end_date=None):
 		d["amount"]=hours
 		d['date']=dd
 		data.append(d)
+		
+	if doc.employee:
+		ts=frappe.db.sql(""" select DISTINCT COUNT(start_date) as nod from `tabTimesheet` where employee='{}' and docstatus=1 and today_day='Sunday' """.format(doc.employee),as_dict=1)
+		if len(ts)!=0:
+			final_addition=2* ts[0]['nod']
+			final_lock=doc.hour_rate * final_addition
+			row=doc.append("earnings",{})
+			row.salary_component="Sunday Compensation"
+			row.amount=final_lock
 
-	# emps=frappe.db.sql("""select name from  `tabEmployee` where off_weekday="namazi" and employee="{}"  """.format(emp),as_dict=1)
-	# if len(emps)!=0:
-	# 	d={}
-	# 	amount=hour_rate*4
-	# 	d["salary_component"]="Deduction for namaaz"
-	# 	d["amount"]=amount
-	# 	data.append(d)
-
-
-	# check_advance=frappe.db.sql(""" select sum(advance_amount) as adm from `tabEmployee Advance` where posting_date="{}" and employee="{}"   """.format(dd,emp),as_dict=1)
-	# if  check_advance[0]['adm']!=None:
-	# 	d={}
-	# 	d["salary_component"]="Advance Payment"
-	# 	d["amount"]=check_advance[0]['adm']
-	# 	data.append(d)
-
-	#108 hours
-	# end_date=utils.today()
-	# start_date=str(get_first_day(end_date))
-	# hours_se=frappe.db.sql("""select sum(total_hours) as hrs from `tabTimesheet` where employee="{}" and start_date between "{}" and "{}" and docstatus=1 """.format(emp,start_date,end_date),as_dict=1)
-	# if len(hours_se)!=0:
-	# 	if hours_se[0]['hrs']!=None:
-	# 		frappe.logger("my").debug(f"hoursi....")
-	# 		if int(hours_se[0]['hrs'])<100:
-	# 			less_hours=108-hours_se[0]['hrs']
-	# 			#row=doc.append("deductions", {})
-	# 			ded_amount=less_hours*hour_rate
-	# 			if frappe.db.exists("Salary Component","Security Deduction"):
-	# 				frappe.logger("my").debug(f"new675.... {ded_amount}")
-	# 				d={}
-	# 				d["salary_component"]="Security Deduction"
-	# 				d["amount"]=ded_amount
-	# 				d['less_hours']=less_hours
-	# 				data.append(d)
 
 	return  data
+
+
+
+def get_timesheets_current(filters):
+	record_filters = [
+		["start_date", "<=", filters.current_month_last_day],
+		["end_date", ">=", filters.current_month_first_day],
+		["docstatus", "=", 1],
+		["employee","=",filters.employee],
+	]
+
+	timesheets = frappe.get_all(
+		"Timesheet", filters=record_filters, fields=["employee", "employee_name", "name"]
+	)
+	
+	timesheet_map = frappe._dict()
+	for d in timesheets:
+		timesheet_map.setdefault(d.name, d)
+
+	return timesheet_map
+
+def get_timesheets_last(filters):
+	print(filters,999999999999999)
+	record_filters = [
+		["start_date", "<=", filters.current_month_last_day],
+		["end_date", ">=", filters.pervious_month_first_day],
+		["docstatus", "=", 1],
+		["employee","=",filters.employee],
+	]
+
+	timesheets = frappe.get_all(
+		"Timesheet", filters=record_filters, fields=["employee", "employee_name", "name"]
+	)
+	
+	timesheet_map = frappe._dict()
+	for d in timesheets:
+		timesheet_map.setdefault(d.name, d)
+
+	return timesheet_map
+
+
+
+def get_timesheet_details_current(filters, timesheet_list):
+	timesheet_details_filter = {"parent": ["in", timesheet_list]}
+
+	
+	timesheet_details = frappe.get_all(
+		"Timesheet Detail",
+		filters=timesheet_details_filter,
+		fields=[
+			"from_time",
+			"to_time",
+			"hours",
+			"is_billable",
+			"billing_hours",
+			"billing_rate",
+			"parent",
+		],
+	)
+
+	timesheet_details_map = frappe._dict()
+	for d in timesheet_details:
+		timesheet_details_map.setdefault(d.parent, []).append(d)
+
+	return timesheet_details_map
+
+
+
+def get_timesheet_details_last(filters, timesheet_list):
+	timesheet_details_filter = {"parent": ["in", timesheet_list]}
+
+	
+	timesheet_details = frappe.get_all(
+		"Timesheet Detail",
+		filters=timesheet_details_filter,
+		fields=[
+			"from_time",
+			"to_time",
+			"hours",
+			"is_billable",
+			"billing_hours",
+			"billing_rate",
+			"parent",
+		],
+	)
+
+	timesheet_details_map = frappe._dict()
+	for d in timesheet_details:
+		timesheet_details_map.setdefault(d.parent, []).append(d)
+
+	return timesheet_details_map
+
+
+
+def get_billable_and_total_duration(activity, start_time, end_time):
+	precision = frappe.get_precision("Timesheet Detail", "hours")
+	activity_duration = time_diff_in_hours(end_time, start_time)
+	billing_duration = 0.0
+	if activity.is_billable:
+		billing_duration = activity.billing_hours
+		if activity_duration != activity.billing_hours:
+			billing_duration = activity_duration * activity.billing_hours / activity.hours
+
+	return flt(activity_duration, precision), flt(billing_duration, precision)
+
 
 
 

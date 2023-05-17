@@ -26,11 +26,6 @@ def create_timesheets_log(error_result=None,from_time=None,to_time=None,jc=None,
 		if overlap:
 			docs['overlap']=overlap
 		doc=frappe.get_doc(docs)
-		doc.insert()
-
-
-
-	else:
-		frappe.throw("Employee is not Active")
+		doc.save(ignore_permissions=True)
 
 	

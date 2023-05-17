@@ -332,6 +332,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				wo_list=[]
 				ip_list=[]
 				bom_list=[]
+				wqty=frappe.db.sql("""select sum(qty) as wqty from `tabWork Order` where production_item='{}' and docstatus <2 """.format(i['item_code']),as_dict=1)
 				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'  """.format(i['item_code']),as_dict=1)
 				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
 				
@@ -385,6 +386,9 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 							
 						if wo_list:
 							row.work_order=1
+						
+						if wqty:
+							row.wqty=wqty[0]['wqty']
 							
 							
 						if bom_list:
@@ -432,6 +436,9 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if wo_list:
 						row.work_order=1
+						
+					if wqty:
+						row.wqty=wqty[0]['wqty']
 						
 						
 					if bom_list:

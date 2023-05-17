@@ -1,0 +1,308 @@
+# Copyright (c) 2023, Indictrans and contributors
+# For license information, please see license.txt
+import frappe
+from frappe import _
+from frappe.utils import flt, time_diff_in_hours
+from frappe.utils import (flt, getdate, get_first_day, add_months, add_days, formatdate, cstr, cint)
+from frappe.utils import today
+from datetime import date
+import datetime
+from datetime import date, timedelta
+
+
+
+
+
+def execute(filters=None):
+	filters = frappe._dict(filters or {})
+	print(filters,'777777')
+	data=get_data(filters)
+	columns=get_columns()
+
+
+	return columns, data
+
+def get_columns():
+	return [
+		{
+			"label": _("Employee ID"),
+			"fieldtype": "Link",
+			"fieldname": "employee",
+			"options": "Employee",
+			"width": 300,
+		},
+		{
+			"label": _("Employee Name"),
+			"fieldtype": "data",
+			"fieldname": "employee_name",
+			"hidden": 1,
+			"width": 200,
+		},
+		{"label": _("Current Months Hours"), "fieldtype": "Float", "fieldname": "total_hours_c", "width": 150},
+		{"label": _("Last Months Hours"), "fieldtype": "Float", "fieldname": "total_hours_l", "width": 150},
+		{"label": _("Estimate Net pay"), "fieldtype": "Float", "fieldname": "net_pay", "width": 150},
+		{"label": _("Miss/Hours/LMonths"), "fieldtype": "Float", "fieldname": "miss_l", "width": 150},
+		{"label": _("Miss/Hours/CMonths"), "fieldtype": "Float", "fieldname": "miss_c", "width": 150},
+		
+		]
+
+
+
+def get_data(filters):
+	data = []
+	#emp=[]
+	# get_emp=frappe.db.sql("""select DISTINCT  employee from `tabTimesheet` where docstatus=1 and  start_date between '{}' and '{}' """.format(filters.pervious_month_first_day,filters.pervious_month_last_day),as_dict=1)
+	# if get_emp:
+	# 	for emps in get_emp:
+	# 		emp.append(emps['employee'])
+
+	emp=frappe.db.get_list('Employee', pluck='name')
+	remove_emp=['HR-WRK-00053','HR-EMP-00002','HR-EMP-00031','HR-EMP-00030','HR-EMP-00033']
+	for i in remove_emp:
+		emp.remove(i)
+	emp=list(set(emp))
+	print(emp)
+	if emp:
+		for e in emp:
+			filters = frappe._dict()
+			current_month_first_day=date.today().replace(day=1)
+			current_month_last_day=today()
+			todays=date.today()
+			pervious_month_first_day= (todays - timedelta(days=todays.day)).replace(day=1)
+			pervious_month_last_day=current_month_first_day - timedelta(days=1)
+			filters['current_month_first_day']=current_month_first_day
+			filters['current_month_last_day']=current_month_last_day
+			filters['pervious_month_first_day']=pervious_month_first_day
+			filters['pervious_month_last_day']=pervious_month_last_day
+	
+			total_hour_current=[0]
+			total_hour_last=[0]
+			filters['employee']=e
+			#timesheets= get_timesheets(filters)
+			timesheets_current=get_timesheets_current(filters)
+			timesheets_last=get_timesheets_last(filters)
+
+			filters.current_month_first_day = frappe.utils.get_datetime(filters.current_month_first_day)
+			filters.current_month_last_day = frappe.utils.add_to_date(
+				frappe.utils.get_datetime(filters.current_month_last_day), days=1, seconds=-1
+			)
+
+			filters.pervious_month_first_day = frappe.utils.get_datetime(filters.pervious_month_first_day)
+			filters.pervious_month_last_day = frappe.utils.add_to_date(
+				frappe.utils.get_datetime(filters.pervious_month_last_day), days=1, seconds=-1
+			)
+			#timesheet_details = get_timesheet_details(filters, timesheets.keys())
+			timesheet_details_current = get_timesheet_details_current(filters, timesheets_current.keys())
+			timesheet_details_last= get_timesheet_details_last(filters, timesheets_last.keys())
+
+			#for current hours
+			c=[0]
+			for ts, ts_details in timesheet_details_current.items():
+				total_hours = 0
+				for row in ts_details:
+					from_time, to_time = filters.current_month_first_day, filters.current_month_last_day
+
+					if row.to_time < from_time or row.from_time > to_time:
+						continue
+
+					if row.from_time > from_time:
+						from_time = row.from_time
+
+					if row.to_time < to_time:
+						to_time = row.to_time
+
+					activity_duration, billing_duration= get_billable_and_total_duration(row, from_time, to_time)
+					total_hours += activity_duration
+
+				
+				total_hour_current.append(total_hours)
+					
+
+				
+
+				#for last hours
+			for ts, ts_details in timesheet_details_last.items():
+				total_hours_1 = 0
+
+				for row in ts_details:
+					from_time, to_time = filters.pervious_month_first_day, filters.pervious_month_last_day
+
+					if row.to_time < from_time or row.from_time > to_time:
+						continue
+
+					if row.from_time > from_time:
+						from_time = row.from_time
+
+					if row.to_time < to_time:
+						to_time = row.to_time
+
+					activity_duration, billing_duration= get_billable_and_total_duration(row, from_time, to_time)
+					total_hours_1 += activity_duration
+					
+				total_hour_last.append(total_hours_1)
+				
+					
+
+
+			dicy={}
+			if total_hour_last:
+				amt=[0]
+				miss_l=[0]
+				miss_c=[0]
+				m_l=frappe.db.sql("""select miss_hours from `tabTimesheet Missing` where employee='{}' and  added=0 and  docstatus<2 and posting between '{}' and '{}' """.format(e,pervious_month_first_day,pervious_month_last_day),as_dict=1)
+				if len(m_l)!=0:
+					for m in m_l:
+						if m['miss_hours']!=None:
+							miss_l.append(float(m['miss_hours']))
+							
+				m_c=frappe.db.sql("""select miss_hours from `tabTimesheet Missing` where employee='{}' and added=0 and docstatus<2 and posting between '{}' and '{}' """.format(e,current_month_first_day,current_month_last_day),as_dict=1)
+				if len(m_c)!=0:
+					for c in m_c:
+						if c['miss_hours']!=None:
+							miss_c.append(float(c['miss_hours']))
+				
+
+				dicy['miss_l']=sum(miss_l)
+				dicy['miss_c']=sum(miss_c)
+				
+				
+
+				sa=frappe.db.sql(""" select salary_structure from `tabSalary Structure Assignment` where employee='{}' and docstatus=1   """.format(e),as_dict=1)
+				if len(sa)!=0:
+					hour_rate=frappe.db.sql(""" select hour_rate from `tabSalary Structure` where name='{}' and docstatus=1 """.format(sa[0]['salary_structure']),as_dict=1)
+					if len(hour_rate)!=0:
+						rate=hour_rate[0]['hour_rate']
+						a=sum(total_hour_last)*rate
+						deduc=rate/1.5*25
+						finala=a-deduc
+						if finala>0:
+							amt.append(finala)
+						
+				dicy['total_hours_l']=sum(total_hour_last)
+				dicy['net_pay']=sum(amt)
+			else:
+				dicy['total_hours_l']=0
+			
+			if total_hour_current:
+				dicy['total_hours_c']=sum(total_hour_current)
+			else:
+				dicy['total_hours_c']=0
+			
+			dicy['employee']=e
+			ename=frappe.db.sql(""" select employee_name from `tabEmployee` where name='{}'  """.format(e),as_dict=1)
+			dicy['employee_name']=ename[0]['employee_name']
+			data.append(dicy)
+			
+
+
+
+
+
+
+
+				
+
+	return data
+
+
+def get_timesheets_current(filters):
+	record_filters = [
+		["start_date", "<=", filters.current_month_last_day],
+		["end_date", ">=", filters.current_month_first_day],
+		["docstatus", "=", 1],
+		["employee","=",filters.employee],
+	]
+
+	timesheets = frappe.get_all(
+		"Timesheet", filters=record_filters, fields=["employee", "employee_name", "name"]
+	)
+	
+	timesheet_map = frappe._dict()
+	for d in timesheets:
+		timesheet_map.setdefault(d.name, d)
+
+	return timesheet_map
+
+def get_timesheets_last(filters):
+	print(filters,999999999999999)
+	record_filters = [
+		["start_date", "<=", filters.current_month_last_day],
+		["end_date", ">=", filters.pervious_month_first_day],
+		["docstatus", "=", 1],
+		["employee","=",filters.employee],
+	]
+
+	timesheets = frappe.get_all(
+		"Timesheet", filters=record_filters, fields=["employee", "employee_name", "name"]
+	)
+	
+	timesheet_map = frappe._dict()
+	for d in timesheets:
+		timesheet_map.setdefault(d.name, d)
+
+	return timesheet_map
+
+
+
+def get_timesheet_details_current(filters, timesheet_list):
+	timesheet_details_filter = {"parent": ["in", timesheet_list]}
+
+	
+	timesheet_details = frappe.get_all(
+		"Timesheet Detail",
+		filters=timesheet_details_filter,
+		fields=[
+			"from_time",
+			"to_time",
+			"hours",
+			"is_billable",
+			"billing_hours",
+			"billing_rate",
+			"parent",
+		],
+	)
+
+	timesheet_details_map = frappe._dict()
+	for d in timesheet_details:
+		timesheet_details_map.setdefault(d.parent, []).append(d)
+
+	return timesheet_details_map
+
+
+
+def get_timesheet_details_last(filters, timesheet_list):
+	timesheet_details_filter = {"parent": ["in", timesheet_list]}
+
+	
+	timesheet_details = frappe.get_all(
+		"Timesheet Detail",
+		filters=timesheet_details_filter,
+		fields=[
+			"from_time",
+			"to_time",
+			"hours",
+			"is_billable",
+			"billing_hours",
+			"billing_rate",
+			"parent",
+		],
+	)
+
+	timesheet_details_map = frappe._dict()
+	for d in timesheet_details:
+		timesheet_details_map.setdefault(d.parent, []).append(d)
+
+	return timesheet_details_map
+
+
+
+def get_billable_and_total_duration(activity, start_time, end_time):
+	precision = frappe.get_precision("Timesheet Detail", "hours")
+	activity_duration = time_diff_in_hours(end_time, start_time)
+	billing_duration = 0.0
+	if activity.is_billable:
+		billing_duration = activity.billing_hours
+		if activity_duration != activity.billing_hours:
+			billing_duration = activity_duration * activity.billing_hours / activity.hours
+
+	return flt(activity_duration, precision), flt(billing_duration, precision)

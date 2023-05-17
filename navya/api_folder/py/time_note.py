@@ -82,8 +82,6 @@ def today_ts_done():
 @frappe.whitelist()
 def make_timesheet_miss_td(val=None):
     timechk=datetime.today().strftime("%H:%M %p").split(" ")
-    if timechk[1]!="AM":
-        frappe.throw("Sorry आप Morning Time 12 AM  से पहले   ही अपना Time Add कर सकते हो ||")
     user=frappe.session.user
     user_full_name=frappe.session.user_fullname
     today_date=utils.today()
@@ -110,4 +108,30 @@ def make_timesheet_miss_td(val=None):
     row.hours=float(hours)
     doc.insert(ignore_permissions=True)
     doc.submit()
+    frappe.msgprint("Created successfully")
+
+
+
+
+@frappe.whitelist()
+def make_timesheet_miss_manul(why=None,emp=None,from_time=None,to_time=None,name=None):
+    d={"doctype":"Timesheet","employee":emp}
+    hours=time_diff_in_hours(to_time,from_time)
+    d['without_source']=1
+    d['missing']=1
+    d['verified']="in review"
+    d["why"]=why
+    
+    doc=frappe.get_doc(d)
+    row=doc.append("time_logs",{})
+    row.activity_type="Execution"
+    row.from_time=from_time
+    row.to_time=to_time
+    row.completed=1
+    row.source_type="scheduled"
+    row.hours=float(hours)
+    doc.insert(ignore_permissions=True)
+    doc.submit()
+    miss_doc=frappe.get_doc("Timesheet Missing",name)
+    miss_doc.db_set("added",1, update_modified=False)
     frappe.msgprint("Created successfully")

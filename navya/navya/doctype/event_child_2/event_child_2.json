@@ -26,7 +26,8 @@
   "wqty2",
   "wqty3",
   "wqty4",
-  "valuation_rate"
+  "valuation_rate",
+  "woqty"
  ],
  "fields": [
   {
@@ -171,12 +172,17 @@
    "ignore_user_permissions": 1,
    "label": "Valuation Rate",
    "read_only": 1
+  },
+  {
+   "fieldname": "woqty",
+   "fieldtype": "Int",
+   "label": "WoQty"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-05-02 16:58:39.603485",
+ "modified": "2023-05-11 18:50:13.555970",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Event Child 2",

@@ -97,3 +97,16 @@ def set_serial_again(si=None):
                 row.barcode=j['name']
         item.save()
         frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def unlink_pattern_and_item_so(name=None):
+    if not name:
+        return
+    
+    frappe.db.sql("""update `tabPattern` set customer_order_number=null where customer_order_number='{}'  """.format(name))
+    frappe.db.sql("""update `tabItem` set sales_order=null where sales_order='{}'  """.format(name))
+    frappe.db.commit()
+    frappe.msgprint("Delick Pattern and Item")
+

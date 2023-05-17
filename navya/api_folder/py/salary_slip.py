@@ -1,6 +1,8 @@
 import frappe
 import datetime
 from frappe import utils
+from datetime import date, timedelta
+from frappe.utils import today
 from frappe.utils import add_days, getdate, formatdate,get_first_day
 from frappe.utils import add_days, getdate, formatdate, get_first_day, date_diff,time_diff
 
@@ -210,4 +212,37 @@ def overtime_hours_ts(doc,method):
 				doc.set("over_amount",amount)
 				doc.set("ohrs",hrs)
 				doc.set("day",t_day)
+
+
+
+@frappe.whitelist()
+def sunday_compensation(doc,method):
+	cdate=date.today().replace(day=1)
+	todays=date.today()
+	from_time= (todays - timedelta(days=todays.day)).replace(day=1)
+	to_time=cdate - timedelta(days=1)
+	print(from_time,'from time')
+	print(to_time,'from timess')
+	
+	already_added=[]
+	for i in doc.earnings:
+		if i.salary_component=="Sunday Compensation":
+			already_added.append("Yes")
+
+
+			
+	if doc.employee and not already_added:
+		ts=frappe.db.sql(""" select DISTINCT start_date from `tabTimesheet` where employee='{}' and docstatus=1 and today_day='Sunday' and start_date between '{}' and '{}'  """.format(doc.employee,from_time,to_time),as_dict=1)
+		print(len(ts))
+		if len(ts)!=0:
+			final_addition=2* len(ts)
+			final_lock=doc.hour_rate * final_addition
+			print(doc.hour_rate,'hours rate')
+			print(final_addition,'final_addition')
+			row=doc.append("earnings",{})
+			row.salary_component="Sunday Compensation"
+			row.amount=final_lock
+
+
+
 

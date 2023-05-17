@@ -1308,18 +1308,41 @@ if(tb3){
 	
 	}}
 
-	frappe.call({
-		method: "navya.api_folder.py.test.work_order_bulk",
-				args: {
-					"items":items,
-					"doc":cur_frm.doc.name,
-				},
-				callback(r) {
-					console.log(r.message,999)
 
-				}
+	let d = new frappe.ui.Dialog({
+		title: 'Enter work order qty',
+		fields: [
+	  
+			{
+				label: 'Work Qty',
+				fieldname: 'wqty',
+				fieldtype: 'Int',
+				reqd:1
+			}
+		],
+		primary_action_label: 'Submit',
+		primary_action(values) {
+			console.log(values.wqty);
+			frappe.call({
+				method: "navya.api_folder.py.test.work_order_bulk",
+						args: {
+							"items":items,
+							"doc":cur_frm.doc.name,
+							"wqty":values.wqty,
+						},
+						callback(r) {
+							console.log(r.message,999)
+		
+						}
+			});
+		
+			d.hide();
+		}
 	});
+	
+	d.show()
 
+	
 
 	//---------------
 	console.log(items,"items")

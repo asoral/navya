@@ -18,12 +18,14 @@ frappe.query_reports["Missing timesheet Report"] = {
 			fieldname: 'from_date',
 			reqd: 1,
 			default:frappe.datetime.add_months(frappe.datetime.month_start(), -1),
+			hidden:1,
 		},
 		{
 			label: __('To Date'),
 			fieldtype: 'Date',
 			fieldname: 'to_date',
 			reqd: 1,
+			hidden:1,
 			default:frappe.datetime.add_days(frappe.datetime.month_start(), -1),
 		}
 	],

@@ -457,7 +457,7 @@ def stock_value_update():
 
 
 @frappe.whitelist()
-def work_order_bulk(items=None,doc=None):
+def work_order_bulk(items=None,doc=None,wqty=None):
 	items=json.loads(items)
 	
 	if items:
@@ -489,6 +489,7 @@ def work_order_bulk(items=None,doc=None):
 					#if len(exists)==0:
 					if doc:
 						d['project']=doc
+					d['qty']=int(wqty)
 					wo=frappe.get_doc(d)
 					wo.save()
 					#frappe.db.commit()

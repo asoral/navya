@@ -83,9 +83,10 @@ def custom_logs(data=None):
 		custom.insert()
 
 
-
+#remove uoms uplicate in Items
 @frappe.whitelist()
 def remove_duplicate_attribute(get_items=None):
+
 	#get_items=json.loads(get_items)
 	#get_items=frappe.db.sql("""select item_code from `tabItem` where has_variants=0 and variant_of is not null  """,as_dict=1)
 	#get_items=frappe.db.sql("""select item_code from `tabItem` where has_variants=1   """,as_dict=1)
