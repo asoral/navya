@@ -506,34 +506,34 @@ def stock_reconcilation_match_stock(event=None):
 @frappe.whitelist()
 def combine_tag_mnaul(name=None):
 
-	items=[]
-	alls=[]
+	# items=[]
+	# alls=[]
 	df=frappe.get_doc("Item Tag",name)
-	for k in df.items:
-		alls.append(k.item_code)
-	for j in alls:
-		d=frappe.db.sql("""  select name,item_code from `tabSerial No` where  item_code='{}'   """.format(j),as_dict=1)
+	# for k in df.items:
+	# 	alls.append(k.item_code)
+	# # for j in alls:
+	# 	d=frappe.db.sql("""  select name,item_code from `tabSerial No` where  item_code='{}'   """.format(j),as_dict=1)
 	
-		for i in d:
-			doc=frappe.get_doc("Item",i['item_code'])
-			d={}
-			d['item_code']=doc.name
-			d['item_name']=doc.item_name
-			d['qty']=1
-			d['bcode']=i['name']
-			it=int(fetch_item_price(i['item_code']))
-			d['rate']=it
-			items.append(d)
+	# 	for i in d:
+	# 		doc=frappe.get_doc("Item",i['item_code'])
+	# 		d={}
+	# 		d['item_code']=doc.name
+	# 		d['item_name']=doc.item_name
+	# 		d['qty']=1
+	# 		d['bcode']=i['name']
+	# 		it=int(fetch_item_price(i['item_code']))
+	# 		d['rate']=it
+	# 		items.append(d)
 	
 	m={"doctype":"Item Tag"}
 	itag=frappe.get_doc(m)
-	for i in items:
+	for i in df.items:
 		row = itag.append("items",{})
-		row.item_code=i['item_code']
-		row.item_name=i['item_name']
-		row.qty=i['qty']
-		row.rate=i['rate']
-		row.bcode=i['bcode']
+		row.item_code=i.item_code
+		row.item_name=i.item_name
+		row.qty=i.qty
+		row.rate=i.rate
+		row.bcode=i.bcode
 	itag.insert(ignore_permissions=True)
 	frappe.db.commit()
 
@@ -750,3 +750,35 @@ def set_serial_no_enabled(doc,method):
 			serial_no="{}.####".format(item_serial[0] or n[2:])
 			doc.db_set("has_serial_no",1, update_modified=False)
 			doc.db_set("serial_no_series",serial_no, update_modified=False)
+
+
+
+@frappe.whitelist()
+def se_transer_check(doc,method):
+	if not doc.get("__islocal"):
+		print('docs')
+		if doc.docstatus==0 and doc.stock_entry_type=="Material Transfer for Manufacture":
+			for i in doc.items:
+				w_check=[]
+				qty_list=[]
+				data=get_data(item_code=i.item_code)
+				if len(data)!=0:
+					print('data enter')
+					for n in data:
+						if n['warehouse']==i.s_warehouse:
+							if n['actual_qty']>=i.qty:
+								print('data enter yes')
+								w_check.append('Yes')
+							else:
+								qty_list.append(n['actual_qty'])
+								
+				else:
+					frappe.throw("Item {} Out of Stock, Items Row {} ".format(i.item_code,i.idx))
+
+				if not w_check:
+					if qty_list:
+						wqty="{}({})".format(i.s_warehouse,qty_list[0])
+						msg="आपका के पास Stock  नहीं है ,इस Item {} के लिए |इसके Warehouse:-{} मैं इतना है |आपको जरूरत है इतने की {}|| Item row : {}".format(i.item_code,wqty,i.qty,i.idx)
+						frappe.throw(msg)
+			
+

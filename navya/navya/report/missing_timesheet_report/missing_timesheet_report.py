@@ -4,6 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 from frappe import utils 
+from frappe.utils import time_diff_in_hours,flt
 from navya.api_folder.py.timesheet import find_missing_time_of_emp ,get_last_month_date
 from frappe.utils import add_days, getdate, formatdate, get_first_day, date_diff,time_diff
 
@@ -218,6 +219,7 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 				df['to_time']=i+" "+"19:30"
 				df['employee']=e
 				df['employee_name']=ename[0]['employee_name']
+				df['hours']=time_diff_in_hours(i+" "+"19:30",i+" "+"14:00")
 				miss_time_final.append(df)
 			
 			if all_digit_less_after and not all_digit_less_before:
@@ -226,21 +228,10 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 				df['to_time']=i+" "+"13:30"
 				df['employee']=e 
 				df['employee_name']=ename[0]['employee_name']
+				df['hours']=time_diff_in_hours(i+" "+"13:30",i+" "+"09:30")
 				miss_time_final.append(df)
 		
 		
-			if not all_digit_less_after and not all_digit_less_before:
-				df={}
-				df_1={}
-				df['from_time']=i+" "+"09:30"
-				df['to_time']=i+" "+"13:30"
-				df_1['from_time']=i+" "+"14:00"
-				df_1['to_time']=i+" "+"19:30"
-				df['employee']=e
-				df['employee_name']=ename[0]['employee_name']
-				df_1['employee_name']=ename[0]['employee_name']
-				miss_time_final.append(df_1)
-				miss_time_final.append(df)
 			
 
 			
@@ -291,6 +282,7 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 								df['to_time']=i+" "+str(intgf[0])+":"+"57"
 								df['employee']=e
 								df['employee_name']=ename[0]['employee_name']
+								df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 								miss_time_final.append(df)
 								if int(less_value_sort[0]) in out_digit_before_sort and int(intgf[0]) in out_digit_before_sort:
 									idx_18=out_digit_before_sort.index(int(less_value_sort[0]))
@@ -303,6 +295,7 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 								df['employee']=e
 								df['employee_name']=ename[0]['employee_name']
 								df['to_time']=i+" "+str(dint[0])+":"+get_minutes[0] or "00"
+								df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 								miss_time_final.append(df)
 								if int(less_value_sort[0]) in out_digit_before_sort and int(dint[0]) in out_digit_before_sort:
 									idx_18=out_digit_before_sort.index(int(less_value_sort[0]))
@@ -333,12 +326,14 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 							df['to_time']=i+" "+str(g_int_1)+":"+"57"
 							df['employee']=e
 							df['employee_name']=ename[0]['employee_name']
+							df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 							miss_time_final.append(df)
 						else:
 							df['from_time']=i+" "+str(less_value_sort_1[0])+":00"
 							df['to_time']=i+" "+str(g)+":"+get_minutes_1[0] or "00"
 							df['employee']=e
 							df['employee_name']=ename[0]['employee_name']
+							df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 							miss_time_final.append(df)
 						print(df,"426")
 				
@@ -384,12 +379,29 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 								print(p_digit[0],'p_digit[0]20')
 								print(e,'61999999999')
 								print(i,'62000000000')
-								#get_minutes_2.append("00")
-								df['from_time']=i+" "+str(p_digit[0])+":"+get_minutes_2[0] or "00"
-								df['to_time']=i+" "+"13:30"
-								df['employee']=e
-								df['employee_name']=ename[0]['employee_name']
-								miss_time_final.append(df)
+								m_60=int(get_minutes_2[0])
+								if m_60!=60:
+									#get_minutes_2.append("00")
+									df['from_time']=i+" "+str(p_digit[0])+":"+get_minutes_2[0] or "00"
+									df['to_time']=i+" "+"13:30"
+									df['employee']=e
+									df['employee_name']=ename[0]['employee_name']
+									print(df.get("to_time"),"9999")
+									print(df.get("from_time"),"9999")
+									df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
+									miss_time_final.append(df)
+
+								else:
+									plus_hour=int(p_digit[0])+1
+									df['from_time']=i+" "+str(plus_hour)+":"+"00"
+									df['to_time']=i+" "+"13:30"
+									df['employee']=e
+									df['employee_name']=ename[0]['employee_name']
+									print(df.get("to_time"),"9999")
+									print(df.get("from_time"),"9999")
+									df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
+									miss_time_final.append(df)
+
 							else:
 								if int(get_minutes_2[0])>56:
 									int_p=int(p)+1
@@ -405,12 +417,14 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 									df['employee']=e
 									df['employee_name']=ename[0]['employee_name']
 									df['to_time']=i+" "+str(less_value_sort_2[-1])+":00"
+									df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 									miss_time_final.append(df)
 								else:
 									df['employee']=e
 									df['employee_name']=ename[0]['employee_name']
 									df['from_time']=i+" "+str(p_digit[0])+":"+get_minutes_2[0] or "00"
 									df['to_time']=i+" "+str(less_value_sort_2[-1])+":00"
+									df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 									miss_time_final.append(df)
 									
 							print(df,"451")
@@ -441,6 +455,7 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 								df['employee']=e
 								df['employee_name']=ename[0]['employee_name']
 								df['to_time']=i+" "+str(less_value_sort_3[-1])+":00"
+								df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 								miss_time_final.append(df)
 							else:
 								if int(get_minutes_3[-1])!=19:
@@ -448,12 +463,14 @@ def find_missing_time_of_emp(dates=None,emp=None,miss=0,lsday=None,report=None):
 									df['employee_name']=ename[0]['employee_name']
 									df['from_time']=i+" "+str(p)+":"+get_minutes_3[-1] or "00"
 									df['to_time']=i+" "+str(less_value_sort_3[-1])+":30"
+									df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 									miss_time_final.append(df)
 								else:
 									df['employee']=e
 									df['employee_name']=ename[0]['employee_name']
 									df['from_time']=i+" "+str(p)+":"+get_minutes_3[-1] or "00"
 									df['to_time']=i+" "+str(less_value_sort_3[-1])+":00"
+									df['hours']=time_diff_in_hours(df.get('to_time'),df.get('from_time'))
 									miss_time_final.append(df)
 
 								print("edr45")
@@ -498,7 +515,6 @@ def get_columns(filters):
 					"fieldname": "hours",
 					"fieldtype": "Data",
 					"width":180,
-					"hidden":1,
 				},
 				# {
 				# 	"label": _("availability"),

@@ -130,6 +130,7 @@ def get_columns():
 			"fieldtype": "data",
 			"fieldname": "po_amt",
 			"width":100,
+			""
 		},
 
 		{

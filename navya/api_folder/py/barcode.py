@@ -4,6 +4,7 @@ import re
 import random
 import json
 from typing import Dict, Optional
+import string
 from frappe import _
 from frappe.query_builder.functions import CombineDatetime
 from frappe.utils import cstr, flt, get_link_to_form, nowdate, nowtime
@@ -106,3 +107,37 @@ def _update_item_info(scan_result: Dict[str, Optional[str]]) -> Dict[str, Option
 		):
 			scan_result.update(item_info)
 	return scan_result
+
+@frappe.whitelist()
+def barcode_generator_set(doc,method):
+    if doc.item_code:
+        split_code=doc.item_code.split("-")
+        split_spce=doc.item_code.split(" ")
+        dlist=[]
+        clist=[]
+        for i in split_code:
+            i_space=i.strip()
+            if i_space.isupper():
+                clist.append(i_space[:2])
+
+            if i_space.isdigit():
+                dlist.append(i_space)
+
+
+        d3="".join(dlist) or ""
+        d5="".join(clist)
+        c=d3+d5
+        c_final=c.strip()
+        print(dlist)
+        print(clist)
+        print(c)
+        if not doc.item_barcode and c_final:
+            doc.set("item_barcode",c_final)
+            exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where parent='{}' and barcode='{}' """.format(doc.item_code,c),as_dict=1)
+            if len(exists_b)==0:
+                row=doc.append("barcodes",{})
+                row.barcode=c
+
+
+
+

@@ -227,14 +227,14 @@ def add_deductions_emp_changes_pe(emp=None,start_date=None,end_date=None):
 		d['date']=dd
 		data.append(d)
 		
-	if doc.employee:
-		ts=frappe.db.sql(""" select DISTINCT COUNT(start_date) as nod from `tabTimesheet` where employee='{}' and docstatus=1 and today_day='Sunday' """.format(doc.employee),as_dict=1)
-		if len(ts)!=0:
-			final_addition=2* ts[0]['nod']
-			final_lock=doc.hour_rate * final_addition
-			row=doc.append("earnings",{})
-			row.salary_component="Sunday Compensation"
-			row.amount=final_lock
+	# if emp:
+	# 	ts=frappe.db.sql(""" select DISTINCT COUNT(start_date) as nod from `tabTimesheet` where employee='{}' and docstatus=1 and today_day='Sunday' """.format(doc.employee),as_dict=1)
+	# 	if len(ts)!=0:
+	# 		final_addition=2* ts[0]['nod']
+	# 		final_lock=hour_rate * final_addition
+	# 		row=doc.append("earnings",{})
+	# 		row.salary_component="Sunday Compensation"
+	# 		row.amount=final_lock
 
 
 	return  data

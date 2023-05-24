@@ -282,14 +282,27 @@ def get_events(start, end, filters=None):
 	from frappe.desk.calendar import get_event_conditions
 	conditions = get_event_conditions("Work Order", filters)
 
-	data = frappe.db.sql("""select SUBSTRING(item_name, 1, 15) ,planned_start_date,planned_end_date,status,produced_qty,qty,name,item_name,customer_name,
+	login_user=frappe.session.user
+
+	if login_user not in ['neha@navyacustom.com']:
+		data = frappe.db.sql("""select SUBSTRING(item_name, 1, 15) ,planned_start_date,planned_end_date,status,produced_qty,qty,name,item_name,customer_name,
 			CONCAT_WS('\n',customer_name,item_name,expected_delivery_date) as title
 			from `tabWork Order`  
 			where docstatus < 2
                         	{conditions} 
 			""".format(conditions=conditions),as_dict=True, update={"allDay": 0})
-        
-	return data
+
+		return data
+
+	else:
+		data = frappe.db.sql("""select SUBSTRING(item_name, 1, 15) ,planned_start_date,planned_end_date,status,produced_qty,qty,name,item_name,customer_name,
+			CONCAT_WS('\n',customer_name,item_name,expected_delivery_date) as title
+			from `tabWork Order`  
+			where docstatus < 2 and sales_order is not null  
+                        	{conditions} 
+			""".format(conditions=conditions),as_dict=True, update={"allDay": 0})
+
+		return data
 
 
 

@@ -1,1 +1,1 @@
-import "./quickentry/customerquick.js";
+import "./barcode.js";

@@ -8,6 +8,8 @@ from frappe.utils import today
 from datetime import date
 import datetime
 from datetime import date, timedelta
+from navya.navya.report.missing_timesheet_report.missing_timesheet_report import find_missing_time_of_emp
+
 
 
 
@@ -41,8 +43,9 @@ def get_columns():
 		{"label": _("Current Months Hours"), "fieldtype": "Float", "fieldname": "total_hours_c", "width": 150},
 		{"label": _("Last Months Hours"), "fieldtype": "Float", "fieldname": "total_hours_l", "width": 150},
 		{"label": _("Estimate Net pay"), "fieldtype": "Float", "fieldname": "net_pay", "width": 150},
-		{"label": _("Miss/Hours/LMonths"), "fieldtype": "Float", "fieldname": "miss_l", "width": 150},
-		{"label": _("Miss/Hours/CMonths"), "fieldtype": "Float", "fieldname": "miss_c", "width": 150},
+		{"label": _("Mhrs,LM"), "fieldtype": "Float", "fieldname": "miss_l", "width": 150},
+		{"label": _("Mhrs.CM"), "fieldtype": "Float", "fieldname": "miss_c", "width": 150},
+		{"label": _("MReport.hrs"), "fieldtype": "Float", "fieldname": "miss_r", "width": 150},
 		
 		]
 
@@ -149,6 +152,11 @@ def get_data(filters):
 				amt=[0]
 				miss_l=[0]
 				miss_c=[0]
+				hours_sum=[0]
+				get_all_hours=find_missing_time_of_emp(emp=e)
+				for i in get_all_hours:
+					hours_sum.append(i['hours'])
+				
 				m_l=frappe.db.sql("""select miss_hours from `tabTimesheet Missing` where employee='{}' and  added=0 and  docstatus<2 and posting between '{}' and '{}' """.format(e,pervious_month_first_day,pervious_month_last_day),as_dict=1)
 				if len(m_l)!=0:
 					for m in m_l:
@@ -164,6 +172,7 @@ def get_data(filters):
 
 				dicy['miss_l']=sum(miss_l)
 				dicy['miss_c']=sum(miss_c)
+				dicy['miss_r']=sum(hours_sum)
 				
 				
 

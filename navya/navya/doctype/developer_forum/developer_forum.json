@@ -9,7 +9,6 @@
  "field_order": [
   "section_break_1",
   "developer_forum_subject",
-  "doctypes",
   "priority",
   "naming_series",
   "posting_date",
@@ -37,8 +36,15 @@
   "developer_images",
   "amended_from",
   "resolved_by_all_section",
-  "final",
-  "signature"
+  "permitted_file_section",
+  "doctypes",
+  "permission",
+  "given_by",
+  "column_break_w6noc",
+  "taken_by",
+  "confirm_by_user",
+  "confirm_by_date",
+  "any_note"
  ],
  "fields": [
   {
@@ -203,17 +209,12 @@
    "label": "Resolved by all"
   },
   {
-   "fieldname": "signature",
-   "fieldtype": "Signature",
-   "label": "Signature"
-  },
-  {
    "fieldname": "issue_type",
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Issue type",
-   "options": "\nBug\nNew development\nNotification\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import\nCustom Field\nDashboard\nfunctional\nStock\nReview\ninstallation frappe\nWebsite\nAPI\nImplementation",
+   "options": "Nothing\nBug\nNew development\nNotification\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import\nCustom Field\nDashboard\nfunctional\nStock\nReview\ninstallation frappe\nWebsite\nAPI\nImplementation",
    "reqd": 1
   },
   {
@@ -224,15 +225,52 @@
    "options": "DFRM-.YYYY.-"
   },
   {
-   "bold": 1,
-   "fieldname": "final",
-   "fieldtype": "Text",
-   "label": "Final Solution"
+   "fieldname": "permitted_file_section",
+   "fieldtype": "Section Break",
+   "label": "Permitted File"
+  },
+  {
+   "fieldname": "permission",
+   "fieldtype": "Select",
+   "label": "Permission",
+   "options": "Select\nRead\nWrite\nApproved\nReceived\nCancelled\nAuthorized\nSend Authorize"
+  },
+  {
+   "fieldname": "confirm_by_user",
+   "fieldtype": "Select",
+   "label": "Confirm By User",
+   "options": "\nYes\nNo\nNot Yet\nRemove"
+  },
+  {
+   "fieldname": "column_break_w6noc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "confirm_by_date",
+   "fieldtype": "Date",
+   "label": "Confirm By Date"
+  },
+  {
+   "fieldname": "any_note",
+   "fieldtype": "Small Text",
+   "label": "Any Note"
+  },
+  {
+   "fieldname": "given_by",
+   "fieldtype": "Link",
+   "label": "Given By",
+   "options": "User"
+  },
+  {
+   "fieldname": "taken_by",
+   "fieldtype": "Link",
+   "label": "Taken By",
+   "options": "User"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-05-04 09:56:51.702774",
+ "modified": "2023-05-17 19:06:37.680846",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",
