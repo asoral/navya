@@ -61,7 +61,7 @@ frappe.ui.form.ControlBarcode = class ControlBarcode extends frappe.ui.form.Cont
 		let options = {};
 		options.fontSize = "11";
 		options.width = "1";
-		options.height = "90";
+		options.height = "60";
 
 		if (frappe.utils.is_json(this.df.options)) {
 			options = JSON.parse(this.df.options);

@@ -137,7 +137,52 @@ def barcode_generator_set(doc,method):
             if len(exists_b)==0:
                 row=doc.append("barcodes",{})
                 row.barcode=c
+        
+            
 
 
 
 
+frappe.whitelist()
+def barcode_generator_set_1():
+    get_all_items=frappe.db.sql("""select name from `tabItem` where item_group='Sample' and disabled=0 and ignore_project=0 and is_customer_provided_item=0 and item_barcode is null """,as_dict=1)
+    for j in get_all_items:
+        item_code=j['name']
+        doc=frappe.get_doc("Item",j['name'])
+        if frappe.db.exists("Item",doc.variant_of)  and item_code not in ['123 -1 test -Dress-M-INK BL','1111 P-146 NAVF20-L-OFW-CHA-BP','0032','0032 -103 DS18DBPF02.1-MLT C-S-MDAL'] and frappe.db.exists("Item",item_code):
+            doc=frappe.get_doc("Item",j['name'])
+            print(item_code)
+            split_code=item_code.split("-")
+            split_spce=item_code.split(" ")
+            dlist=[]
+            clist=[]
+            for i in split_code:
+                i_space=i.strip()
+                if i_space.isupper():
+                    clist.append(i_space[:2])
+
+                if i_space.isdigit():
+                    dlist.append(i_space)
+
+
+            d3="".join(dlist) or ""
+            d5="".join(clist)
+            c=d3+d5
+            c_final=c.strip()
+            print(dlist)
+            print(clist)
+            print(c)
+            if not doc.item_barcode and c_final and len(c_final) >5:
+                exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}' """.format(c_final),as_dict=1)
+                if len(exists_b)==0:
+                    row=doc.append("barcodes",{})
+                    row.barcode=c
+                    doc.set("item_barcode",c_final)
+                    doc.set("ignore_project",1)
+                    doc.save()
+                    frappe.db.commit()
+                    doc.reload()
+                    doc.db_update()
+                    frappe.clear_cache()
+                    doc.save()
+                    frappe.db.commit()

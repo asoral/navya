@@ -284,7 +284,7 @@ def get_events(start, end, filters=None):
 
 	login_user=frappe.session.user
 
-	if login_user not in ['neha@navyacustom.com']:
+	if login_user not in ['pawasthy11@gmail.com','neha@navyacustom.com','ksvwon@navyacustom.com','sosowon@navyacustom.com']:
 		data = frappe.db.sql("""select SUBSTRING(item_name, 1, 15) ,planned_start_date,planned_end_date,status,produced_qty,qty,name,item_name,customer_name,
 			CONCAT_WS('\n',customer_name,item_name,expected_delivery_date) as title
 			from `tabWork Order`  
