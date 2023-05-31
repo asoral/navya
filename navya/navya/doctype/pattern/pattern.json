@@ -444,8 +444,8 @@
    "link_fieldname": "pattern"
   }
  ],
- "max_attachments": 7,
- "modified": "2022-12-24 17:18:11.858783",
+ "max_attachments": 20,
+ "modified": "2023-05-27 19:24:28.359699",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

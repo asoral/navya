@@ -225,23 +225,44 @@ def sunday_compensation(doc,method):
 	print(to_time,'from timess')
 	
 	already_added=[]
+	tea_added=[]
 	for i in doc.earnings:
 		if i.salary_component=="Sunday Compensation":
 			already_added.append("Yes")
+		if i.salary_component=="Deduction for tea.":
+			tea_added.append("yes")
+
+
+
+	working_days=[0]
+	hrr=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between "{}"  and "{}"  """.format(doc.employee,doc.start_date,doc.end_date),as_dict=1)
+	if len(hrr)!=0:
+		working_days.append(len(hrr))
+	
+	print(working_days,'working_days')
 
 
 			
 	if doc.employee and not already_added:
-		ts=frappe.db.sql(""" select DISTINCT start_date from `tabTimesheet` where employee='{}' and docstatus=1 and today_day='Sunday' and start_date between '{}' and '{}'  """.format(doc.employee,from_time,to_time),as_dict=1)
+		ts=frappe.db.sql(""" select DISTINCT start_date from `tabTimesheet` where employee='{}' and docstatus=1 and today_day='Sunday' and start_date between '{}' and '{}'  """.format(doc.employee,doc.start_date,doc.end_date),as_dict=1)
 		print(len(ts))
 		if len(ts)!=0:
 			final_addition=2* len(ts)
+			print(final_addition,'final_addition')
 			final_lock=doc.hour_rate * final_addition
 			print(doc.hour_rate,'hours rate')
 			print(final_addition,'final_addition')
 			row=doc.append("earnings",{})
 			row.salary_component="Sunday Compensation"
 			row.amount=final_lock
+			
+	if doc.employee and not tea_added:
+		ded_amt=(doc.hour_rate/4)*sum(working_days)
+		row=doc.append("deductions",{})
+		row.salary_component="Deduction for tea."
+		row.amount=ded_amt
+	
+
 
 
 

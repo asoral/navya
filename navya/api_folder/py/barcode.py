@@ -16,6 +16,18 @@ BarcodeScanResult = Dict[str, Optional[str]]
 
 
 
+#---------barcode ------create_barcode_pylib
+import base64
+import barcode
+from barcode import EAN13
+from barcode.writer import ImageWriter
+#--------------end barcode lib
+
+
+
+
+
+
 @frappe.whitelist()
 def barcode_generator_item(doc,method):
     if doc.item_code:
@@ -132,11 +144,11 @@ def barcode_generator_set(doc,method):
         print(clist)
         print(c)
         if not doc.item_barcode and c_final:
-            doc.set("item_barcode",c_final)
-            exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where parent='{}' and barcode='{}' """.format(doc.item_code,c),as_dict=1)
+            doc.set("item_bcode_no",c_final)
+            exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(c_final),as_dict=1)
             if len(exists_b)==0:
                 row=doc.append("barcodes",{})
-                row.barcode=c
+                row.barcode=c_final
         
             
 
@@ -172,17 +184,163 @@ def barcode_generator_set_1():
             print(dlist)
             print(clist)
             print(c)
-            if not doc.item_barcode and c_final and len(c_final) >5:
+            if c_final:
                 exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}' """.format(c_final),as_dict=1)
                 if len(exists_b)==0:
                     row=doc.append("barcodes",{})
-                    row.barcode=c
-                    doc.set("item_barcode",c_final)
+                    row.barcode=c_final
+                    doc.set("item_bcode_no",c_final)
                     doc.set("ignore_project",1)
                     doc.save()
                     frappe.db.commit()
-                    doc.reload()
-                    doc.db_update()
-                    frappe.clear_cache()
-                    doc.save()
-                    frappe.db.commit()
+                    # doc.reload()
+                    # doc.db_update()
+                    # frappe.clear_cache()
+                    # doc.save()
+                    # frappe.db.commit()
+
+
+
+frappe.whitelist()
+def create_barcode_pylib(item=None):
+    b_code_list=[]
+    if not item:
+         return
+    
+    doc=frappe.get_doc("Item",item)
+    if doc.ignore_project==1:
+         print('ignore')
+         return
+    print(doc.name)
+    if doc.item_bcode_no:
+         print("216barcode section")
+         b_code_list.append(doc.item_bcode_no.strip())
+    else:
+         print("219section")
+         get_code=code_barcode_make(item_name=item)
+         b_code_list.append(get_code.strip())
+         
+    if not b_code_list:
+        print("No code Found")
+        return
+        
+    
+    print(b_code_list,'227')
+
+    if b_code_list:
+        print(b_code_list,232,'ssssssssssssssss')
+        if not b_code_list[0].strip():
+             return
+        
+        barcode_format = barcode.get_barcode_class('CODE128')
+        my_barcode = barcode_format(b_code_list[0], writer=ImageWriter())
+        #print(my_barcode,'my_barcode')
+        save_img=my_barcode.save("navyacode")
+        with open(save_img, "rb") as img_file:
+            my_string = base64.b64encode(img_file.read())
+            d={'doctype':"File","file_name":"bcode.png","content":my_string,"decode":True}
+            d['attached_to_doctype']="Item"
+            d['attached_to_name']=item
+            file_saveb=frappe.get_doc(d)
+            file_saveb.save()
+            frappe.db.commit()
+            file_url =file_saveb.file_url
+            itemdoc=frappe.get_doc("Item",item)
+            itemdoc.set("imageb",file_url)
+            itemdoc.set("ignore_project",1)
+            itemdoc.set("item_bcode_no",b_code_list[0])
+            itemdoc.save()
+            frappe.db.commit()
+
+        #see code core/file.utils.py#extract_images_from_html
+        # file_url =file_saveb.file_url
+        # frappe.flags.has_dataurl = True
+        # return f'<img src="{file_url}"'
+        #frappe.db.commit()
+
+frappe.whitelist()
+def create_barcode_pylib_hook(doc,method):
+    b_code_list=[]
+    if not doc.name:
+         return
+    if doc.imageb:
+         return
+         
+    if doc.item_bcode_no:
+         b_code_list.append(doc.item_bcode_no.strip())
+         
+    else:
+        get_code=code_barcode_make(item_name=doc.name)
+        b_code_list.append(get_code.strip())
+        
+        
+    if not b_code_list:
+         return
+    
+    
+    if b_code_list:
+        if not b_code_list[0].strip():
+             return
+        
+        
+        barcode_format = barcode.get_barcode_class('CODE128')
+        my_barcode = barcode_format(b_code_list[0], writer=ImageWriter())
+        save_img=my_barcode.save("pybarcodes")
+        with open(save_img, "rb") as img_file:
+            my_string = base64.b64encode(img_file.read())
+            d={'doctype':"File","file_name":"bcode.png","content":my_string,"decode":True}
+            d['attached_to_doctype']="Item"
+            d['attached_to_name']=doc.name
+            file_saveb=frappe.get_doc(d)
+            file_saveb.save(ignore_permissions=True)
+            file_url =file_saveb.file_url
+            doc.set("imageb",file_url)
+            doc.set("item_bcode_no",b_code_list[0])
+
+frappe.whitelist()
+def create_barcode_tag(doc,method):
+     if not doc.name:
+          return
+     if doc.items:
+          for i in doc.items:
+            if not i.imageb:
+                doc_item_tag=frappe.get_doc("Item",i.item_code)
+                if doc_item_tag.ignore_project==1:
+                     doc_item_tag.set('ignore_project',0)
+                     
+                else:
+                     doc_item_tag.set('ignore_project',1)
+                     
+                doc_item_tag.save(ignore_permissions=True)
+                i.set("imageb",doc_item_tag.imageb)
+                   
+                   
+    
+
+
+frappe.whitelist()
+def code_barcode_make(item_name=None):
+    
+    item_code=item_name
+    split_code=item_code.split("-")
+    split_spce=item_code.split(" ")
+    dlist=[]
+    clist=[]
+    for i in split_code:
+        i_space=i.strip()
+        if i_space.isupper():
+             print(i_space,'i_space')
+             clist.append(i_space[:2])
+             
+        if i_space.isdigit():
+             dlist.append(i_space)
+             
+             
+    d3="".join(dlist) or ""
+    d5="".join(clist)
+    c=d3+d5
+    c_final=c.strip()
+    return c_final
+
+
+

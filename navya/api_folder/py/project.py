@@ -1084,3 +1084,50 @@ def filters_item_of_customer(doctype, txt, searchfield, start, page_len, filters
     if filters.get("customer"):
 	    print(filters.get("customer"),'filters.get("customer")')
 	    return frappe.db.sql("""select parent from `tabCustomer Item` where customer='{}' and parenttype="Item" """.format(filters.get("customer")))
+		
+		
+@frappe.whitelist(allow_guest=True)
+def make_scrap_item_pro(name=None):
+	if not name:
+		return
+		
+	doc=frappe.get_doc("Project",name)
+	if doc.scrap__material:
+		for i in doc.scrap__material:
+			if i.scrap_name.strip():
+				item_code=doc.project_name+"-"+i.scrap_name
+				e=frappe.db.sql("""select name from `tabItem` where  name='{}'   """.format(item_code),as_dict=1)
+				if len(e)==0:
+					d={'doctype':"Item","item_group":"Sample","item_code":item_code}
+					d['project']=name
+					n=frappe.get_doc(d)
+					n.insert()
+					frappe.msgprint("created successfully")
+					
+				else:
+					frappe.msgprint("Already exists")
+
+
+@frappe.whitelist(allow_guest=True)
+def make_scrap_item_bom(doc,method):
+	doc_reload=[]
+	if doc.scrap__material:
+		for i in doc.scrap__material:
+			if i.scrap_name.strip():
+				item_code=doc.item+"-"+i.scrap_name.upper()
+				e=frappe.db.sql("""select name from `tabItem` where  name='{}'   """.format(item_code),as_dict=1)
+				if len(e)==0:
+					d={'doctype':"Item","item_group":"Sample","item_code":item_code}
+					d['parent_item']=doc.item
+					d['bom']=doc.name
+					n=frappe.get_doc(d)
+					n.save(ignore_permissions=True)
+					doc_reload.append("yes")
+					#frappe.msgprint("created successfully")
+					row = doc.append("scrap_items", {})
+					row.item_code=n.name
+					row.qty=1
+	if doc_reload:
+		doc.reload()
+		
+

@@ -190,8 +190,8 @@ doc_events = {
                 "before_insert":["navya.api_folder.py.item.pattern_not_required","navya.utils.utils.bom_save_on_project","navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.bom.bom_copy_template"],
                 "before_submit":["navya.utils.api.make_item_price","navya.api_folder.py.bom.set_pattern_links","navya.api_folder.py.api.check_pattern_stage","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
                 "on_update":["navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.item.pattern_not_required","navya.utils.api.delete_price_bom","navya.utils.custom.bom_from_bom_approval"],
-                #"validate":["navya.api_folder.py.item.check_item_disabled"],
-
+                "validate":["navya.api_folder.py.item.check_item_disabled"],
+                "after_insert":['navya.api_folder.py.project.make_scrap_item_bom'],
 
             },
             "Photos Shoot":{
@@ -215,7 +215,7 @@ doc_events = {
                 },
             "Item":{
                    "after_insert":["navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
-                  "validate":['navya.api_folder.py.barcode.barcode_generator_set','navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
+                  "validate":["navya.api_folder.py.barcode.create_barcode_pylib_hook",'navya.api_folder.py.barcode.barcode_generator_set','navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
                   "on_update":["navya.api_folder.py.stock.update_item_group"],
 
                 },
@@ -307,7 +307,7 @@ doc_events = {
                     "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
 		},
         "Item Tag":{
-            #"before_save":["navya.api_folder.py.barcode.barcode_generator_set"],
+            "validate":["navya.api_folder.py.barcode.create_barcode_tag"],
         }
 
 

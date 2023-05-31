@@ -93,12 +93,12 @@ def remove_duplicate_attribute(get_items=None):
 	added_attributes=[]
 	get_items=get_items
 	for i in get_items:
-		print(i['item_code'])
-		if i['item_code'] not in ["0587SS18DBPP02.1-TUR-M-CHA\\"]:
-			if frappe.db.exists("Item",i['item_code']) and i['item_code'] not in ["0587SS18DBPP02.1-TUR-M-CHA\\"]:
+		print(i['name'])
+		if i['name'] not in ["0587SS18DBPP02.1-TUR-M-CHA\\"]:
+			if frappe.db.exists("Item",i['name']) and i['name'] not in ["0587SS18DBPP02.1-TUR-M-CHA\\"]:
 				dup=[]
 				flag=[]
-				doc_item=frappe.get_doc("Item",i['item_code'])
+				doc_item=frappe.get_doc("Item",i['name'])
 				doc_as_dict=doc_item.as_dict()
 				doc_item.uoms=[]
 				doc_item.attributes=[]

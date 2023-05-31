@@ -191,17 +191,19 @@ def stock_value_update(doc,method):
 
 
 @frappe.whitelist(allow_guest=True)
-def make_price_doc_save(doc,metod):
+def make_price_doc_save(doc,method):
+	if frappe.db.exists("Item",doc.name):
+		return
 	
-	if not doc.get("__islocal"):
-		get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.item_code),as_dict=1)
-		if  not get_variant_price and  doc.variant_of:
-			get_price=frappe.db.sql("""select name from `tabItem Price` where item_code="{}" """.format(doc.variant_of),as_dict=1)
+	if not doc.get("__islocal") and doc.variant_of:
+		get_variant_price=frappe.db.sql(""" select name from `tabItem Price`  where item_code="{}"  """.format(doc.name),as_dict=1)
+		if  not get_variant_price:
+			get_price=frappe.db.sql("""select name from `tabItem Price` where item_code='{}'   """.format(doc.variant_of),as_dict=1)
 			if get_price:
 				price_doc=frappe.get_doc("Item Price",get_price[0]['name'])
 				child_doc= frappe.get_doc({
 					'doctype': 'Item Price',
-					'item_code':doc.item_code,
+					"item_code":doc.name,
 					"price_list":price_doc.price_list,
 					"price_list_rate":price_doc.price_list_rate,
 					

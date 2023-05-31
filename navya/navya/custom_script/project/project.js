@@ -1511,3 +1511,29 @@ frappe.ui.form.on('Project', 'refresh', function(frm) {
   
   });
 //-------------------------  
+
+
+// frappe.ui.form.on('Project',  'refresh',  function(frm) {
+//     if(cur_frm.doc.name) {
+// 	frm.add_custom_button(__('Make Scrap Item'), function(){
+		
+// 	frappe.call({
+// 		method: "navya.api_folder.py.project.make_scrap_item_pro",
+// 				args: {
+// 					"name":cur_frm.doc.name,
+// 				},
+// 				callback(r) {
+// 					console.log(r.message,999)
+
+// 				}
+// 	});
+
+
+	
+
+	
+// }, __('Make'));
+// }
+
+
+// });

@@ -295,6 +295,9 @@ def get_events(start, end, filters=None):
 		return data
 
 	else:
+
+		custom_condition="  and EXISTS(select name from `tabSales Order` where docstatus=1 and name=`tabWork Order`.sales_order ) "
+		conditions=conditions+custom_condition
 		data = frappe.db.sql("""select SUBSTRING(item_name, 1, 15) ,planned_start_date,planned_end_date,status,produced_qty,qty,name,item_name,customer_name,
 			CONCAT_WS('\n',customer_name,item_name,expected_delivery_date) as title
 			from `tabWork Order`  
