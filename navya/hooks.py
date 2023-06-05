@@ -133,7 +133,7 @@ doc_events = {
 
             },
 	    "Sales Invoice": {
-            #"after_insert":["navya.api_folder.py.item.finding_warehouse_si_before_insert"],
+                #"after_insert":["navya.api_folder.py.new_test_2.sample_items_not_delivery"],
         
 	},
 	"Project": {
@@ -148,7 +148,7 @@ doc_events = {
                     #"validate":"navya.utils.utils.drawing_custom_attribute"
         },
         "Sales Order":{
-            "after_insert":["navya.api_folder.py.item.finding_warehouse_si_before_insert_so","navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
+            "after_insert":["navya.api_folder.py.new_test_2.sample_items_not_delivery","navya.api_folder.py.item.finding_warehouse_si_before_insert_so","navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
             "on_submit":["navya.api_folder.py.stock.history_sizes","navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "before_submit":["navya.api_folder.py.sales.advance_calculate"],
             "on_update_after_submit":["navya.api_folder.py.sales.price_not_changed","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
@@ -175,6 +175,7 @@ doc_events = {
             },
         "Work Order":{
                 #"autoname":['navya.api_folder.py.work_order.auto_name_wo'],
+                "before_save":["navya.api_folder.py.stock.set_target_warehouse_wo"],
                 "before_insert":"navya.utils.utils.fetch_custom_attributes",
 		        "after_insert":["navya.api_folder.py.work_order.fetch_warehouse_wo","navya.api_folder.py.work_order.wrong_bom","navya.api_folder.py.api.date_sub_work_order"],
                 "before_submit":["navya.api_folder.py.work_order.fetch_warehouse_wo"],
@@ -300,11 +301,11 @@ doc_events = {
                 },
                 "Stock Entry":{
                        # "on_submit":["navya.api_folder.py.stock.wait_wsubmit"],
-                       "before_save":["navya.api_folder.py.stock.se_transer_check"],
+                       "before_save":["navya.api_folder.py.stock.set_target_warehouse","navya.api_folder.py.stock.se_transer_check"],
 
                 },
                 "Delivery Note":{
-                    "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
+                   "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
 		},
         "Item Tag":{
             "validate":["navya.api_folder.py.barcode.create_barcode_tag"],

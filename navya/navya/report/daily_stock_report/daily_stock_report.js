@@ -4,6 +4,13 @@
 
 frappe.query_reports["DAILY STOCK REPORT"] = {
 	"filters": [
+		{
+			fieldname: "warehouse",
+			label:"Warehouse",
+			fieldtype: "Link",
+			options: "Warehouse",
+			default:"SStore - NAVYA"
+		}
 
 	]
 };

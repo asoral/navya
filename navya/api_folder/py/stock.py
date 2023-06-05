@@ -782,3 +782,49 @@ def se_transer_check(doc,method):
 						frappe.throw(msg)
 			
 
+
+
+#target warehouse stock entry
+@frappe.whitelist()
+def set_target_warehouse(doc,method):
+	if doc.stock_entry_type=="Manufacture" and doc.work_order:
+		wo=frappe.get_doc("Work Order",doc.work_order)
+		if wo.sales_order:
+			for i in doc.items:
+				if frappe.db.exists("Warehouse","Courier Station - NAVYA"):
+					if i.t_warehouse:
+						if i.t_warehouse!="Courier Station - NAVYA":
+							i.set("t_warehouse","Courier Station - NAVYA")
+				else:
+					frappe.msgprint("Courier Station - NAVYA is not Found")
+					
+		else:
+			for j in doc.items:
+				if frappe.db.exists("Warehouse","New added rack  - NAVYA"):
+					if j.t_warehouse:
+						if j.t_warehouse!="New added rack  - NAVYA":
+							j.set("t_warehouse","New added rack  - NAVYA")
+						
+					else:
+						frappe.msgprint("New added rack  - NAVYA is not Found")
+
+
+
+@frappe.whitelist()
+def set_target_warehouse_wo(doc,method):
+	if doc.sales_order:
+		if frappe.db.exists("Warehouse","Courier Station - NAVYA"):
+			doc.set("fg_warehouse","Courier Station - NAVYA")
+		else:
+			frappe.msgprint("Courier Station - NAVYA is not Found")
+	
+	else:
+		if frappe.db.exists("Warehouse","New added rack  - NAVYA"):
+			doc.set("fg_warehouse","New added rack  - NAVYA")
+			
+		else:
+			frappe.msgprint("New added rack  - NAVYA is not Found")
+
+
+
+

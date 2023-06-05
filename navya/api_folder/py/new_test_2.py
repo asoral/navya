@@ -3,56 +3,20 @@ import frappe
 
 @frappe.whitelist()
 def check_paid_amount(doc,method):
-    for i in doc.items:
-        pe_amount=[0]
-        if i.against_sales_invoice and i.against_sales_order and frappe.db.exists("Sales Order",i.against_sales_order):
-            so=frappe.get_doc("Sales Order",i.against_sales_order)
-            grand=so.grand_total
-            get_iv=frappe.db.sql("""select parent from `tabSales Invoice Item` where docstatus=1 and sales_order='{}'  """.format(i.against_sales_order),as_dict=1)
-            pe_so=frappe.db.sql(""" select sum(allocated_amount) as amt  from `tabPayment Entry Reference` where docstatus=1 and reference_doctype="Sales Order" and reference_name='{}'   """.format(i.against_sales_order),as_dict=1)
-            if len(get_iv)!=0:
-                for j in get_iv:
-                    pe_iv=frappe.db.sql(""" select allocated_amount as amt from `tabPayment Entry Reference` where docstatus=1 and reference_doctype="Sales Invoice" and reference_name='{}'   """.format(j['parent']),as_dict=1)
-
-                    if len(pe_iv)!=0:
-                        for k in pe_iv:
-                            if k['amt']!=None:
-                                pe_amount.append(k['amt'])
-                                
-                                
-            if len(pe_so)!=0:
-                if pe_so[0]['amt']!=None:
-                    pe_amount.append(pe_so[0]['amt'])
-
-            print(sum(pe_amount),99999999)
-            print(grand,8888888)
-
-            #frappe.msgprint("heeloo {}".format(sum(pe_amount)))
-
-            if sum(pe_amount)!=grand:
-                if sum(pe_amount)<grand:
-                    frappe.throw("Sales Order is not fully Paid")
+	for i in doc.items:
+		if i.against_sales_invoice and i.against_sales_order:
+			so=frappe.get_doc("Sales Order",i.against_sales_order)
+			si=frappe.get_doc("Sales Invoice",i.against_sales_invoice)
+			if si.status not in ["Paid","Partly Paid"]:
+				frappe.throw("Sales Order is not fully Paid")
 
 
-
-
-        if not i.against_sales_invoice and i.against_sales_order:
-            so=frappe.get_doc("Sales Order",i.against_sales_order)
-            grand=so.grand_total
-            pe_aso=frappe.db.sql(""" select sum(allocated_amount) as amt  from `tabPayment Entry Reference` where docstatus=1 and reference_doctype="Sales Order" and reference_name='{}'   """.format(i.against_sales_order),as_dict=1)
-            if len(pe_aso)!=0:
-                if pe_aso[0]['amt']!=None:
-                    pe_amount.append(pe_aso[0]['amt'])
-
-
-            if sum(pe_amount)!=grand:
-                if sum(pe_amount)<grand:
-                    frappe.throw("Sales Order is not fully Paid")
-
-
-        if  not i.against_sales_invoice and not  i.against_sales_order:
-            frappe.throw("Please Add Any Reference")
-
+@frappe.whitelist()
+def sample_items_not_delivery(doc,method):
+	for i in doc.items:
+		item_doc=frappe.get_doc("Item",i.item_code)
+		if item_doc.item_group=="Sample":
+			frappe.throw("Sample Item cannot be delivered")
 
 
 

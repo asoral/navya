@@ -73,7 +73,6 @@ def make_pattren_from_variant(doc,method):
 
 	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,"workflow_state":"Approved"},fields = ['name','sheet_no'])
 	variant_exits_sheet=[]
-	#frappe.logger().debug(f"variant_exits_sheet--------------- {variant_exits_sheet}")
 	if check_pattern_template:
 		sheet_no_temp=[num for num in range(1,len(check_pattern_template)+1)]
 		for sheet_num in sheet_no_temp:
@@ -86,22 +85,42 @@ def make_pattren_from_variant(doc,method):
 			frappe.logger().debug(f"ttttttttttttt--------------- {variant_exits_sheet}")
 			for sheet_no in variant_exits_sheet:
 				frappe.logger().debug(f"ssssssssss---------- {sheet_no}")
-				make_pattern= frappe.get_doc({
-					'doctype': 'Pattern',
-					'item_code':doc.item_code,
-					"sheet_no":sheet_no,
-                                        "created_on":"automated",
-					#"naming_series":check_pattern_template[0]['name']+"-"
-				})
+				
 				temp_prt=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,'sheet_no':sheet_no,"workflow_state":"Approved"},fields = ['name','pattern_image'])
-				if len(temp_prt)!=0:
+				size_list_items=[]
+
+				for sze in doc.attributes:
+					if sze.attribute=="Size":
+						size_list_items.append(sze.attribute_value)
+				
+				
+
+				if len(temp_prt)!=0 and size_list_items:
+
 					if temp_prt[0]['pattern_image']!=None:
+
+						
+						make_pattern= frappe.get_doc({
+							'doctype': 'Pattern',
+							'item_code':doc.item_code,
+							"sheet_no":sheet_no,
+                    		"created_on":"automated",
+							
+							
+						})
+						
 						make_pattern.set('pattern_image',temp_prt[0]['pattern_image'])
 						get_doc=frappe.get_doc("Pattern",temp_prt[0]['name'])
 						siz=get_doc.sizes
 						ptr=get_doc.patterns
+						patten_size_match=[]
+
 						if len(ptr)!=0:
 							for p in ptr:
+								if p.size in size_list_items:
+									patten_size_match.append('Yes')
+
+
 								rows=make_pattern.append("patterns",{})
 								rows.size=p.size
 								rows.pattern_attachment=p.pattern_attachment
@@ -112,12 +131,10 @@ def make_pattren_from_variant(doc,method):
 								row=make_pattern.append("sizes",{})
 								row.size=s.size
 								row.image_ptrn=s.image_ptrn
-				make_pattern.insert()
-	#else:
-	#	if doc.variant_of:
-	#		print()
-	#		frappe.msgprint("Please create Pattern for Template")
-
+								
+						if patten_size_match:
+							make_pattern.insert()
+	
 
 
 @frappe.whitelist()
