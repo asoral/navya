@@ -12,6 +12,7 @@
   "priority",
   "naming_series",
   "posting_date",
+  "project",
   "estimate_time",
   "is_approved",
   "column_break_4",
@@ -266,11 +267,17 @@
    "fieldtype": "Link",
    "label": "Taken By",
    "options": "User"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-05-17 19:06:37.680846",
+ "modified": "2023-06-06 13:00:56.284526",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

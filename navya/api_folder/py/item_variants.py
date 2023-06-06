@@ -40,10 +40,13 @@ def create_variant_custom(item, args):
     variant = frappe.new_doc("Item")
     variant.variant_based_on = "Item Attribute"
     variant_attributes = []
+    dup_item_att=[]
     
     
     for d in template.attributes:
-        variant_attributes.append({"attribute": d.attribute, "attribute_value": args.get(d.attribute)})
+        if d.attribute not in dup_item_att:
+            variant_attributes.append({"attribute": d.attribute, "attribute_value": args.get(d.attribute)})
+            dup_item_att.append(d.attribute)
         
         
         
@@ -122,4 +125,21 @@ def make_variant_item_code_custom(template_item_code, template_item_name, varian
 
 
 
+
+@frappe.whitelist()
+def remove_duplicate_attribute_btn(item_custom=None):
+    doc=frappe.get_doc("Item",item_custom)
+    added_attributes=[]
+    dup=[]
+    flag=[]
+    doc.uoms=[]
+    doc.attributes=[]
+    doc.item_defaults=[]
+    for m in doc.attributes:
+        if m['attribute'] not in dup:
+            row=doc_item.append("attributes",{})
+            row.attribute=m['attribute']
+            row.attribute_value=m['attribute_value']
+            dup.append(m['attribute'])
             
+    doc.save()
