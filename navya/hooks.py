@@ -305,7 +305,7 @@ doc_events = {
 
                 },
                 "Delivery Note":{
-                   "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
+                   #"after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
 		},
         "Item Tag":{
             "validate":["navya.api_folder.py.barcode.create_barcode_tag"],
