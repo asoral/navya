@@ -106,9 +106,34 @@ def set_emp_id(doc,method):
 @frappe.whitelist()
 def fetch_custom_attributes(doc,method):
 	if doc.sales_order:
-		so=frappe.db.sql("""select custom_attributes from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
+		so=frappe.db.sql("""select bottom_waist,sleeve_length,custom_attributes,bottom_length,tdress,plus,minus   from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
 		if len(so)!=0:
-			doc.set("custom_attributes",so[0]['custom_attributes'])
+			if so[0]['custom_attributes']!=None:
+				doc.set("custom_attributes",so[0]['custom_attributes'])
+			
+			if so[0]['bottom_waist']!=None:
+				doc.set("bottom_waist",so[0]['bottom_waist'])
+
+			if so[0]['sleeve_length']!=None:
+				doc.set("sleeve_length",so[0]['sleeve_length'])
+			
+			if so[0]['bottom_length']!=None:
+				doc.set("bottom_length",so[0]['bottom_length'])
+
+
+			if so[0]['tdress']!=None:
+				doc.set("tdress",so[0]['tdress'])
+				
+			if so[0]['plus']!=None:
+				doc.set("plus",so[0]['plus'])
+			
+			if so[0]['minus']!=None:
+				doc.set("minus",so[0]['minus'])
+
+
+
+
+			
 		so_doc=frappe.get_doc("Sales Order",doc.sales_order)
 		doc.set('silhouette',so_doc.silhouette)
 		if len(so_doc.measurements)!=0:

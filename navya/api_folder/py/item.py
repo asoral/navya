@@ -285,6 +285,7 @@ def custom_title_fields(doc,method):
 				
 		doc.db_set("net_stock_value",net_stock, update_modified=False)
 		#-------end-------------
+		color_1=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Colour" and parent='{}'  """.format(doc.name),as_dict=1)
 
 		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
 		if not size:
@@ -295,7 +296,10 @@ def custom_title_fields(doc,method):
 			size=size[0]['attribute_value']
 			data="Stock:{},Size:{}".format(net_int or 0,size)
 			doc.db_set("custom_title",data, update_modified=False)
-			doc.db_set("item_size",size, update_modified=False)
+			doc.db_set("product_size",size, update_modified=False)
+			
+		if color_1:
+			doc.db_set("product_color",color_1[0]['attribute_value'], update_modified=False)
 			
 			
 		# from erpnext.stock.dashboard.item_dashboard import get_data

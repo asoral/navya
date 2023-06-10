@@ -157,7 +157,7 @@ def barcode_generator_set(doc,method):
 
 frappe.whitelist()
 def barcode_generator_set_1():
-    get_all_items=frappe.db.sql("""select name from `tabItem` where item_group='Sample' and disabled=0 and ignore_project=0 and is_customer_provided_item=0 and item_barcode is null """,as_dict=1)
+    get_all_items=frappe.db.sql("""select name from `tabItem` where item_group='Sample' and disabled=0 and ignore_project=0 and is_customer_provided_item=0 """,as_dict=1)
     for j in get_all_items:
         item_code=j['name']
         doc=frappe.get_doc("Item",j['name'])

@@ -283,21 +283,24 @@ def set_items_project(doc,method):
 def bom_approval_so(doc,method):
 	#items=frappe.db.sql("""select item_code from `tabSales Order Item` where parent="{}"   """.format(doc.name),as_dict=1)
 	for item in doc.items:
+		itemdoc=frappe.get_doc("Item",item.item_code)
 		bom=frappe.db.sql(""" select name from `tabBOM` where item="{}" and docstatus=0  """.format(item.item_code),as_dict=1)
 		if len(bom)!=0:
 			for  b in  bom:
 				bm_doc=frappe.get_doc("BOM",b['name'])
-				bm_doc.set("so_approve",1)
-				bm_doc.save(ignore_permissions=True)
-			#doc.set("pattern",pattren[0]['name'])
+				if itemdoc.item_group=="Customise":
+					bm_doc.set("so_approve",1)
+					bm_doc.save(ignore_permissions=True)
 
 
 
 @frappe.whitelist()
 def bom_from_bom_approval(doc,method):
-	items=frappe.db.sql("""select parent from `tabSales Order Item` where item_code="{}"   """.format(doc.item),as_dict=1)
-	if len(items)!=0  and doc.docstatus==0:
-		doc.set("so_approve",1)
+	docitem=frappe.get_doc("Item",doc.item)
+	if docitem.item_group=="Customise":
+		items=frappe.db.sql("""select parent from `tabSales Order Item` where item_code="{}"   """.format(doc.item),as_dict=1)
+		if len(items)!=0  and doc.docstatus==0:
+			doc.set("so_approve",1)
 
 
 

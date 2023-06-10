@@ -60,10 +60,11 @@ def get_data(filters):
 	# 		emp.append(emps['employee'])
 
 	emp=frappe.db.get_list('Employee', pluck='name')
-	remove_emp=['HR-WRK-00053','HR-EMP-00002','HR-EMP-00031','HR-EMP-00030','HR-EMP-00033']
+	remove_emp=['HR-WRK-00025','HR-WRK-00040','HR-WRK-00053','HR-EMP-00002','HR-EMP-00031','HR-EMP-00030','HR-EMP-00033']
 	for i in remove_emp:
 		emp.remove(i)
 	emp=list(set(emp))
+	#emp=['HR-WRK-00015']
 	print(emp)
 	if emp:
 		for e in emp:
@@ -178,12 +179,34 @@ def get_data(filters):
 
 				sa=frappe.db.sql(""" select salary_structure from `tabSalary Structure Assignment` where employee='{}' and docstatus=1   """.format(e),as_dict=1)
 				if len(sa)!=0:
-					hour_rate=frappe.db.sql(""" select hour_rate from `tabSalary Structure` where name='{}' and docstatus=1 """.format(sa[0]['salary_structure']),as_dict=1)
+					hour_rate=frappe.db.sql(""" select hour_rate from `tabSalary Structure` where name='{}' and docstatus=1 """.format(sa[-1]['salary_structure']),as_dict=1)
 					if len(hour_rate)!=0:
 						rate=hour_rate[0]['hour_rate']
+						ts_sun=frappe.db.sql(""" select DISTINCT start_date from `tabTimesheet` where employee='{}' and docstatus=1 and today_day='Sunday' and start_date between '{}' and '{}'  """.format(e,pervious_month_first_day,pervious_month_last_day),as_dict=1)
+						sunday_days=2* len(ts_sun)
+						total_amt_sunday=rate * sunday_days
 						a=sum(total_hour_last)*rate
-						deduc=rate/1.5*25
-						finala=a-deduc
+						print(a,'aaaaaaaaaaa')
+						print(rate)
+						print(sunday_days,'sunday_days')
+						a_amt_final=a+total_amt_sunday
+						working_days_last=[0]
+						hr_dys=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between "{}"  and "{}"  """.format(e,pervious_month_first_day,pervious_month_last_day),as_dict=1)
+						if len(hr_dys)!=0:
+							working_days_last.append(len(hr_dys))
+							
+						ded_amts=(rate/4)*sum(working_days_last)
+						print(hr_dys,'hr_dys')
+						print(working_days_last,'working_days_last')
+						print(pervious_month_first_day,'pervious_month_first_day')
+						print(pervious_month_last_day,'pervious_month_last_day')
+							
+						finala=a_amt_final-ded_amts
+						print(rate,'rate')
+						print(sum(total_hour_last),'total_hour_last')
+						print(ded_amts,'deduaaaaaaaac')
+						print(total_amt_sunday,'sunday_days')
+						print(finala,'finala')
 						if finala>0:
 							amt.append(finala)
 						

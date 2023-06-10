@@ -115,6 +115,13 @@ def make_timesheet_miss_td(val=None):
 
 @frappe.whitelist()
 def make_timesheet_miss_manul(why=None,emp=None,from_time=None,to_time=None,name=None):
+    split_time=from_time.split(" ")
+    get_date_split=split_time[0]
+    check_ts=frappe.db.sql(""" select name from `tabTimesheet` where start_date='{}' and docstatus=1 """.format(get_date_split),as_dict=1)
+    if len(check_ts)==0:
+        frappe.msgprint("Sorry You are absent that day")
+        return
+
     d={"doctype":"Timesheet","employee":emp}
     hours=time_diff_in_hours(to_time,from_time)
     d['without_source']=1

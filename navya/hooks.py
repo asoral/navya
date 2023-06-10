@@ -215,7 +215,7 @@ doc_events = {
 
                 },
             "Item":{
-                   "after_insert":["navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
+                "after_insert":["navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
                   "validate":["navya.api_folder.py.barcode.create_barcode_pylib_hook",'navya.api_folder.py.barcode.barcode_generator_set','navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
                   "on_update":["navya.api_folder.py.stock.update_item_group"],
 
@@ -250,7 +250,7 @@ doc_events = {
                     },
 
                "Salary Slip":{
-                        "after_insert":["navya.api_folder.py.per_level.new_from_not_create"],
+                        "after_insert":["navya.api_folder.py.salary_slip.sunday_compensation","navya.api_folder.py.per_level.new_from_not_create"],
                         "on_update":["navya.api_folder.py.per_level.not_allow_to_edit"],
                         "before_save":["navya.api_folder.py.salary_slip.sunday_compensation"],
                     },
@@ -306,9 +306,10 @@ doc_events = {
                 },
                 "Delivery Note":{
                    #"after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
+                    "validate":["navya.api_folder.py.stock.set_delivery_type"],
 		},
         "Item Tag":{
-            "validate":["navya.api_folder.py.barcode.create_barcode_tag"],
+                "validate":["navya.api_folder.py.barcode.create_barcode_tag"],
         }
 
 

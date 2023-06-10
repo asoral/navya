@@ -229,8 +229,13 @@ def sunday_compensation(doc,method):
 	for i in doc.earnings:
 		if i.salary_component=="Sunday Compensation":
 			already_added.append("Yes")
+			
+	
+	for i in doc.deductions:
 		if i.salary_component=="Deduction for tea.":
 			tea_added.append("yes")
+	
+
 
 
 
@@ -261,7 +266,7 @@ def sunday_compensation(doc,method):
 		row=doc.append("deductions",{})
 		row.salary_component="Deduction for tea."
 		row.amount=ded_amt
-	
+		
 
 
 

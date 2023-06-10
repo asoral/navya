@@ -256,3 +256,41 @@ def set_employee_on_task(doc,method):
 @frappe.whitelist()
 def reverse_item_serial_no(item=None):
 	pass
+
+
+@frappe.whitelist(allow_guest=True)
+def send_attributes_test():
+	items=frappe.db.sql(""" select name from `tabItem` where variant_of is not null and disabled=0  and ignore_project=0 and is_customer_provided_item=0 """,as_dict=1)
+	for i in items:
+		c=[]
+		s=[]
+		print(i['name'],'name')
+		doc=frappe.get_doc("Item",i['name'])
+		if doc.ignore_project==1:
+			return
+		for j in doc.attributes:
+			if j.attribute=="Size":
+				if j.attribute_value!=None:
+					s.append(j.attribute_value)
+				
+			if j.attribute=="Colour":
+				if j.attribute_value!=None:
+					c.append(j.attribute_value)
+				
+		if s:
+			print(s[0],'product_size')
+			doc.db_set("product_size",s[0].strip(), update_modified=False)
+			
+		if c:
+			print(c[0],'product color')
+			if not frappe.db.exists("Clothes Color",c[0].strip()):
+				d={"doctype":"Clothes Color","color_name":c[0]}
+				f=frappe.get_doc(d)
+				f.insert()
+			doc.db_set("product_color",c[0].strip(), update_modified=False)
+		
+		if s or c:
+			doc.db_set("ignore_project",1, update_modified=False)
+			if i['name'] not in ['123 -1 test -Dress-M-INK BL']:
+				doc.save()
+				frappe.db.commit()

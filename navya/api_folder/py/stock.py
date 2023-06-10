@@ -150,8 +150,8 @@ def stock_reconcilation_match(event=None):
 						d['basic_rate']=get_rate
 						d['conversion_factor']=1
 						get_srial_no=auto_fetch_serial_number(qty=sent_qty,item_code=n['item_code'],warehouse=n['warehouse'])
-						if len(get_srial_no)!=0:
-							d['serial_no']="\n".join(get_srial_no)
+						#if len(get_srial_no)!=0:
+							#d['serial_no']="\n".join(get_srial_no)
 						stock_items.append(d)
 						sent_qty=0
 						continue
@@ -805,8 +805,8 @@ def set_target_warehouse(doc,method):
 						if j.t_warehouse!="New added rack  - NAVYA":
 							j.set("t_warehouse","New added rack  - NAVYA")
 						
-					else:
-						frappe.msgprint("New added rack  - NAVYA is not Found")
+				else:
+					frappe.msgprint("New added rack  - NAVYA is not Found")
 
 
 
@@ -826,5 +826,30 @@ def set_target_warehouse_wo(doc,method):
 			frappe.msgprint("New added rack  - NAVYA is not Found")
 
 
+# @frappe.whitelist()
+# def workflow_conditions_stock(doc,method):
+# 	condition=["Authorisation Pending",'Authorised']
 
+
+
+
+
+
+
+				
+
+@frappe.whitelist()
+def set_delivery_type(doc,method):
+	#frappe.msgprint("aa")
+	so=[]
+	if doc.items:
+		for i in doc.items:
+			if i.against_sales_order:
+				soname=frappe.get_doc("Sales Order",i.against_sales_order)
+				if soname.delivery_type:
+					so.append(soname.delivery_type)
+					
+	if so:
+		#frappe.msgprint("{}".format(so[0]))
+		doc.set("delivery_type",so[0])
 
