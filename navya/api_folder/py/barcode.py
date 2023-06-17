@@ -143,7 +143,7 @@ def barcode_generator_set(doc,method):
         print(dlist)
         print(clist)
         print(c)
-        if not doc.item_bcode_no and c_final:
+        if not doc.item_bcode_no and len(c_final)>4:
             doc.set("item_bcode_no",c_final)
             exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(c_final),as_dict=1)
             if len(exists_b)==0:

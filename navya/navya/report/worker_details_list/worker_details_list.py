@@ -53,21 +53,25 @@ def get_columns():
 
 def get_data(filters):
 	data = []
-	#emp=[]
-	# get_emp=frappe.db.sql("""select DISTINCT  employee from `tabTimesheet` where docstatus=1 and  start_date between '{}' and '{}' """.format(filters.pervious_month_first_day,filters.pervious_month_last_day),as_dict=1)
-	# if get_emp:
-	# 	for emps in get_emp:
-	# 		emp.append(emps['employee'])
-
+	
+	emps_list=[]
+	remove_emp=['HR-WRK-00025','HR-WRK-00040','HR-WRK-00053','HR-EMP-00002','HR-EMP-00031','HR-EMP-00030','HR-EMP-00033']
 	emp=frappe.db.get_list('Employee', pluck='name')
+	emp_sql=frappe.db.sql("""select name from `tabEmployee` where status="Active"  """,as_dict=1)
+	for emp1 in emp_sql:
+		if emp1['name'] not in remove_emp:
+			emps_list.append(emp1['name'])
+
+
+
 	remove_emp=['HR-WRK-00025','HR-WRK-00040','HR-WRK-00053','HR-EMP-00002','HR-EMP-00031','HR-EMP-00030','HR-EMP-00033']
 	for i in remove_emp:
 		emp.remove(i)
 	emp=list(set(emp))
-	#emp=['HR-WRK-00015']
 	print(emp)
-	if emp:
-		for e in emp:
+	#emps_list=['HR-WRK-00017']
+	if emps_list:
+		for e in emps_list:
 			filters = frappe._dict()
 			current_month_first_day=date.today().replace(day=1)
 			current_month_last_day=today()
@@ -209,9 +213,23 @@ def get_data(filters):
 						print(finala,'finala')
 						if finala>0:
 							amt.append(finala)
-						
-				dicy['total_hours_l']=sum(total_hour_last)
-				dicy['net_pay']=sum(amt)
+				
+				
+				tshours=set_time_sheet(emp=e,from_time=pervious_month_first_day,to_time=pervious_month_last_day)
+
+
+				get_slp=frappe.db.sql(""" select * from `tabSalary Slip`  where start_date='{}' and docstatus<2 and employee='{}'  """.format(pervious_month_first_day,e),as_dict=1)	
+				ts_all=frappe.db.sql(""" select start_date from `tabTimesheet` where employee='{}' and docstatus=1 and start_date between '{}' and '{}'  """.format(e,pervious_month_first_day,pervious_month_last_day),as_dict=1)
+				if len(ts_all)!=0:
+					if len(get_slp)!=0:
+						dicy['total_hours_l']=get_slp[0]['total_working_hours']
+						dicy['net_pay']=get_slp[0]['net_pay']
+					else:
+						print()
+						#frappe.msgprint("First Create salary slip for {}".format(e))
+				else:
+					dicy['total_hours_l']=0
+					dicy['net_pay']=0
 			else:
 				dicy['total_hours_l']=0
 			
@@ -338,3 +356,24 @@ def get_billable_and_total_duration(activity, start_time, end_time):
 			billing_duration = activity_duration * activity.billing_hours / activity.hours
 
 	return flt(activity_duration, precision), flt(billing_duration, precision)
+
+
+def set_time_sheet(emp=None,from_time=None,to_time=None):
+	if not emp:
+		return
+	
+	totals=[0]
+	Timesheet = frappe.qb.DocType("Timesheet")
+	timesheets = (frappe.qb.from_(Timesheet)
+				.select(Timesheet.star)
+				.where(
+					(Timesheet.employee ==emp)
+					& (Timesheet.start_date.between(from_time,to_time))
+					& ((Timesheet.status == "Submitted") | (Timesheet.status == "Billed"))
+				)
+			).run(as_dict=1)
+	
+	for data in timesheets:
+		totals.append(data.total_hours)
+	
+	return sum(totals)

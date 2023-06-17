@@ -236,7 +236,7 @@ def make_stock_entry(warehouse=None):
 			row.uom="Nos"
 			row.serial_no=i['name']
 			se.insert()
-			se.submit()
+			##se.submit()
 			frappe.db.commit()
 
 
@@ -294,3 +294,38 @@ def send_attributes_test():
 			if i['name'] not in ['123 -1 test -Dress-M-INK BL']:
 				doc.save()
 				frappe.db.commit()
+
+
+
+
+
+@frappe.whitelist()
+def make_stock_entry_Rever3(warehouse=None):
+	get_serial=frappe.db.sql(""" select name from `tabStock Entry` where docstatus=1 and posting_date='2023-04-29'   and owner='Administrator'   """,as_dict=1)
+	if len(get_serial)!=0:
+		for i in get_serial:
+
+			sdoc=frappe.get_doc("Stock Entry",i['name'])
+			dchild=sdoc.items
+			print(sdoc.name,310000)
+			d={"doctype":"Stock Entry","stock_entry_type":"Material Transfer"}
+			se=frappe.get_doc(d)
+			row = se.append("items", {})
+			print(dchild[0].item_code,'child314')
+			row.item_code=dchild[0].item_code
+			row.s_warehouse=dchild[0].t_warehouse
+			row.t_warehouse=dchild[0].s_warehouse
+			row.stock_uom="Nos"
+			row.conversion_factor=1
+			row.uom="Nos"
+			se.insert()
+			#se.submit()
+			frappe.db.commit()
+
+
+
+@frappe.whitelist()
+def remove_bcode_less_three():
+	items=frappe.db.sql(""" select name from `tabItem` where  disabled=0  """,as_dict=1)
+	for i in items:
+		doc=frappe.get_doc("Item",i['name'])
