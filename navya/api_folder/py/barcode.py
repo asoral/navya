@@ -122,6 +122,7 @@ def _update_item_info(scan_result: Dict[str, Optional[str]]) -> Dict[str, Option
 
 @frappe.whitelist()
 def barcode_generator_set(doc,method):
+
     if doc.item_code:
         split_code=doc.item_code.split("-")
         split_spce=doc.item_code.split(" ")
@@ -142,13 +143,23 @@ def barcode_generator_set(doc,method):
         c_final=c.strip()
         print(dlist)
         print(clist)
-        print(c)
-        if not doc.item_bcode_no and len(c_final)>4:
+        print(c_final,'c_final')
+        if not  doc.item_bcode_no and len(c_final)>4:
             doc.set("item_bcode_no",c_final)
             exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(c_final),as_dict=1)
             if len(exists_b)==0:
                 row=doc.append("barcodes",{})
                 row.barcode=c_final
+
+            #return
+                
+        if doc.item_bcode_no:
+            exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(c_final),as_dict=1)
+            if len(exists_b)==0:
+                row=doc.append("barcodes",{})
+                row.barcode=c_final
+            #return
+        
         
             
 

@@ -336,8 +336,10 @@ def remove_bcode_less_three():
 #this method set barcode in child table Item
 @frappe.whitelist()
 def set_barcode_man():
+	count=0
 	items=frappe.db.sql(""" select name from `tabItem` where disabled=0 and is_stock_item=1 and is_customer_provided_item=0  and item_group in ('Ready Stock','Customise')  """,as_dict=1)
 	for i in items:
+		count +=1
 		print(i['name'])
 		if i['name'] not in ['']:
 			doc=frappe.get_doc("Item",i['name'])

@@ -88,14 +88,9 @@ def wrong_bom(doc,method):
 
 @frappe.whitelist()
 def bom_submit(doc,method):
-	if not doc.get("__islocal"):
+	if doc.item and doc.kit_item==0:
 		item=frappe.db.sql(""" select name from `tabItem` where item_code='{}' and item_group="M kit" and disabled=0  """.format(doc.item),as_dict=1)
-		if item:
+		if len(item)!=0:
 			doc.set("kit_item",1)
-			if doc.kit_item==1 and doc.workflow_state in ["Authorised","Authorisation Pending"]:
-				doc.submit()
-				
-			if doc.so_approve==1 and doc.workflow_state in ["Authorised","Authorisation Pending"]:
-				doc.submit()
-
+			
 

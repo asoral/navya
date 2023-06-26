@@ -3,6 +3,7 @@ import json
 import re
 from frappe import _
 from frappe.utils import cstr, flt
+from random import randint
 from erpnext.controllers.item_variant import (
  create_multiple_variants,generate_keyed_value_combinations,get_variant,
  create_variant,copy_attributes_to_variant,make_variant_item_code)
@@ -115,6 +116,14 @@ def make_variant_item_code_custom(template_item_code, template_item_name, varian
                 combine_digit.append(dg)
         #get item name
         cutsom_name= " ".join(re.findall("[a-zA-Z]+",template_item_name))
+        if not combine_digit:
+            n=3
+            range_start = 10**(n-1)
+            range_end = (10**n)-1 
+            randomd=randint(range_start, range_end)
+            combine_digit.append(str(randomd))
+
+
         if combine_digit and cutsom_name:
             print(combine_digit,'combine_digit')
             ab="-".join(abbreviations)

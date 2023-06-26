@@ -83,7 +83,7 @@ def price_not_changed(doc,method):
 	if not user in ['amita@navya.biz','Administrator']:
 		if doc.items:
 			for i in doc.items:
-				ip=frappe.db.sql("""select name from `tabItem Price` where price_list_rate={} and item_code="{}"   """.format(i.rate,i.item_code),as_dict=1)
+				ip=frappe.db.sql("""select name from `tabItem Price` where item_code='{}' and workflow_state='Approved'  """.format(i.item_code),as_dict=1)
 				if len(ip)==0:
 					items_list.append(i.item_code)
 					
@@ -122,5 +122,33 @@ def update_customer_attribute(doc,method):
 		if exits_changes:
 			customer_doc.save(ignore_permissions=True)
 		
+
+
+
+
+@frappe.whitelist(allow_guest=True)
+def dn_warehouse_validate(doc,method):
+	so=[]
+	if doc.items:
+		for i in doc.items:
+			if i.against_sales_order:
+				sodoc=frappe.get_doc("Sales Order",i.against_sales_order)
+				if sodoc.delivery_type=="Courier":
+					if i.warehouse!="Courier Station - NAVYA":
+						frappe.throw("Warehouse should be Courier Station - NAVYA")
+						
+						
+				if sodoc.delivery_type=="Will come for trial":
+					if sodoc.delivery_location in ['Sainik Farm','From Sainik Farm']:
+						if i.warehouse!="New added rack  - NAVYA":
+							frappe.throw("Warehouse should be New added rack  - NAVYA")
+							
+					if sodoc.delivery_location in ['Santushti','From Santushti']:
+						if i.warehouse!="Srack4 - NAVYA":
+							frappe.throw("Warehouse should be  Srack4 - NAVYA")
+				
+
+				
+					
 
 

@@ -278,40 +278,34 @@ def custom_title_fields(doc,method):
 		#net stock latest fetch 
 		from erpnext.stock.dashboard.item_dashboard import get_data
 		net_stock=0
+		net_stock_list=[0]
 		get_stock=get_data(item_code=doc.item_code)
 		for jk in get_stock:
-			if not jk['actual_qty']<0:
-				net_stock+=jk['actual_qty']
-				
-		doc.db_set("net_stock_value",net_stock, update_modified=False)
+			if jk['actual_qty']==0:
+				net_stock_list.append(int(jk['actual_qty']))
+
+
+
+		doc.set('net_stock_value',0)
+		doc.db_set("net_stock_value",sum(net_stock_list), update_modified=False)
 		#-------end-------------
 		color_1=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Colour" and parent='{}'  """.format(doc.name),as_dict=1)
 
 		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
 		if not size:
-			data="Stock:{},Size:{}".format(net_int or 0,'None')
+			data="Stock:{},Size:{}".format(sum(net_stock_list),'None')
 			doc.set('custom_title',data)
-			
+
 		if size:
 			size=size[0]['attribute_value']
-			data="Stock:{},Size:{}".format(net_int or 0,size)
+			data="Stock:{},Size:{}".format(sum(net_stock_list) or 0,size)
 			doc.db_set("custom_title",data, update_modified=False)
 			doc.db_set("product_size",size, update_modified=False)
 			
-		if color_1:
-			doc.db_set("product_color",color_1[0]['attribute_value'], update_modified=False)
-			
-			
-		# from erpnext.stock.dashboard.item_dashboard import get_data
-		# net_stock=0
-		# get_stock=get_data(item_code=doc.item_code)
-		# for jk in get_stock:
-		# 	if not jk['actual_qty']<0:
-		# 		net_stock+=jk['actual_qty']
-				
-		# doc.db_set("net_stock_value",net_stock, update_modified=False)
-					
-
+		if len(color_1)!=0:
+			if color_1[0]['attribute_value']!=None:
+				colors=color_1[0]['attribute_value'].strip()
+				doc.db_set("product_color",colors, update_modified=False)
 
 
 

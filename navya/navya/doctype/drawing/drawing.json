@@ -22,6 +22,7 @@
   "revision_no",
   "sheet_no",
   "project",
+  "estimate_sheet",
   "project_name",
   "task",
   "unit",
@@ -235,6 +236,12 @@
   {
    "fieldname": "section_break_29",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "estimate_sheet",
+   "fieldtype": "Link",
+   "label": "Estimate Sheet",
+   "options": "Estimate Sheet"
   }
  ],
  "image_field": "drawing_image",
@@ -434,7 +441,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2023-02-27 19:30:54.544805",
+ "modified": "2023-06-24 13:42:00.251333",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",
