@@ -314,14 +314,22 @@ def changed_pro(doc,method):
 
 @frappe.whitelist()
 def fetch_all_item_project(s_doc=None,old_pro=None):
+	frappe.db.sql("""update  `tabItem` set item_group="Sample"    where item_group="Template" and variant_of is not null   """)
+	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
+	frappe.db.commit()
+
 
 	#if doc.get("__islocal"):
 	#	return
 	if s_doc:
 		pro=frappe.get_doc("Project",s_doc)
+
 		all_item=[]
 		items=frappe.db.sql("""select custom_title,item_group,item_code,net_stock_value,name,variant_of,has_variants,stock_uom   from `tabItem` where project="{}"  """.format(s_doc),as_dict=1)
+
 		if len(items)!=0:
+			
 			frappe.logger("my").debug(f"pppminea {items}")
 			pro.set('project_attribute',[])
 			pro.set('project_item',[])
@@ -329,6 +337,29 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 			pro.set('item_ready',[])
 			pro.set('item_customises',[])
 			for i in  items:
+				item_split=i['name'].split("-")
+				if "RTW" in item_split:
+					item_docs=frappe.get_doc("Item",i['name'])
+					if item_docs.item_group!="Ready Stock":
+						item_docs.db_set("item_group","Ready Stock", update_modified=False)
+						frappe.db.commit()
+						
+				if "SMPL" in item_split:
+					item_docs=frappe.get_doc("Item",i['name'])
+					if item_docs.item_group!="Sample":
+						item_docs.db_set("item_group","Sample", update_modified=False)
+						frappe.db.commit()
+
+				
+				if "CTM" in item_split:
+					item_docs=frappe.get_doc("Item",i['name'])
+					if item_docs.item_group!="Customise":
+						item_docs.db_set("item_group","Customise", update_modified=False)
+						frappe.db.commit()
+
+
+
+
 				wo_list=[]
 				ip_list=[]
 				bom_list=[]
@@ -584,6 +615,11 @@ def create_variant_add_silvit(doc,method):
 
 				print(item.as_json(),422)
 				print(b,423)
+				if b and "Item Group" in b:
+					if b[-1]!="Item Group":
+						b.remove("Item Group")
+						b.append("Item Group")
+
 				for qw in b:
 					row=item.append('attributes', {})
 					row.attribute=qw

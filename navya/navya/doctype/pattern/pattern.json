@@ -253,6 +253,7 @@
   },
   {
    "allow_on_submit": 1,
+   "fetch_from": "item_code.project",
    "fieldname": "project",
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
@@ -447,7 +448,7 @@
   }
  ],
  "max_attachments": 20,
- "modified": "2023-06-17 15:41:12.360252",
+ "modified": "2023-06-26 10:46:55.057537",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

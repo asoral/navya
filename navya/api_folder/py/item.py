@@ -192,6 +192,8 @@ def stock_value_update(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def make_price_doc_save(doc,method):
+	if doc.get("__islocal"):
+		return
 	if frappe.db.exists("Item",doc.name):
 		return
 	

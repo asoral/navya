@@ -99,7 +99,7 @@ def make_pattren_from_variant(doc,method):
 
 					if temp_prt[0]['pattern_image']!=None:
 
-						
+
 						make_pattern= frappe.get_doc({
 							'doctype': 'Pattern',
 							'item_code':doc.item_code,
@@ -114,6 +114,13 @@ def make_pattren_from_variant(doc,method):
 						siz=get_doc.sizes
 						ptr=get_doc.patterns
 						patten_size_match=[]
+
+						#project
+						if doc.project:
+							make_pattern.set('project',doc.project)
+
+								
+
 
 						if len(ptr)!=0:
 							for p in ptr:
@@ -677,3 +684,11 @@ def  fetch_qty_pattern(ptt=None,item=None):
 				if get_qty[0]['fabric_1']!=None:
 					return float(get_qty[0]['fabric_1'])
 
+
+@frappe.whitelist()
+def fetch_project_ptt(doc,method):
+	if doc.get("__islocal"):
+		return
+	if doc.item_code and not doc.project:
+		docs=frappe.get_doc("Item",doc.item_code)
+		doc.set("project",docs.project)

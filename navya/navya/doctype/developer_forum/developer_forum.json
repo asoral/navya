@@ -12,7 +12,6 @@
   "priority",
   "naming_series",
   "posting_date",
-  "project",
   "estimate_time",
   "is_approved",
   "column_break_4",
@@ -21,10 +20,12 @@
   "assigned_to",
   "developer_name",
   "issue_status",
+  "issue_description_tab",
   "issue__description_section",
   "issue_clip",
   "issue",
   "text_images",
+  "developer_description_tab",
   "developer_response_section",
   "html_17",
   "developer_status",
@@ -45,7 +46,22 @@
   "taken_by",
   "confirm_by_user",
   "confirm_by_date",
-  "any_note"
+  "any_note",
+  "document_links_tab",
+  "section_break_5v91y",
+  "project",
+  "stock_entry",
+  "bom",
+  "pattern",
+  "sales_order",
+  "item",
+  "column_break_mcg6u",
+  "work_order",
+  "job_card",
+  "sales_invoice",
+  "document_record",
+  "estimate_sheet",
+  "delivery_note"
  ],
  "fields": [
   {
@@ -111,20 +127,22 @@
   },
   {
    "fieldname": "issue__description_section",
-   "fieldtype": "Section Break",
-   "label": "Issue  Description"
+   "fieldtype": "Section Break"
   },
   {
+   "bold": 1,
    "fieldname": "issue_clip",
    "fieldtype": "Attach",
    "label": "Issue Clip"
   },
   {
+   "bold": 1,
    "fieldname": "issue",
    "fieldtype": "Small Text",
    "label": "Short Note"
   },
   {
+   "bold": 1,
    "fieldname": "text_images",
    "fieldtype": "Text Editor",
    "label": "Issue explanation"
@@ -215,7 +233,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Issue type",
-   "options": "Nothing\nBug\nNew development\nNotification\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import\nCustom Field\nDashboard\nfunctional\nStock\nReview\ninstallation frappe\nWebsite\nAPI\nImplementation",
+   "options": "Nothing\nBug\nNew development\nNotification\nTechnical\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import\nCustom Field\nDashboard\nfunctional\nStock\nReview\ninstallation frappe\nWebsite\nAPI\nImplementation",
    "reqd": 1
   },
   {
@@ -269,15 +287,107 @@
    "options": "User"
   },
   {
+   "bold": 1,
    "fieldname": "project",
    "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Project",
    "options": "Project"
+  },
+  {
+   "fieldname": "document_links_tab",
+   "fieldtype": "Tab Break",
+   "label": "Document Links"
+  },
+  {
+   "fieldname": "section_break_5v91y",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stock Entry",
+   "options": "Stock Entry"
+  },
+  {
+   "fieldname": "bom",
+   "fieldtype": "Link",
+   "label": "BOM",
+   "options": "BOM"
+  },
+  {
+   "fieldname": "pattern",
+   "fieldtype": "Link",
+   "label": "Pattern",
+   "options": "Pattern"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "column_break_mcg6u",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "work_order",
+   "fieldtype": "Link",
+   "label": "Work Order",
+   "options": "Work Order"
+  },
+  {
+   "fieldname": "job_card",
+   "fieldtype": "Link",
+   "label": "Job Card",
+   "options": "Job Card"
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "label": "Sales Invoice",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "document_record",
+   "fieldtype": "Link",
+   "label": "Document Record",
+   "options": "Document Record"
+  },
+  {
+   "fieldname": "estimate_sheet",
+   "fieldtype": "Link",
+   "label": "Estimate Sheet",
+   "options": "Estimate Sheet"
+  },
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Link",
+   "label": "Delivery Note",
+   "options": "Delivery Note"
+  },
+  {
+   "fieldname": "issue_description_tab",
+   "fieldtype": "Tab Break",
+   "label": "Issue description"
+  },
+  {
+   "fieldname": "developer_description_tab",
+   "fieldtype": "Tab Break",
+   "label": "Developer description"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-06-06 13:00:56.284526",
+ "modified": "2023-06-29 09:31:22.059416",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

@@ -3,6 +3,8 @@ from frappe.model.mapper import get_mapped_doc
 import json
 from frappe import _, throw
 from erpnext.controllers.item_variant import  create_multiple_variants
+from erpnext.accounts.utils import get_balance_on
+from frappe import utils
 from  erpnext.selling.doctype.sales_order.sales_order import  make_work_orders
 from frappe.utils import getdate, add_days, add_years, cstr
 import re
@@ -150,11 +152,31 @@ def make_work_orders(items, sales_order, company, project=None):
 	item_list=[]
 	#calculate advance
 	so=frappe.get_doc("Sales Order",sales_order)
+	get_so_party=so.customer
+	skip_wo_validate=[]
+	get_party_Balance=get_balance_on(party_type="Customer",party=get_so_party)
+	if get_party_Balance<0 and so.per_billed <38:
+		bparty=abs(get_party_Balance)
+		grand_total_party=[0]
+		so_list=frappe.db.sql(""" select name  from `tabSales Order` where docstatus=1  and customer='{}' and per_billed<40  """.format(get_so_party),as_dict=1)
+		if len(so_list)!=0:
+			for so1 in so_list:
+				getso=frappe.get_doc("Sales Order",so1['name'])
+				gt_so=int(getso.grand_total)*40
+				per_so=int(gt_so/100)
+				grand_total_party.append(per_so)
+				
+		if bparty >=sum(grand_total_party):
+			skip_wo_validate.append("23")
+
+
+	
 	advance=int(so.advance_paid)
 	gt=int(so.grand_total)*40
 	gt_percent=int(gt/100)
-	if advance<gt_percent:
-		frappe.throw("Advance is less then 40%")
+	if not skip_wo_validate:
+		if advance<gt_percent and so.per_billed <40:
+			frappe.throw("Advance is less then 40%")
 
 	doc_dict={'doctype':"Custom Logs"}
 	doc_dict['user']=frappe.session.user

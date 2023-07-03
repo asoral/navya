@@ -148,7 +148,7 @@ doc_events = {
                     #"validate":"navya.utils.utils.drawing_custom_attribute"
         },
         "Sales Order":{
-            "after_insert":["navya.api_folder.py.new_test_2.sample_items_not_delivery","navya.api_folder.py.item.finding_warehouse_si_before_insert_so","navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
+            "after_insert":["navya.api_folder.py.sales.warehouse_set_delivery_type_so","navya.api_folder.py.new_test_2.sample_items_not_delivery","navya.api_folder.py.item.finding_warehouse_si_before_insert_so","navya.utils.api.make_task_alteration","navya.utils.custom.so_link_pattern"],
             "on_submit":["navya.api_folder.py.stock.history_sizes","navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "before_submit":["navya.api_folder.py.sales.advance_calculate"],
             "on_update_after_submit":["navya.api_folder.py.sales.price_not_changed","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
@@ -175,9 +175,9 @@ doc_events = {
             },
         "Work Order":{
                 #"autoname":['navya.api_folder.py.work_order.auto_name_wo'],
-                "before_save":["navya.api_folder.py.stock.set_target_warehouse_wo"],
+                #"before_save":["navya.api_folder.py.stock.set_target_warehouse_wo"],
                 "before_insert":"navya.utils.utils.fetch_custom_attributes",
-		        "after_insert":["navya.api_folder.py.work_order.fetch_warehouse_wo","navya.api_folder.py.work_order.wrong_bom","navya.api_folder.py.api.date_sub_work_order"],
+		        "after_insert":["navya.api_folder.py.sales.work_order_warehouse_set","navya.api_folder.py.work_order.fetch_warehouse_wo","navya.api_folder.py.work_order.wrong_bom","navya.api_folder.py.api.date_sub_work_order"],
                 "before_submit":["navya.api_folder.py.work_order.fetch_warehouse_wo"],
             },
 
@@ -216,8 +216,8 @@ doc_events = {
                 },
             "Item":{
                 "after_insert":["navya.api_folder.py.project.enabled_items_kit","navya.api_folder.py.item.make_price_doc","navya.api_folder.py.item.remove_duplicate","navya.api_folder.py.project.enabled_items","navya.utils.api.make_pattren_from_variant","navya.utils.api.project_fetch_item","navya.utils.custom.bom_copy"],
-                  "validate":["navya.api_folder.py.barcode.create_barcode_pylib_hook",'navya.api_folder.py.barcode.barcode_generator_set','navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
-                  "on_update":["navya.api_folder.py.stock.update_item_group"],
+                 "before_save":["navya.utils.api.fetch_project_ptt",'navya.api_folder.py.barcode.barcode_generator_set','navya.api_folder.py.item.custom_title_fields','navya.api_folder.py.item.make_price_doc_save'],
+                  "on_update":["navya.api_folder.py.stock.update_item_group","navya.api_folder.py.barcode.create_barcode_pylib_hook"],
 
                 },
             "Purchase Order":{
@@ -305,7 +305,7 @@ doc_events = {
 
                 },
                 "Delivery Note":{
-                   #"after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
+                   "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
                     "validate":["navya.api_folder.py.sales.dn_warehouse_validate","navya.api_folder.py.stock.set_delivery_type"],
 		},
         "Item Tag":{

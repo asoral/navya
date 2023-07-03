@@ -197,12 +197,24 @@ def make_template_item(doc,method):
 					"is_sub_contracted_item":1,
 					"automate":1,
 				})
+
+				all_names=[]
 				for  item_attribute in  doc.project_item_attribute:
+					all_names.append(item_attribute.attribute)
+					
+				if all_names and "Item Group" in all_names:
+					if all_names[-1]!="Item Group":
+						all_names.remove("Item Group")
+						all_names.append("Item Group")
+
+
+				print(all_names,'all_names')
+				for  item_attribute in  all_names:
 					#if item_attribute.attribute_values!=None:
 					row=item.append('attributes', {})
-					frappe.logger().debug(f"hyyyyyyyyyy {item_attribute.attribute}")
-					row.attribute=item_attribute.attribute
-					row.project_name=doc.name
+					frappe.logger().debug(f"hyyyyyyyyyy {item_attribute}")
+					row.attribute=item_attribute
+					#row.project_name=doc.name
 				item.insert()
 				#template_dict.append({"item_code":item.name,"qty":1,"uom":"Nos","rate":1})
 				multiple_variant={}

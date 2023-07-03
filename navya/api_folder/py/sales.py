@@ -140,15 +140,46 @@ def dn_warehouse_validate(doc,method):
 						
 				if sodoc.delivery_type=="Will come for trial":
 					if sodoc.delivery_location in ['Sainik Farm','From Sainik Farm']:
-						if i.warehouse!="New added rack  - NAVYA":
-							frappe.throw("Warehouse should be New added rack  - NAVYA")
+						if i.warehouse!="Navya Finish Product RACK-4 - NAVYA":
+							frappe.throw("Warehouse should be Navya Finish Product RACK-4 - NAVYA")
 							
 					if sodoc.delivery_location in ['Santushti','From Santushti']:
 						if i.warehouse!="Srack4 - NAVYA":
 							frappe.throw("Warehouse should be  Srack4 - NAVYA")
 				
 
+
+@frappe.whitelist()
+def warehouse_set_delivery_type_so(doc,method):
+	for i in doc.items:
+		if doc.delivery_type=="Courier":
+			i.db_set("warehouse","Courier Station - NAVYA", update_modified=False)
+			
+			
+		if doc.delivery_type=="Will come for trial":
+			if doc.delivery_location in ['Sainik Farm','From Sainik Farm']:
+				i.db_set("warehouse","Navya Finish Product RACK-4 - NAVYA", update_modified=False)
 				
-					
+			if doc.delivery_location in ['Santushti','From Santushti']:
+				i.db_set("warehouse","Srack4 - NAVYA", update_modified=False)
+			
+							
 
-
+@frappe.whitelist(allow_guest=True)
+def work_order_warehouse_set(doc,method):
+	if doc.sales_order:
+		sodoc=frappe.get_doc("Sales Order",doc.sales_order)
+		if sodoc.delivery_type=="Courier":
+			doc.set("fg_warehouse","Courier Station - NAVYA")
+			doc.set("scrap_warehouse","Courier Station - NAVYA")
+			
+		if sodoc.delivery_type=="Will come for trial":
+			if sodoc.delivery_location in ['Sainik Farm','From Sainik Farm']:
+				doc.set("fg_warehouse","Navya Finish Product RACK-4 - NAVYA")
+				doc.set("scrap_warehouse","Navya Finish Product RACK-4 - NAVYA")
+				
+			if sodoc.delivery_location in ['Santushti','From Santushti']:
+				doc.set("fg_warehouse","Srack4 - NAVYA")
+				doc.set("scrap_warehouse","Srack4 - NAVYA")
+				
+				

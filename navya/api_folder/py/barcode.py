@@ -144,21 +144,22 @@ def barcode_generator_set(doc,method):
         print(dlist)
         print(clist)
         print(c_final,'c_final')
-        if not  doc.item_bcode_no and len(c_final)>4:
+        if doc.item_bcode_no:
+            exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(doc.item_bcode_no),as_dict=1)
+            if len(exists_b)==0 and len(doc.item_bcode_no)>3:
+                row=doc.append("barcodes",{})
+                row.barcode=c_final
+                return
+            
+            
+        if not doc.item_bcode_no and len(c_final)>4:
             doc.set("item_bcode_no",c_final)
             exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(c_final),as_dict=1)
             if len(exists_b)==0:
                 row=doc.append("barcodes",{})
                 row.barcode=c_final
-
-            #return
+                return
                 
-        if doc.item_bcode_no:
-            exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(c_final),as_dict=1)
-            if len(exists_b)==0:
-                row=doc.append("barcodes",{})
-                row.barcode=c_final
-            #return
         
         
             
@@ -271,6 +272,9 @@ def create_barcode_pylib(item=None):
 
 frappe.whitelist()
 def create_barcode_pylib_hook(doc,method):
+    if doc.get("__islocal"):
+         return
+
     b_code_list=[]
     if not doc.name:
          return
