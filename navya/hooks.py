@@ -301,6 +301,7 @@ doc_events = {
                 },
                 "Stock Entry":{
                        # "on_submit":["navya.api_folder.py.stock.wait_wsubmit"],
+                       "after_insert":["navya.api_folder.py.project.set_subconract_po"],
                        "before_save":["navya.api_folder.py.stock.set_target_warehouse","navya.api_folder.py.stock.se_transer_check"],
 
                 },

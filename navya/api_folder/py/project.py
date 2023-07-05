@@ -199,7 +199,7 @@ def make_template_item_on_save(doc_name=None,doc_flag=None,sil=None,att=None,tb_
 
 
 
-#make kit form  project
+#make kit form  projects
 @frappe.whitelist()
 def make_kit(name=None):
 	import random
@@ -689,6 +689,8 @@ def enabled_items(doc,method):
 		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
 		if parent_doc.project:
 			d['project']=parent_doc.project
+		
+		d['item_code']=doc.item_name
 		n=frappe.get_doc(d)
 		old=kits+"-k"
 		e=frappe.db.sql("""select name from `tabItem` where  parent_item="{}"   """.format(kits),as_dict=1)
@@ -807,6 +809,7 @@ def enabled_items_kit(doc,method):
 		if doc.item_code and doc.variant_of:
 			kit_items=doc.item_code
 			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+			d['item_name']=doc.item_name
 			n=frappe.get_doc(d)
 			old=kit_items+"-k"
 			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(kit_items),as_dict=1)
@@ -1167,3 +1170,10 @@ def make_scrap_item_bom(doc,method):
 		doc.reload()
 		
 
+
+
+@frappe.whitelist()
+def set_subconract_po(doc,method):
+	if doc.subcontracting_order:
+		sub=frappe.get_doc("Subcontracting Order",doc.subcontracting_order)
+		doc.set("purchase_order",sub.purchase_order)

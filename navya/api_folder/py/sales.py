@@ -129,7 +129,7 @@ def update_customer_attribute(doc,method):
 @frappe.whitelist(allow_guest=True)
 def dn_warehouse_validate(doc,method):
 	so=[]
-	if doc.items:
+	if doc.items and doc.skip_validate==0:
 		for i in doc.items:
 			if i.against_sales_order:
 				sodoc=frappe.get_doc("Sales Order",i.against_sales_order)
