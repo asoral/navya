@@ -23,12 +23,17 @@
    "fieldname": "supplier",
    "fieldtype": "Link",
    "label": "Supplier"
+  },
+  {
+   "fieldname": "posting",
+   "fieldtype": "Date",
+   "label": "Posting"
   }
  ],
  "list_title": "",
  "login_required": 1,
  "max_attachment_size": 1000,
- "modified": "2023-07-01 16:41:29.862865",
+ "modified": "2023-07-04 12:36:20.686332",
  "modified_by": "pawasthy11@gmail.com",
  "module": "Navya",
  "name": "file-share",
@@ -36,21 +41,20 @@
  "payment_button_label": "Buy Now",
  "published": 1,
  "route": "file-share",
- "show_attachments": 0,
+ "show_attachments": 1,
  "show_list": 1,
  "show_sidebar": 0,
  "title": "Purchase Order Files",
  "web_form_fields": [
   {
    "allow_read_on_all_link_options": 0,
-   "depends_on": "eval:doc.issued_to_source==\"Supplier\"",
-   "fieldname": "supplier",
+   "fieldname": "purchase_order",
    "fieldtype": "Link",
    "hidden": 0,
-   "label": "Supplier",
+   "label": "Purchase Order",
    "max_length": 0,
    "max_value": 0,
-   "options": "Supplier",
+   "options": "Purchase Order",
    "read_only": 0,
    "reqd": 0,
    "show_in_filter": 0

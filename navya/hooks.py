@@ -133,7 +133,7 @@ doc_events = {
 
             },
 	    "Sales Invoice": {
-                #"after_insert":["navya.api_folder.py.new_test_2.sample_items_not_delivery"],
+                "after_insert":["navya.api_folder.py.new_test_2.sample_items_not_delivery"],
         
 	},
 	"Project": {
