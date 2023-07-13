@@ -1,0 +1,1 @@
+The sales order will be delivered approximately in 3 to 4 days.

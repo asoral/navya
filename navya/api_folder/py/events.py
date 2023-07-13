@@ -596,6 +596,8 @@ def calculate_qty_se(doc,method):
 
 @frappe.whitelist()
 def calculate_warehouse(qty_sent=None,item=None):
+	if not qty_sent and not item:
+		return
 	qty_sent=int(qty_sent)
 	if qty_sent==0:
 		frappe.throw("Qty Sent Should not be Zero")
@@ -756,3 +758,17 @@ def update_all_things_events(doc,method):
 
 
 
+@frappe.whitelist()
+def create_warehouse_ev(warehouse=None,doc=None):
+	if not warehouse and not doc:
+		return
+	
+	
+	doc=frappe.get_doc("Events",doc)
+	d={"doctype":"Warehouse","warehouse_name":warehouse}
+	if not doc.events_warehouse:
+		if not frappe.db.exists("Warehouse",doc.event_name):
+			dw=frappe.get_doc(d)
+			dw.insert(ignore_permissions=True)
+			doc.set("events_warehouse",dw.name)
+			doc.save(ignore_permissions=True)

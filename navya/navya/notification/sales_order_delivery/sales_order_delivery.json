@@ -1,0 +1,31 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "",
+ "creation": "2023-07-10 11:47:13.311629",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Sales Order",
+ "enabled": 1,
+ "event": "New",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "The sales order will be delivered approximately in 3 to 4 days.",
+ "modified": "2023-07-10 11:47:13.311629",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Sales Order Delivery",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Manufacturing User"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "sender": "Navya Design",
+ "sender_email": "design@navyacustom.com",
+ "subject": "The sales order will be delivered approximately in 3 to 4 days."
+}

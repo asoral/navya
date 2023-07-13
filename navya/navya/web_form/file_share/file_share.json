@@ -18,22 +18,11 @@
  "doctype": "Web Form",
  "idx": 0,
  "is_standard": 1,
- "list_columns": [
-  {
-   "fieldname": "supplier",
-   "fieldtype": "Link",
-   "label": "Supplier"
-  },
-  {
-   "fieldname": "posting",
-   "fieldtype": "Date",
-   "label": "Posting"
-  }
- ],
+ "list_columns": [],
  "list_title": "",
  "login_required": 1,
  "max_attachment_size": 1000,
- "modified": "2023-07-04 12:36:20.686332",
+ "modified": "2023-07-12 12:50:56.109312",
  "modified_by": "pawasthy11@gmail.com",
  "module": "Navya",
  "name": "file-share",
@@ -46,6 +35,30 @@
  "show_sidebar": 0,
  "title": "Purchase Order Files",
  "web_form_fields": [
+  {
+   "allow_read_on_all_link_options": 0,
+   "fieldname": "f_name",
+   "fieldtype": "Data",
+   "hidden": 0,
+   "label": "Fabric Item Name",
+   "max_length": 0,
+   "max_value": 0,
+   "read_only": 0,
+   "reqd": 0,
+   "show_in_filter": 0
+  },
+  {
+   "allow_read_on_all_link_options": 0,
+   "fieldname": "item_m",
+   "fieldtype": "Data",
+   "hidden": 0,
+   "label": "Item manufacture Name",
+   "max_length": 0,
+   "max_value": 0,
+   "read_only": 0,
+   "reqd": 0,
+   "show_in_filter": 0
+  },
   {
    "allow_read_on_all_link_options": 0,
    "fieldname": "purchase_order",

@@ -134,17 +134,17 @@ def dn_warehouse_validate(doc,method):
 			if i.against_sales_order:
 				sodoc=frappe.get_doc("Sales Order",i.against_sales_order)
 				if sodoc.delivery_type=="Courier":
-					if i.warehouse!="Courier Station - NAVYA":
+					if i.warehouse not in ["Courier Station - NAVYA"]:
 						frappe.throw("Warehouse should be Courier Station - NAVYA")
 						
 						
 				if sodoc.delivery_type=="Will come for trial":
 					if sodoc.delivery_location in ['Sainik Farm','From Sainik Farm']:
-						if i.warehouse!="Navya Finish Product RACK-4 - NAVYA":
+						if i.warehouse not in ["Navya Finish Product RACK-4 - NAVYA"]:
 							frappe.throw("Warehouse should be Navya Finish Product RACK-4 - NAVYA")
 							
 					if sodoc.delivery_location in ['Santushti','From Santushti']:
-						if i.warehouse!="Srack4 - NAVYA":
+						if i.warehouse not in ["Srack4 - NAVYA","Srack 4 Shelf - NAVYA"]:
 							frappe.throw("Warehouse should be  Srack4 - NAVYA")
 				
 

@@ -9,6 +9,7 @@
  "engine": "InnoDB",
  "field_order": [
   "event_name",
+  "events_warehouse",
   "date_of_posting",
   "submit_date",
   "training_program",
@@ -349,13 +350,19 @@
    "fieldtype": "Date",
    "label": "Submit Date",
    "read_only": 1
+  },
+  {
+   "fieldname": "events_warehouse",
+   "fieldtype": "Data",
+   "ignore_user_permissions": 1,
+   "label": "Events Warehouse"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-05-02 15:29:10.774947",
+ "modified": "2023-07-07 19:29:02.381302",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",

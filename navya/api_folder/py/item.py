@@ -368,9 +368,9 @@ def check_item_disabled(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def pattern_not_required(doc,method):
-	if doc.item:
+	if doc.item and not doc.get("__islocal"):
 		items=frappe.get_doc("Item",doc.item)
-		if items.has_variants==0 and not items.variant_of:
+		if items.has_variants==0 and not items.variant_of and items.item_group=="M kit":
 			doc.db_set("pattern_not_required",1, update_modified=False)
 
 

@@ -58,11 +58,35 @@ def fabric_qty(doc,method):
 
 @frappe.whitelist()
 def pattern_required_bom(doc,method):
-	if doc.pattern_not_required==0:
+
+	if not doc.get("__islocal") and doc.pattern_not_required==0:
+		if doc.default_pattern:
+			ptt=doc.default_pattern.strip()
+			if not ptt:
+				frappe.throw("Pattern is Required")
+
 		if not doc.default_pattern:
 			frappe.throw("Pattern is Required")
-			
-			
+
+
+
+@frappe.whitelist()
+def pattern_required_stage(doc,method):
+	if not doc.get("__islocal") and doc.pattern_not_required==0:
+		old_docs=doc.get_doc_before_save()
+		if old_docs.workflow_state=="Authorised":
+			if doc.default_pattern:
+				ptt=doc.default_pattern.strip()
+				if not ptt:
+					frappe.throw("Pattern is Required")
+
+			if not doc.default_pattern:
+				frappe.throw("Pattern is Required")
+
+
+
+
+
 @frappe.whitelist()
 def set_pattern_links(doc,method):
 	if doc.default_pattern:

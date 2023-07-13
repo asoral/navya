@@ -504,11 +504,12 @@ def pe_from_events(source_name, target_doc=None):
 
 @frappe.whitelist()
 def stock_from_events(source_name, target_doc=None):
-        target_doc = get_mapped_doc("Events", source_name,
+	target_doc = get_mapped_doc("Events", source_name,
                 {"Events": {
                         "doctype": "Stock Entry",
                                 "field_map": {
-                                        "event_name": "event_name"
+                                        "event_name": "event_name",
+										"events_warehouse":"to_warehouse"
    					}                                     
 
                          },
@@ -536,7 +537,8 @@ def stock_from_events(source_name, target_doc=None):
 
 
         }}, target_doc)
-        return target_doc
+	
+	return target_doc
 
 
 #Events table images on image view

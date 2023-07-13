@@ -2,7 +2,7 @@ frappe.ui.form.on('BOM', {
 	refresh: function(frm) {
 		frm.set_query("default_pattern", function(doc) {
 			return {
-				filters:  { 'docstatus':1 }
+				filters:  { 'docstatus':1,"item_code":cur_frm.doc.item,"sheet_no":4 }
 			};
 		});
 		frm.set_query("drawing", function(doc) {
@@ -108,25 +108,24 @@ frappe.ui.form.on("BOM",{
 			}
 	});
     });
-	
-	//---------sheet no 2
+
+
+
+
+
+//---------sheet no 4
 	frappe.ui.form.on("BOM", "item", function(frm,cdt,cdn) {
-				pattern_sheet_no_two(frm)
+				pattern_sheet_no_4(frm)
 
     });
-
-	frappe.ui.form.on("BOM", "refresh", function(frm,cdt,cdn) {
-                                pattern_sheet_no_two(frm)
-
-    });
-
-
 	
-function pattern_sheet_no_two(frm){
+	
+function pattern_sheet_no_4(frm){
 		cur_frm.fields_dict['default_pattern'].get_query = function(doc) {
 		return {
-			query:"navya.navya.custom_script.bom.bom.pattern_query_bom",
 			filters: {
+				"sheet_no":4,
+				"docstatus":1,
 				"item_code":cur_frm.doc.item
 			}
 		}
@@ -134,8 +133,13 @@ function pattern_sheet_no_two(frm){
 			
 	
 	}
-	//-------------------
 	
 
 
 
+frappe.ui.form.on("BOM", "onlaod", function(frm,cdt,cdn) {
+				if(cur_frm.doc.item){
+					pattern_sheet_no_4(frm)
+				}
+
+    });
