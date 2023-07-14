@@ -1,0 +1,61 @@
+{
+ "add_total_row": 1,
+ "columns": [],
+ "creation": "2023-07-13 13:21:34.614350",
+ "disable_prepared_report": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": "N A V Y A",
+ "modified": "2023-07-13 13:53:20.336886",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Mine Report",
+ "owner": "pawasthy11@gmail.com",
+ "prepared_report": 0,
+ "query": "\nselect\n        ts.employee_name as \"Employee::Employee::300\",\n        ts.start_date as \"Date:Date::120\",\n        ts.name as \"Timesheet:Link/Timesheet:200\",\n        ts.developer_forum as \"Task ID:Link/Developer Forum:200\",\n        ts.subject_developer \"Task Name::400\",\n      ts.total_hours as \" Total Hours:hours::100\"\n     \n     \n     \nfrom \n    `tabTimesheet` as ts\n\nwhere\n\t\n\tts.employee=\"HR-EMP-00031\" and \n\tMONTH(start_date) = MONTH(CURDATE() - INTERVAL 1 MONTH)\n\tand ts.docstatus=1\n",
+ "ref_doctype": "Timesheet",
+ "report_name": "Mine Report",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "Manufacturing User"
+  },
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Projects User"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Employee"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "Projects Manager"
+  },
+  {
+   "role": "Developer"
+  },
+  {
+   "role": "Manufacturing Manager"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Purchase Manager"
+  },
+  {
+   "role": "Employee Self Service"
+  }
+ ]
+}

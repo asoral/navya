@@ -55,7 +55,7 @@ def get_data(filters):
 	data = []
 	
 	emps_list=[]
-	remove_emp=['HR-WRK-00025','HR-WRK-00040','HR-WRK-00053','HR-EMP-00002','HR-EMP-00031','HR-EMP-00030','HR-EMP-00033']
+	remove_emp=['HR-WRK-00035','HR-WRK-00003','HR-EMP-00034','HR-EMP-00001','HR-WRK-00025','HR-WRK-00040','HR-WRK-00053','HR-EMP-00002','HR-EMP-00031','HR-EMP-00030','HR-EMP-00033']
 	emp=frappe.db.get_list('Employee', pluck='name')
 	emp_sql=frappe.db.sql("""select name from `tabEmployee` where status="Active"  """,as_dict=1)
 	for emp1 in emp_sql:
