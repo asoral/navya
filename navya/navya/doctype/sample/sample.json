@@ -17,6 +17,7 @@
   "is_customer_provided",
   "customer",
   "supplier",
+  "project",
   "customer_order_number",
   "category",
   "file",
@@ -28,7 +29,6 @@
   "column_break_11",
   "revision_no",
   "sheet_no",
-  "project",
   "project_name",
   "task",
   "item_details",
@@ -270,8 +270,9 @@
   },
   {
    "fieldname": "project",
-   "fieldtype": "Data",
-   "label": "Project"
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
   }
  ],
  "image_field": "sample_image",
@@ -281,12 +282,17 @@
  "links": [
   {
    "group": "Activity",
-   "link_doctype": "Transmittal",
+   "link_doctype": "Sales Order",
    "link_fieldname": "sample"
   },
   {
    "group": "Activity",
    "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
    "link_fieldname": "sample"
   },
   {
@@ -311,7 +317,52 @@
   },
   {
    "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
    "link_fieldname": "sample"
   },
   {
@@ -331,6 +382,16 @@
   },
   {
    "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Transmittal",
    "link_fieldname": "sample"
   },
@@ -346,7 +407,27 @@
   },
   {
    "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Asset Maintenance",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
    "link_fieldname": "sample"
   },
   {
@@ -361,12 +442,32 @@
   },
   {
    "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Sales Order",
    "link_fieldname": "sample"
   },
   {
    "group": "Activity",
    "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
    "link_fieldname": "sample"
   },
   {
@@ -416,6 +517,86 @@
   },
   {
    "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Transmittal",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
+   "link_doctype": "Sales Order",
+   "link_fieldname": "sample"
+  },
+  {
+   "group": "Activity",
    "link_doctype": "Sales Order",
    "link_fieldname": "sample"
   },
@@ -437,16 +618,6 @@
   {
    "group": "Activity",
    "link_doctype": "Sales Order",
-   "link_fieldname": "sample"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
-   "link_fieldname": "sample"
-  },
-  {
-   "group": "Activity",
-   "link_doctype": "Transmittal",
    "link_fieldname": "sample"
   },
   {
@@ -621,10 +792,11 @@
   }
  ],
  "max_attachments": 7,
- "modified": "2022-02-14 16:26:30.712851",
+ "modified": "2023-07-19 12:29:17.055565",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",
+ "naming_rule": "By \"Naming Series\" field",
  "nsm_parent_field": "parent_sample",
  "owner": "Administrator",
  "permissions": [
@@ -643,6 +815,7 @@
  ],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "title_field": "sample_name",
  "track_changes": 1
 }

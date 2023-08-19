@@ -11,8 +11,8 @@
  "event": "Save",
  "idx": 0,
  "is_standard": 1,
- "message": "<h3>Please update your account balance in Petty Cash Account</h3>\n\n<h4>Details</h4>\n\n<ul>\n<li>Company: {{Navya }}\n<li>Purchase Order Amount : {{ doc.order_amount}}\n<li>Petty cash account amount: {{ doc.petty_amount }}\n</ul>",
- "modified": "2021-12-18 17:50:09.191090",
+ "message": "Please update your account balance in Petty Account Navya...",
+ "modified": "2023-08-10 14:35:11.848904",
  "modified_by": "pawasthy11@gmail.com",
  "module": "Navya",
  "name": "Petty cash Balance",
@@ -20,7 +20,7 @@
  "recipients": [
   {
    "receiver_by_document_field": "owner",
-   "receiver_by_role": "Managing Director"
+   "receiver_by_role": "Patty Cash"
   }
  ],
  "send_system_notification": 1,

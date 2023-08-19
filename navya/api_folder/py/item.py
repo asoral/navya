@@ -28,7 +28,7 @@ def set_project_att(doc,method):
 @frappe.whitelist(allow_guest=True)
 def set_price_tag(item_code=None):
 	if item_code!=None:
-		rate=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and item_code="{}" ORDER BY creation DESC limit 1""".format(item_code),as_dict=1)
+		rate=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and item_code="{}" ORDER BY modified DESC   """.format(item_code),as_dict=1)
 		if len(rate)!=0:
 			return  rate[0]['price_list_rate']
 		else:
@@ -302,12 +302,14 @@ def custom_title_fields(doc,method):
 			size=size[0]['attribute_value']
 			data="Stock:{},Size:{}".format(sum(net_stock_list) or 0,size)
 			doc.db_set("custom_title",data, update_modified=False)
-			doc.db_set("product_size",size, update_modified=False)
+			if frappe.db.exists("Clothing sizes",size):
+				doc.db_set("product_size",size, update_modified=False)
 			
 		if len(color_1)!=0:
 			if color_1[0]['attribute_value']!=None:
 				colors=color_1[0]['attribute_value'].strip()
-				doc.db_set("product_color",colors, update_modified=False)
+				if frappe.db.exists("Clothes Color",colors):
+					doc.db_set("product_color",colors, update_modified=False)
 
 
 
@@ -381,6 +383,7 @@ def pattern_not_required(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def serial_no_gen(doc,method):
+	return
 	item_serial=re.findall(r'\d+',doc.item_code)
 	n = str(random.random())
 	if len(item_serial)!=0:

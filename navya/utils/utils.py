@@ -106,8 +106,9 @@ def set_emp_id(doc,method):
 @frappe.whitelist()
 def fetch_custom_attributes(doc,method):
 	if doc.sales_order:
+		docso=frappe.get_doc("Sales Order",doc.sales_order)
 		so=frappe.db.sql("""select bottom_waist,sleeve_length,custom_attributes,bottom_length,tdress,plus,minus   from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
-		if len(so)!=0:
+		if len(so)!=0 and docso.otd=="Customize":
 			if so[0]['custom_attributes']!=None:
 				doc.set("custom_attributes",so[0]['custom_attributes'])
 			
@@ -135,8 +136,8 @@ def fetch_custom_attributes(doc,method):
 
 			
 		so_doc=frappe.get_doc("Sales Order",doc.sales_order)
-		doc.set('silhouette',so_doc.silhouette)
-		if len(so_doc.measurements)!=0:
+		if len(so_doc.measurements)!=0 and so_doc.otd=="Made To Measure":
+			doc.set('silhouette',so_doc.silhouette)
 			for  i in  so_doc.measurements:
 				row=doc.append("measurements_child",{})
 				row.parameter=i.parameter

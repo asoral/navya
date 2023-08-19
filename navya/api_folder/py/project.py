@@ -8,6 +8,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
+from erpnext.stock.dashboard.item_dashboard import get_data
 from navya.api_folder.py.item_variants import create_multiple_variants_custom,create_variant_custom
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
 
@@ -365,14 +366,25 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				bom_list=[]
 				wqty=frappe.db.sql("""select sum(qty) as wqty from `tabWork Order` where production_item='{}' and docstatus <2 """.format(i['item_code']),as_dict=1)
 				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'  """.format(i['item_code']),as_dict=1)
-				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
-				
+				poi=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Order Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+				pri=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Receipt Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+
 				bm=frappe.db.sql("""select name from `tabBOM` where item='{}' and docstatus=1  """.format(i['item_code']),as_dict=1)
-				
+				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
+				mqty=frappe.db.sql(""" select sum(qty) as qty  from `tabStock Entry Detail` where  docstatus=1 and item_code='{}' and parent in (select name from `tabStock Entry`  where docstatus=1 and stock_entry_type='Manufacture'  )  """.format(i['item_code']),as_dict=1)
+				nstock=get_data(item_code=i['item_code'])
+				psub=frappe.db.sql("""select sum(nop) as qty from `tabPurchase Order Item` where fg_parent='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+				prsub=frappe.db.sql("""select sum(nop) as qty from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus < 2  """.format(i['item_code']),as_dict=1)
+				ntstock=[0]
+				if nstock:
+					for ns in nstock:
+						if ns['actual_qty']>0:
+							ntstock.append(int(ns['actual_qty']))
 				if ip:
 					if ip[0]['price_list_rate']!=None:
 						ip_list.append(ip[0]['price_list_rate'])
-						
+
+
 				if bm:
 					if bm[0]['name']!=None:
 						bom_list.append('10')
@@ -420,6 +432,19 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 						if wqty:
 							row.wqty=wqty[0]['wqty']
+
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						
+							
+						
+							
+						if prsub:
+							row.prqty=prsub[0]['qty']
+						if psub:
+							row.poqty=psub[0]['qty']
 							
 							
 						if bom_list:
@@ -449,7 +474,19 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if bom_list:
 						row.bom=1
-					
+						
+						
+					if wqty:
+						row.wqty=wqty[0]['wqty']
+					if mqty:
+						row.mnqty=mqty[0]['qty']
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					if prsub:
+						row.prqty=prsub[0]['qty']
+
+					if psub:
+						row.poqty=psub[0]['qty']
 					
 				if  i['has_variants']==0 and i['item_group']=="Ready Stock":
 					frappe.logger("my").debug(f"pppminea11 ")
@@ -470,10 +507,20 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if wqty:
 						row.wqty=wqty[0]['wqty']
+
+					if mqty:
+						row.mnqty=mqty[0]['qty']
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					if psub:
+						row.poqty=psub[0]['qty']						
 						
 						
 					if bom_list:
 						row.bom=1
+
+					if prsub:
+						row.prqty=prsub[0]['qty']
 						
 					if i['custom_title']:
 						split_title=i['custom_title'].split(":")
@@ -505,10 +552,27 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 					if bom_list:
 						row.bom=1
 						
+						
+					
+					if mqty:
+						row.mnqty=mqty[0]['qty']
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+						
+							
+					if psub:
+						row.poqty=psub[0]['qty']
+					if prsub:
+						row.prqty=prsub[0]['qty']
+						
 					if i['custom_title']:
 						split_title=i['custom_title'].split(":")
 						split_1=split_title[-1]
 						row.size=split_1
+					
+					if wqty:
+						row.wqtys=wqty[0]['wqty']
+					
 
 				
 
@@ -533,6 +597,13 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 					if bom_list:
 						row.bom=1
 						
+					if poi:
+						row.po_qty=poi[0]['qty']
+						
+					if pri:
+						row.prqty=pri[0]['qty']
+					
+						
 						
 					if i['custom_title']:
 						split_title=i['custom_title'].split(":")
@@ -549,6 +620,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 
 		pro.save()
 		frappe.reload_doctype("Project")
+		frappe.msgprint("Updated Items")
 
 
 @frappe.whitelist()

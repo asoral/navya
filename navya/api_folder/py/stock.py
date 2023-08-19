@@ -74,12 +74,14 @@ def make_reverse_se(name=None):
 		return
 	doc_old=frappe.get_doc("Stock Entry",name)
 	if doc_old.reverse_entry==1:
-		frappe.throw("its made(Reverse Entry)")
+		frappe.throw("It has already been created")
 		
 	if doc_old.reverse_stock_entry_from:
 		frappe.throw("It is Reverse Entry")
 
-	d={'reverse_stock_entry_from':doc_old.name,'doctype':"Stock Entry","stock_entry_type":"Material Transfer for Manufacture"}
+	d={'reverse_stock_entry_from':doc_old.name,'doctype':"Stock Entry","stock_entry_type":"Material Transfer"}
+	d['rfse']="Stock Transfer"
+	d['rstocke']=doc_old.name
 	if doc_old.from_bom:
 		d['bom_no']=doc_old.bom_no
 		d['from_bom']=1
@@ -243,6 +245,7 @@ def stock_reconcilation_match(event=None):
 
 @frappe.whitelist()
 def bulk_serial_no_create(event=None):
+	return
 	import re
 	import random
 	if not event:
@@ -274,6 +277,7 @@ def bulk_serial_no_create(event=None):
 
 @frappe.whitelist()
 def bulk_stock_reconcilation_for_serial(project=None):
+	return
 	get_project=frappe.db.sql("""select project from `tabStock Reconciliation` where project='{}'  """.format(project),as_dict=1)
 	if len(get_project)!=0:
 		frappe.msgprint("Already hai")
@@ -316,6 +320,7 @@ def bulk_stock_reconcilation_for_serial(project=None):
 		
 @frappe.whitelist()
 def bulk_stock_reconcilation_for_serial_item(item=None):
+	return
 	print(item,'item')
 	# if not item :
 	# 	return
@@ -417,6 +422,7 @@ def make_se_with_stock(items=None,project=None):
 
 @frappe.whitelist()
 def create_serial_no_project(item=None):
+	return
 	print(item,999999999999)
 	if not item and frappe.db.exists("Item",item):
 		return
@@ -435,6 +441,7 @@ def create_serial_no_project(item=None):
 					
 @frappe.whitelist()
 def combine_tag_sr(name=None):
+	return
 	if not name:
 		return
 	d=frappe.db.sql("""  select name,item_code from `tabSerial No` where  purchase_document_no='{}'   """.format(name),as_dict=1)
@@ -456,7 +463,7 @@ def combine_tag_sr(name=None):
 
 @frappe.whitelist()
 def fetch_item_barcode(barcode=None):
-	val=frappe.db.sql(""" select parent from `tabItem Barcode` where barcode='{}'   """.format(barcode),as_dict=1)
+	val=frappe.db.sql(""" select parent from `tabItem Barcode` where barcode='{}' and parent in (select name from `tabItem` where item_group="Sample"  )   """.format(barcode),as_dict=1)
 	if val:
 		item=val[0]['parent']
 		return item
@@ -612,6 +619,7 @@ def remain_item(se=None,ev=None):
 
 @frappe.whitelist()
 def set_serial_invoice(doc,method):
+	return
 	if doc.items:
 		for i in doc.items:
 			get_srial_no=auto_fetch_serial_number(qty=int(i.qty),item_code=i.item_code,warehouse=i.warehouse)
@@ -643,7 +651,7 @@ def calculate_qty_of_item(item=None):
 
 
 @frappe.whitelist(allow_guest=True)
-def update_item_group(doc,method):
+def update_item_group():
 	frappe.db.sql("""update  `tabItem` set item_group="Sample"    where item_group="Template" and variant_of is not null   """)
 	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
 	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
@@ -727,6 +735,7 @@ def get_items(item=None):
 
 @frappe.whitelist()
 def create_serial_no_items(doc,method):
+	return
 	if doc.item_code:
 		item_serial=re.findall(r'\d+',doc.item_code)
 		n = str(random.random())
@@ -742,6 +751,7 @@ def create_serial_no_items(doc,method):
 
 @frappe.whitelist()
 def set_serial_no_enabled(doc,method):
+	return
 	if doc.item_group not in ['Raw Material'] and not doc.variant_of:
 		item=doc.item_code
 		item_serial=re.findall(r'\d+',item)

@@ -50,8 +50,8 @@ def bom_copy_template(doc,method):
 def fabric_qty(doc,method):
 	if doc.items:
 		item_doc=frappe.get_doc("Item",doc.item)
-		item_doc.db_set("fabric_composition",doc.items[0].item_code, update_modified=False)
-		item_doc.db_set("fabric_qty",doc.items[0].qty, update_modified=False)
+		#item_doc.db_set("fabric_composition",doc.items[0].item_code, update_modified=False)
+		#item_doc.db_set("fabric_qty",doc.items[0].qty, update_modified=False)
 
 
 

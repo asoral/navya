@@ -54,14 +54,7 @@ def check_source_type(doc,method):
 
 @frappe.whitelist()
 def item_required_ts(doc,method):
-	if doc.task:
-		tk=frappe.db.sql("""select name from `tabTask` where name="{}" and is_template=1 """.format(doc.task),as_dict=1)
-		if len(tk)!=0:
-			return
-
-	tk_item=frappe.db.sql("""select name from `tabTask` where name="{}" and without_item=1 or item is null  """.format(doc.task),as_dict=1)
-	if not doc.item and doc.without_source==0 and len(tk_item)==0:
-		frappe.throw("आइटम नहीं है आपके Timesheet में।")
+	pass
 
 
 
@@ -180,13 +173,13 @@ def checkovertime(employee=None,start_date=None):
 
 @frappe.whitelist()
 def only_make_template_ts(doc,method):
-	#user=frappe.db.get_value("User",{"name":frappe.session.user},"email")
-	if doc.employee=="HR-EMP-00017":
+	emps=["HR-EMP-00017"]
+	if doc.employee in emps:
 		if not doc.item:
 			frappe.throw("Item required for Timesheet")
 		if doc.item:
-			tm=frappe.db.sql("""select name from `tabItem` where name="{}"  and has_variants=1 and variant_of is null  """.format(doc.item),as_dict=1)
-			if len(tm)==0:
+			itemdoc=frappe.get_doc("Item",doc.item)
+			if itemdoc.has_variants==0:
 				frappe.throw("Choose only template Item")
 
 
@@ -764,7 +757,7 @@ def missing_time_time(doc,method):
 		frappe.throw("msg_1")
 	day_diff=abs(int(date_diff(doc.posting,from_time)))
 	msg="Sorry आप  add  नहीं कर सकते || आपका missing time 1  दिन से जायदा हो गया है || आप एक दिन के अंदर  मैं ही  add कर सकते हो ||"
-	if day_diff>1:
+	if day_diff>2:
 		frappe.throw(msg)
 		
 

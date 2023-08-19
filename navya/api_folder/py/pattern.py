@@ -36,16 +36,16 @@ def sample_not_approved(doc,method):
 @frappe.whitelist()
 def add_size_from_ppt(doc,method):
 	if doc.patterns:
-		doc.sizes=[]
 		for i in doc.patterns:
 			if i.is_approved==1:
-				fg=frappe.db.sql("""select parent from `tabPattern Size`  where parent="{}" and image_ptrn="{}"  """.format(doc.name,i.pattern_attachment),as_dict=1)
+				fg=frappe.db.sql("""select parent from `tabPattern Size`  where parent='{}' and image_ptrn='{}'  """.format(doc.name,i.pattern_attachment),as_dict=1)
 				if len(fg)==0:
 					frappe.logger("my").debug(f"pppppppppppppppppppppppp {i.size}")
 					row = doc.append("sizes",{})
 					row.size=i.size
 					row.image_ptrn=i.pattern_attachment
 					row.fabric_1=i.fabric_1
+					row.width_fabric=i.width
 					row.fabric_2=i.fabric_1
 
 		#doc.patterns=[]

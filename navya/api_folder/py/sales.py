@@ -12,14 +12,14 @@ def link_so_pttern(doc,method):
 @frappe.whitelist(allow_guest=True)
 def link_bom_checked(doc,method):
 	bom_list=[]
-	bom=frappe.db.sql("""select name from `tabBOM` where default_pattern="{}" """.format(doc.name),as_dict=1)
+	bom=frappe.db.sql("""select name from `tabBOM` where default_pattern="{}" and docstatus < 2  """.format(doc.name),as_dict=1)
 	if len(bom)!=0:
 		for i in  bom:
 			bom_list.append(i['name'])
 
 	if len(bom_list)!=0:
 		b=",".join(bom_list)
-		msg="pattern is linked with BOM :-".format(b)
+		msg='pattern is linked with BOM :- <a href="https://erp.navyacustom.com/app/bom/{}" target="blank">Click here</a> '.format(b)
 		frappe.throw(msg)
 
 
@@ -179,7 +179,7 @@ def work_order_warehouse_set(doc,method):
 				doc.set("scrap_warehouse","Navya Finish Product RACK-4 - NAVYA")
 				
 			if sodoc.delivery_location in ['Santushti','From Santushti']:
-				doc.set("fg_warehouse","Srack4 - NAVYA")
-				doc.set("scrap_warehouse","Srack4 - NAVYA")
+				doc.set("fg_warehouse","Navya Store Office - NAVYA")
+				doc.set("scrap_warehouse","Navya Store Office - NAVYA")
 				
 				

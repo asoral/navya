@@ -11,6 +11,7 @@
   "naming_series",
   "silhoutte",
   "item_code",
+  "svitname",
   "pattern_name",
   "is_customer_provided",
   "type",
@@ -60,9 +61,9 @@
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
-   "label": "Silhoutte",
-   "options": "\nP-Garara-.#####\nP-Shirt-.#####\nP-Swim Suit-.#####\nP-Belt-.#####\nP-Cardigan-.#####\nP-Shift-.#####\nP-Mask-.#####\nP-Tunic-.#####\nP-Jumpsuit-.#####\nP-Saree-.#####\nP-Lahenga-.#####\nP-Dhoti Pant-.#####\nP-Coat/Cape/Jacket -.#####\nP-Blouse-.#####\nP-Skirt-.#####\nP-Pant/Culotte-.#####\nP-Gown-.#####\nP-Dress-.#####\nP-Top-.#####\nP-Kurta-.#####",
-   "reqd": 1
+   "label": "Series",
+   "options": "PTRN-.YYYY.-",
+   "read_only": 1
   },
   {
    "fieldname": "item_code",
@@ -252,17 +253,18 @@
    "read_only": 1
   },
   {
-   "allow_on_submit": 1,
    "fetch_from": "item_code.project",
    "fieldname": "project",
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
    "label": "Project",
-   "options": "Project"
+   "options": "Project",
+   "read_only": 1
   },
   {
    "fieldname": "silhoutte",
    "fieldtype": "Select",
+   "hidden": 1,
    "options": "\nP-Garara\nP-Shirt\nP-Swim Suit\nP-Belt\nP-Cardigan\nP-Shift\nP-Mask\nP-Tunic\nP-Jumpsuit\nP-Saree\nP-Lahenga\nP-Dhoti Pant\nP-Coat/Cape/Jacket\nP-Blouse\nP-Skirt\nP-Pant/Culotte\nP-Gown\nP-Dress\nP-Top\nP-Kurta",
    "read_only": 1
   },
@@ -289,6 +291,12 @@
    "fieldtype": "Table",
    "label": "Pattern Sample",
    "options": "Pattern Sample"
+  },
+  {
+   "fieldname": "svitname",
+   "fieldtype": "Link",
+   "label": " Silhouette Name",
+   "options": "Silhouette"
   }
  ],
  "image_field": "pattern_image",
@@ -448,7 +456,7 @@
   }
  ],
  "max_attachments": 20,
- "modified": "2023-06-26 10:46:55.057537",
+ "modified": "2023-08-10 12:53:25.722053",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

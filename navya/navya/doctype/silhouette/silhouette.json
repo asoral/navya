@@ -9,8 +9,12 @@
  "field_order": [
   "section_break_1",
   "silhouette_name",
+  "column_break_ohiah",
+  "nocom",
   "measurement_section",
-  "measurements_list"
+  "measurements_list",
+  "references_section",
+  "pattern"
  ],
  "fields": [
   {
@@ -31,11 +35,36 @@
    "fieldname": "measurements_list",
    "fieldtype": "Table",
    "options": "Measurements Type"
+  },
+  {
+   "fieldname": "column_break_ohiah",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "nocom",
+   "fieldtype": "Int",
+   "label": "No of components"
+  },
+  {
+   "fieldname": "references_section",
+   "fieldtype": "Section Break",
+   "label": "References"
+  },
+  {
+   "fieldname": "pattern",
+   "fieldtype": "Link",
+   "label": "Pattern",
+   "options": "Pattern"
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2023-03-22 17:55:45.519976",
+ "links": [
+  {
+   "link_doctype": "Pattern",
+   "link_fieldname": "svitname"
+  }
+ ],
+ "modified": "2023-08-10 12:55:27.119192",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Silhouette",

@@ -1432,9 +1432,9 @@ frappe.ui.form.on('Project',  'refresh',  function(frm) {
 
 
 //-----------
-frappe.ui.form.on('Sales Order',  'scan_barcode',  function(frm) {
-    alter(cur_frm.doc.scan_barcode)
-});
+//frappe.ui.form.on('Sales Order',  'scan_barcode',  function(frm) {
+  //  alter(cur_frm.doc.scan_barcode)
+//});
 
 
 //--------------------

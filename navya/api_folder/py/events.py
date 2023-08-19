@@ -6,7 +6,7 @@ from frappe.utils import today
 from navya.utils.utils import fetch_qty
 from navya.utils.utils import fetch_item_price
 from navya.api_folder.py.stock import calculate_qty_of_item
-	
+from erpnext.stock.dashboard.item_dashboard import get_data
 
 
 @frappe.whitelist()
@@ -410,11 +410,16 @@ def remove_duplicate(name=None):
 							row.qty_sent=x.qty_sent
 							row.event_price=x.event_price
 							row.rack_no=x.rack_no
-							# count_qty_fields=0
-							# qtys=calculate_warehouse(qty_sent=None,item=None)
-							# for qty in qtys:
-							# 	count_qty_fields=+1
-							# row.source_warehouse=x.source_warehouse
+							data_qty=get_data(item_code=item)
+							whs=[]
+							if len(data_qty)!=0:
+								for y in data_qty:
+									if y['actual_qty'] >=x.qty_sent:
+										whs.append(y['warehouse'])
+										continue
+							if whs:
+								row.source_warehouse=whs[0]
+
 
 	if  doc.event_items:
 		duplicate_sample=[]
@@ -443,7 +448,15 @@ def remove_duplicate(name=None):
 							row.qty_sent=x.qty_sent
 							row.event_price=x.event_price
 							row.bag_no=x.bag_no
-							row.source_warehouse=x.source_warehouse
+							data_qty=get_data(item_code=item)
+							whs=[]
+							if len(data_qty)!=0:
+								for y in data_qty:
+									if y['actual_qty'] >=x.qty_sent:
+										whs.append(y['warehouse'])
+										continue
+							if whs:
+								row.source_warehouse=whs[0]
 
 
 	if  doc.events_product:

@@ -146,6 +146,12 @@ def check_completed_task_project(doc,method):
 
 @frappe.whitelist()
 def fetch_item_all_source(doc,method):
+	user=frappe.session.user
+	user_List=['pawasthy11@gmail.com',"amita@navya.biz"]
+	if user in user_List:
+		return
+
+	
 	if doc.pattern:
 		source_doc=frappe.get_doc("Pattern",doc.pattern)
 		doc.set("item",source_doc.item_code)
@@ -160,6 +166,19 @@ def fetch_item_all_source(doc,method):
 	if doc.job_card:
 		source_doc=frappe.get_doc("Job Card",doc.job_card)
 		doc.set("item",source_doc.production_item)
+		
+	if doc.task:
+		source_doc=frappe.get_doc("Task",doc.task)
+		if source_doc.without_item==0:
+			if not source_doc.item:
+				if doc.without_source==0:
+					frappe.throw("Sorry Item is required in Task")
+			
+		if source_doc.item:
+			doc.set("item",source_doc.item)
+
+
+
 
 
 

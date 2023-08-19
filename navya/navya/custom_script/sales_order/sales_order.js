@@ -263,3 +263,32 @@ frappe.ui.form.on('Sales Order', {
       
       })
 
+
+
+// ---------------
+// frappe.ui.form.on("Sales Order", "refresh", function(frm) {
+// 	console.log("999")
+//     if (cur_frm.doc.__islocal) {
+// 		console.log("9929")
+//         var items = []
+//         let table = frm.doc.items;
+//         for (var i = 0; i < table.length; i++) {
+//             items.push(table[i].item_code)
+
+//         }
+//         var c = items.includes('Customise');
+// 		console.log(c,'s')
+//         if (cur_frm.doc.customise_d && c==false) {
+//             var child_add = cur_frm.add_child("items");
+//             child_add.item_code = "Customise"
+// 			cur_frm.refresh_field("items")
+//         }
+//         var m = items.includes('Made to Measures');
+//         if (cur_frm.doc.made_to_measure && m==false) {
+//             var child_add = cur_frm.add_child("items");
+//             child_add.item_code = "Made to Measures"
+// 			cur_frm.refresh_field("items")
+//         }cur_frm.refresh_field("items")
+//     }
+
+// });  
