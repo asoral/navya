@@ -143,7 +143,7 @@ class CustomJobCard(JobCard):
 						"completed_qty": args.get("completed_qty") or 0.0
 					})
 					#custom
-					submit_timesheet()
+					submit_timesheet(jc=self.name)
 
 		elif args.get("start_time"):
 			#print('sss')
@@ -414,59 +414,62 @@ def make_time_log_custom():
 def insert_timesheet(jc=None):
 	if not jc:
 		return
-	user=frappe.session.user
-	from_time=utils.now()
-	emp=frappe.db.sql("""select name from `tabEmployee` where user_id="{}" and status="Active" """.format(user),as_dict=1)
-	if len(emp)!=0:
-		make_timesheet = frappe.get_doc({
-			"doctype":"Timesheet",
-			"job_card":jc,
-			"employee":emp[0]['name']
-		})
-		row=make_timesheet.append('time_logs', {})
-		row.from_time=from_time
-		row.activity_type="Job Card"
-		row.source_type="scheduled"
-		row.job_card=jc
-		try:
-			make_timesheet.insert()
-		except Exception as e:
-			create_timesheets_log(error_result=e,method="insert",jc=jc,from_time=from_time)
-	else:
-		frappe.throw("Employee is not Active")
+	
+	emps=[]
+	jcdoc=frappe.get_doc("Job Card",jc)
+	for i in jcdoc.employee:
+		if i.employee not in emps:
+			user=frappe.session.user
+			from_time=utils.now()
+			make_timesheet = frappe.get_doc({
+				"doctype":"Timesheet",
+				"job_card":jc,
+				"without_source":1,
+				"employee":i.employee
+			})
+			
+			row=make_timesheet.append('time_logs', {})
+			row.from_time=from_time
+			row.activity_type="Job Card"
+			row.source_type="scheduled"
+			row.job_card=jc
+			try:
+				make_timesheet.insert()
+				emps.append(i.employee)
+				
+			except Exception as e:
+				create_timesheets_log(error_result=e,method="insert",jc=jc,from_time=from_time)
 
 
 
 @frappe.whitelist()
-def submit_timesheet():
+def submit_timesheet(jc=None):
+	if not jc:
+		return
 	user=frappe.session.user
 	to_time=utils.now()
 	start_date=utils.today()
-	emp=frappe.db.sql("""select name from `tabEmployee` where user_id="{}" and status="Active" """.format(user),as_dict=1)
-	if len(emp)!=0:
-		get_ts=frappe.db.sql("""select name from `tabTimesheet` where employee="{}" and docstatus=0 and start_date="{}"   """.format(emp[0]['name'],start_date),as_dict=1)
-		if len(get_ts)!=0:
-			for i in get_ts:
-				thrs=[]
-				ts=frappe.get_doc("Timesheet",i['name'])
-				for td in ts.time_logs:
-					hours=time_diff_in_hours(to_time,td.from_time)
-					if td.from_time:
-						td.set("to_time",to_time)
-						td.set("completed",1)
-						td.set("source_type","scheduled")
-						td.set("hours",float(hours))
-						if hours<0:
-							thrs.append('yes')
-							ts.delete()
-							return
-							
-				if not thrs:
+	get_ts=frappe.db.sql("""select DISTINCT name from `tabTimesheet` where docstatus=0 and job_card='{}'   """.format(jc),as_dict=1)
+	if len(get_ts)!=0:
+		for i in get_ts:
+			thrs=[]
+			ts=frappe.get_doc("Timesheet",i['name'])
+			for td in ts.time_logs:
+				hours=time_diff_in_hours(to_time,td.from_time)
+				if hours<0:
+					ts.delete()
+					continue
+				if td.from_time and hours >0:
+					td.set("to_time",to_time)
+					td.set("completed",1)
+					td.set("source_type","scheduled")
+					td.set("hours",float(hours))
 					try:
 						ts.submit()
-					except  Exception as e:
-						create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=e)
-
+						continue
+					except:
+						create_timesheets_log(method="submit",jc=ts.job_card,from_time=ts.time_logs[0].from_time,to_time=to_time,error_result=ts.employee)
+						continue
 
 
 

@@ -341,13 +341,13 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				item_split=i['name'].split("-")
 				if "RTW" in item_split:
 					item_docs=frappe.get_doc("Item",i['name'])
-					if item_docs.item_group!="Ready Stock":
+					if item_docs.item_group!="Ready Stock" and doc.variant_of:
 						item_docs.db_set("item_group","Ready Stock", update_modified=False)
 						frappe.db.commit()
 						
 				if "SMPL" in item_split:
 					item_docs=frappe.get_doc("Item",i['name'])
-					if item_docs.item_group!="Sample":
+					if item_docs.item_group!="Sample" and doc.variant_of:
 						item_docs.db_set("item_group","Sample", update_modified=False)
 						frappe.db.commit()
 
@@ -1017,6 +1017,7 @@ def make_custom_variants_so(items=None,customer=None):
 		d={"image":doc.image,'doctype':"Item","item_group":"Customise","project":doc.project ,"stock_uom":doc.stock_uom,"item_code":new_code+"-"+customer_list[0],"image":doc.image}
 		d['item_name']=new_name+"-"+customer_default
 		d['parent_item']=doc.item_code
+		d['customise']=1
 		if doc.variant_of:
 			parent_doc=frappe.get_doc("Item",doc.variant_of)
 			if parent_doc.project:

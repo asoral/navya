@@ -122,28 +122,14 @@ def _update_item_info(scan_result: Dict[str, Optional[str]]) -> Dict[str, Option
 
 @frappe.whitelist()
 def barcode_generator_set(doc,method):
-	if doc.item_bcode_no and doc.imageb:
+	if doc.item_bcode_no:
 		check_btable=frappe.db.sql(""" select name from `tabItem Barcode` where barcode='{}'  """.format(doc.item_bcode_no),as_dict=1)
 		if len(check_btable)==0:
+			doc.barcodes=[]
 			row=doc.append("barcodes",{})
 			row.barcode=doc.item_bcode_no
 			frappe.db.commit()
-			return
-
-	if not doc.item_bcode_no and not doc.imageb:
-		c_final=code_barcode_make(item_name=doc.name)
-		if not c_final:
-			return
-		if len(c_final)>4:
-			exists_b=frappe.db.sql(""" select name from  `tabItem Barcode` where barcode='{}'  """.format(c_final),as_dict=1)
-			if len(exists_b)==0:
-				doc.set("item_bcode_no",c_final)
-				row=doc.append("barcodes",{})
-				row.barcode=c_final
-				frappe.db.commit()
-				return
-		
-
+			#return
 # frappe.whitelist()
 # def barcode_generator_set_1():
 #     get_all_items=frappe.db.sql("""select name from `tabItem` where item_group='Sample' and disabled=0 and ignore_project=0 and is_customer_provided_item=0 """,as_dict=1)
@@ -252,30 +238,14 @@ def create_barcode_pylib_hook(doc,method):
 
 	if doc.imageb:
 		return
-	
 
-	if doc.item_bcode_no:
-		b_code_list.append(doc.item_bcode_no.strip())
-
-	else:
-		get_code=code_barcode_make(item_name=doc.name)
-		if get_code:
-			b_code_list.append(get_code.strip())
-
+	b_code_list=[]
+	bc=code_barcode_make(item_name=doc.name)
+	if bc:
+		b_code_list.append(bc)
 	if not b_code_list:
 		return
 
-	if b_code_list:
-		if not b_code_list[0].strip():
-			return
-
-	if doc.has_variants==0 and not doc.variant_of:
-		b1=b_code_list[0]+"K"
-		b_code_list[0]=b1
-
-
-
-	
 	barcode_format = barcode.get_barcode_class('CODE128')
 	my_barcode = barcode_format(b_code_list[0], writer=ImageWriter())
 	save_img=my_barcode.save("pybarcodes")
@@ -285,78 +255,68 @@ def create_barcode_pylib_hook(doc,method):
 		d['attached_to_doctype']="Item"
 		d['attached_to_name']=doc.name
 		file_saveb=frappe.get_doc(d)
+		check_imgs=frappe.db.sql("""select name from `tabFile` where attached_to_name='{}'  and attached_to_doctype="Item" and file_name like 'bcode%'  """.format(doc.name),as_dict=1)
+		if len(check_imgs)!=0:
+			for i in check_imgs:
+				fold=frappe.get_doc("File",i['name'])
+				frappe.db.delete('File',i['name'])
 		file_saveb.save(ignore_permissions=True)
 		file_url =file_saveb.file_url
-		doc.set("imageb",file_url)
-		doc.set("item_bcode_no",b_code_list[0])
+		doc.set("imageb",None)
+		doc.set("item_bcode_no",None)
+		doc.db_set("imageb",file_url, update_modified=False)
+		doc.db_set("item_bcode_no",b_code_list[0], update_modified=False)
+		doc.barcodes=[]
+		row=doc.append("barcodes",{})
+		row.barcode=b_code_list[0]
 		frappe.db.commit()
 
 frappe.whitelist()
 def create_barcode_tag(doc,method):
-     if not doc.name:
-          return
-     if doc.items:
-          for i in doc.items:
-            if not i.imageb:
-                doc_item_tag=frappe.get_doc("Item",i.item_code)
-                if doc_item_tag.ignore_project==1:
-                     doc_item_tag.set('ignore_project',0)
-                     
-                else:
-                     doc_item_tag.set('ignore_project',1)
-                     
-                doc_item_tag.save(ignore_permissions=True)
-                i.set("imageb",doc_item_tag.imageb)
-                   
-                   
-    
+	if not doc.name:
+		return
+	if doc.items:
+		for i in doc.items:
+			doc_item_tag=frappe.get_doc("Item",i.item_code)
+			if doc_item_tag.ignore_project==1:
+				doc_item_tag.set('ignore_project',0)
+			else:
+				doc_item_tag.set('ignore_project',1)
+			doc_item_tag.save(ignore_permissions=True)
+			i.set("imageb",doc_item_tag.imageb)
+
 
 
 frappe.whitelist()
 def code_barcode_make(item_name=None):
 	if not frappe.db.exists("Item",item_name):
 		return
-	item_code=item_name
-	split_code=item_code.split("-")
-	split_spce=item_code.split(" ")
-	dlist=[]
-	clist=[]
-	for i in split_code:
-		i_space=i.strip()
-		if i_space.isupper():
-			print(i_space,'i_space')
-			clist.append(i_space[:2])
-			
-		if i_space.isdigit():
-			dlist.append(i_space)
-    
-	d3="".join(dlist) or ""
-	d5="".join(clist)
-	c=d3+d5
-	c_final=c.strip()
-	if c_final:
-		if len(c_final)<4:
-			c_final=c_final+"10001"
-	fcode=[]
-	itemdoc=frappe.get_doc("Item",item_name)
-	if itemdoc.variant_of and itemdoc.has_variants==0:
-		check_btable=frappe.db.sql(""" select name from `tabItem Barcode` where barcode='{}' and parent!='{}' """.format(c_final,item_name),as_dict=1)
-		if len(check_btable)!=0:
-			new_code=c_final+"01"
-			fcode.append(new_code)
-			
-		else:
-			fcode.append(c_final)
-			
-	if not itemdoc.variant_of and itemdoc.has_variants==0:
-		check_btable=frappe.db.sql(""" select name from `tabItem Barcode` where barcode='{}' and parent!='{}' """.format(c_final,item_name),as_dict=1)
-		if len(check_btable)!=0:
-			new_code=c_final+"K"
-			fcode.append(new_code)
-		else:
-			fcode.append(c_final)
-			
-	if fcode:
-		return fcode[0]
 
+	#get digit
+	get_digit=list(map(str,re.findall(r'\d+',item_name)))
+	convert_str_digit="".join(get_digit[:2])
+	char_rpl =item_name.replace("-", " ")
+	split_str=char_rpl.split(" ")
+	str_list=[]
+	for i in  split_str:
+		st=str(i)
+		if st.isupper():
+			if len(st)>3:
+				str_list.append(st[:3])
+			else:
+				str_list.append(st)
+	new_str="".join(str_list)
+	final_str=convert_str_digit+new_str
+	doc=frappe.get_doc("Item",item_name)
+	itemsplit=item_name.split("-")
+	k=itemsplit[-1]
+	if k=="k":
+		final_str=final_str+"K"
+	else:
+		old=frappe.db.sql(""" select name from `tabItem` where item_bcode_no='{}' and name!='{}'  """.format(final_str,item_name),as_dict=1)
+		if len(old)!=0:
+			num=str(random.random())
+			final_str=final_str+num[-3:-1]
 
+	if final_str:
+		return final_str
