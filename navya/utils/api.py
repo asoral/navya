@@ -71,6 +71,10 @@ def make_pattren_from_variant(doc,method):
 	if not doc.variant_of:
 		return
 
+	splitname=doc.name.split("-")
+	if 'SMPL' not in  splitname:
+		return
+
 	check_pattern_template=frappe.get_all('Pattern', filters ={'item_code':doc.variant_of,"workflow_state":"Approved"},fields = ['name','sheet_no'])
 	variant_exits_sheet=[]
 	if check_pattern_template:

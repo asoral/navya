@@ -24,6 +24,9 @@ def get_value_attribute(att=None):
 
 @frappe.whitelist()
 def bom_copy(doc,method):
+	splitname=doc.name.split("-")
+	if 'SMPL' not in  splitname:
+		return
 	if  doc.variant_of:
 		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  and is_default=1 limit 1  """.format(doc.variant_of),as_dict=1)
 		if len(get_bom_name)!=0:

@@ -269,6 +269,7 @@ def create_barcode_pylib_hook(doc,method):
 		doc.barcodes=[]
 		row=doc.append("barcodes",{})
 		row.barcode=b_code_list[0]
+		doc.save()
 		frappe.db.commit()
 
 frappe.whitelist()
@@ -300,6 +301,9 @@ def code_barcode_make(item_name=None):
 	str_list=[]
 	for i in  split_str:
 		st=str(i)
+		pattern = r'[0-9]'
+		st = re.sub(pattern, '',st)
+		st = ''.join(letter for letter in st if letter.isalnum())
 		if st.isupper():
 			if len(st)>3:
 				str_list.append(st[:3])
@@ -318,5 +322,5 @@ def code_barcode_make(item_name=None):
 			num=str(random.random())
 			final_str=final_str+num[-3:-1]
 
-	if final_str:
+	if len(final_str)>3:
 		return final_str

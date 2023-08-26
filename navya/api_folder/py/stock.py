@@ -465,9 +465,12 @@ def combine_tag_sr(name=None):
 def fetch_item_barcode(barcode=None):
 	val=frappe.db.sql(""" select parent from `tabItem Barcode` where barcode='{}' and parent in (select name from `tabItem` where item_group="Sample"  )   """.format(barcode),as_dict=1)
 	if val:
-		item=val[0]['parent']
-		return item
-	
+		prices=frappe.db.sql("""select item_code from `tabItem Price` where item_code='{}'  and price_list_rate>14999  """.format(val[0]['parent']),as_dict=1)
+		if len(prices)!=0:
+			item=val[0]['parent']
+			return item
+		else:
+			return 1
 
 
 @frappe.whitelist()

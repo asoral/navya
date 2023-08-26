@@ -34,8 +34,10 @@
   "column_break_18",
   "developer_date",
   "total_time",
-  "section_break_22",
+  "section_break_gy79d",
+  "hed",
   "developer_images",
+  "section_break_z04kl",
   "amended_from",
   "resolved_by_all_section",
   "permitted_file_section",
@@ -160,6 +162,7 @@
   {
    "fieldname": "developer_query",
    "fieldtype": "Small Text",
+   "hidden": 1,
    "label": "Developer Query"
   },
   {
@@ -169,8 +172,7 @@
   },
   {
    "fieldname": "developer_images",
-   "fieldtype": "Text Editor",
-   "label": "Developer Answer"
+   "fieldtype": "Text Editor"
   },
   {
    "fieldname": "column_break_18",
@@ -187,10 +189,6 @@
    "fieldtype": "Data",
    "label": "Total Hours",
    "read_only": 1
-  },
-  {
-   "fieldname": "section_break_22",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "estimate_time",
@@ -383,11 +381,24 @@
    "fieldname": "developer_description_tab",
    "fieldtype": "Tab Break",
    "label": "Developer description"
+  },
+  {
+   "fieldname": "hed",
+   "fieldtype": "Heading",
+   "label": "Task Completed List"
+  },
+  {
+   "fieldname": "section_break_gy79d",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_z04kl",
+   "fieldtype": "Section Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2023-07-04 12:33:42.097605",
+ "modified": "2023-08-26 10:24:43.164377",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",
