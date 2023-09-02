@@ -341,13 +341,13 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				item_split=i['name'].split("-")
 				if "RTW" in item_split:
 					item_docs=frappe.get_doc("Item",i['name'])
-					if item_docs.item_group!="Ready Stock" and doc.variant_of:
+					if item_docs.item_group!="Ready Stock" and item_docs.variant_of:
 						item_docs.db_set("item_group","Ready Stock", update_modified=False)
 						frappe.db.commit()
 						
 				if "SMPL" in item_split:
 					item_docs=frappe.get_doc("Item",i['name'])
-					if item_docs.item_group!="Sample" and doc.variant_of:
+					if item_docs.item_group!="Sample" and item_docs.variant_of:
 						item_docs.db_set("item_group","Sample", update_modified=False)
 						frappe.db.commit()
 

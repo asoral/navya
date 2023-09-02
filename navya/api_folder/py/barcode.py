@@ -246,6 +246,10 @@ def create_barcode_pylib_hook(doc,method):
 	if not b_code_list:
 		return
 
+
+	#doc.item_bcode_no=[]
+	#doc.barcodes=[]
+
 	barcode_format = barcode.get_barcode_class('CODE128')
 	my_barcode = barcode_format(b_code_list[0], writer=ImageWriter())
 	save_img=my_barcode.save("pybarcodes")
@@ -314,13 +318,24 @@ def code_barcode_make(item_name=None):
 	doc=frappe.get_doc("Item",item_name)
 	itemsplit=item_name.split("-")
 	k=itemsplit[-1]
-	if k=="k":
-		final_str=final_str+"K"
-	else:
-		old=frappe.db.sql(""" select name from `tabItem` where item_bcode_no='{}' and name!='{}'  """.format(final_str,item_name),as_dict=1)
-		if len(old)!=0:
+	if not doc.variant_of:
+		if k=="k":
+			final_str=final_str+"K"
+			old=frappe.db.sql(""" select name from `tabItem` where item_bcode_no='{}'   """.format(final_str),as_dict=1)
+			bo=frappe.db.sql("""select barcode from `tabItem Barcode` where barcode='{}'   """.format(final_str),as_dict=1)
+			if len(bo)!=0 or len(old)!=0:
+				num=str(random.random())
+				final_str=final_str+num[-5:-1]
+		else:
 			num=str(random.random())
-			final_str=final_str+num[-3:-1]
+			final_str=final_str+num[-4:-1]
+	else:
+		old=frappe.db.sql(""" select name from `tabItem` where item_bcode_no='{}'   """.format(final_str),as_dict=1)
+		bo=frappe.db.sql("""select barcode from `tabItem Barcode` where barcode='{}'   """.format(final_str),as_dict=1)
+		if len(bo)!=0 or len(old)!=0:
+			num=str(random.random())
+			final_str=final_str+num[-5:-1]
 
 	if len(final_str)>3:
 		return final_str
+
