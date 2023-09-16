@@ -261,7 +261,7 @@ doc_events = {
                        },
 
 		"Timesheet Missing":{
-            "before_insert":["navya.api_folder.py.timesheet.missing_time_time"],
+           # "before_insert":["navya.api_folder.py.timesheet.missing_time_time"],
 
 		},
             "Events":{
@@ -307,8 +307,8 @@ doc_events = {
 
                 },
                 "Delivery Note":{
-                  "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
-                        "validate":["navya.api_folder.py.sales.dn_warehouse_validate","navya.api_folder.py.stock.set_delivery_type"],
+                 # "after_insert":["navya.api_folder.py.new_test_2.check_paid_amount"],
+                       # "validate":["navya.api_folder.py.sales.dn_warehouse_validate","navya.api_folder.py.stock.set_delivery_type"],
 		},
         "Item Tag":{
                 "validate":["navya.api_folder.py.barcode.create_barcode_tag"],

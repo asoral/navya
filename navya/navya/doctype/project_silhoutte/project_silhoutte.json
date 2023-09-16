@@ -1,13 +1,15 @@
 {
  "actions": [],
  "creation": "2021-07-20 15:02:17.809119",
+ "description": "silhouette_no",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "silhoutte",
   "suggested_fabric",
-  "buttons_and_trims"
+  "buttons_and_trims",
+  "silhoutte_no"
  ],
  "fields": [
   {
@@ -34,12 +36,20 @@
    "in_standard_filter": 1,
    "label": "silhoutte",
    "options": "Silhouette"
+  },
+  {
+   "fetch_from": "silhoutte.silhouette_no",
+   "fieldname": "silhoutte_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "silhoutte No",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2022-07-19 16:19:00.213525",
+ "modified": "2023-09-05 13:41:26.687879",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Project Silhoutte",
@@ -47,5 +57,6 @@
  "permissions": [],
  "sort_field": "modified",
  "sort_order": "DESC",
+ "states": [],
  "track_changes": 1
 }

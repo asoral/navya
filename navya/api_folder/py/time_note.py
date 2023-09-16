@@ -115,30 +115,24 @@ def make_timesheet_miss_td(val=None):
 
 @frappe.whitelist()
 def make_timesheet_miss_manul(why=None,emp=None,from_time=None,to_time=None,name=None):
-    split_time=from_time.split(" ")
-    get_date_split=split_time[0]
-    check_ts=frappe.db.sql(""" select name from `tabTimesheet` where start_date='{}' and docstatus=1 """.format(get_date_split),as_dict=1)
-    if len(check_ts)==0:
-        frappe.msgprint("Sorry You are absent that day")
-        return
-
-    d={"doctype":"Timesheet","employee":emp}
-    hours=time_diff_in_hours(to_time,from_time)
-    d['without_source']=1
-    d['missing']=1
-    d['verified']="in review"
-    d["why"]=why
-    
-    doc=frappe.get_doc(d)
-    row=doc.append("time_logs",{})
-    row.activity_type="Execution"
-    row.from_time=from_time
-    row.to_time=to_time
-    row.completed=1
-    row.source_type="scheduled"
-    row.hours=float(hours)
-    doc.insert(ignore_permissions=True)
-    doc.submit()
-    miss_doc=frappe.get_doc("Timesheet Missing",name)
-    miss_doc.db_set("added",1, update_modified=False)
-    frappe.msgprint("Created successfully")
+	split_time=from_time.split(" ")
+	get_date_split=split_time[0]
+	d={"doctype":"Timesheet","employee":emp}
+	hours=time_diff_in_hours(to_time,from_time)
+	d['without_source']=1
+	d['missing']=1
+	d['verified']="in review"
+	d["why"]=why
+	doc=frappe.get_doc(d)
+	row=doc.append("time_logs",{})
+	row.activity_type="Execution"
+	row.from_time=from_time
+	row.to_time=to_time
+	row.completed=1
+	row.source_type="scheduled"
+	row.hours=float(hours)
+	doc.insert(ignore_permissions=True)
+	doc.submit()
+	miss_doc=frappe.get_doc("Timesheet Missing",name)
+	miss_doc.db_set("added",1, update_modified=False)
+	frappe.msgprint("Created successfully")

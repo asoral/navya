@@ -325,9 +325,22 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 	#	return
 	if s_doc:
 		pro=frappe.get_doc("Project",s_doc)
+		if len(pro.re_order)!=0:
+			exists_re=[]
+			nots=[]
+			for h in pro.re_order:
+				if frappe.db.exists("item",h.item_code):
+					exists_re.append(h.item_code)
+				else:
+					nots.append('aa')
+			if nots:
+				pro.re_order=[]
+				for qai in exists_re:
+					row = pro.append("re_order", {})
+					row.item_code=qai
 
 		all_item=[]
-		items=frappe.db.sql("""select custom_title,item_group,item_code,net_stock_value,name,variant_of,has_variants,stock_uom   from `tabItem` where project="{}"  """.format(s_doc),as_dict=1)
+		items=frappe.db.sql("""select *   from `tabItem` where project='{}'  """.format(s_doc),as_dict=1)
 
 		if len(items)!=0:
 			
@@ -373,9 +386,27 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
 				mqty=frappe.db.sql(""" select sum(qty) as qty  from `tabStock Entry Detail` where  docstatus=1 and item_code='{}' and parent in (select name from `tabStock Entry`  where docstatus=1 and stock_entry_type='Manufacture'  )  """.format(i['item_code']),as_dict=1)
 				nstock=get_data(item_code=i['item_code'])
-				psub=frappe.db.sql("""select sum(nop) as qty from `tabPurchase Order Item` where fg_parent='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
-				prsub=frappe.db.sql("""select sum(nop) as qty from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus < 2  """.format(i['item_code']),as_dict=1)
+				psub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Order Item` where fg_parent='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+				prsub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus < 2  """.format(i['item_code']),as_dict=1)
 				ntstock=[0]
+				prtqty=[0]
+				potqty=[0]
+				if psub:
+					for op  in  psub:
+						podoc12=frappe.get_doc("Purchase Order",op['parent'])
+						for pm1 in podoc12.items:
+							if i['item_code']==pm1.fg_parent:
+								potqty.append(pm1.qty)
+
+				if prsub:
+					for opr  in  prsub:
+						prdoc12=frappe.get_doc("Purchase Receipt",opr['parent'])
+						for pm in prdoc12.items:
+							if i['item_code']==pm.fg_parent:
+								prtqty.append(pm.qty)
+
+
+
 				if nstock:
 					for ns in nstock:
 						if ns['actual_qty']>0:
@@ -429,26 +460,42 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 							
 						if wo_list:
 							row.work_order=1
+						else:
+							row.work_order=0
 						
 						if wqty:
 							row.wqty=wqty[0]['wqty']
+						else:
+							row.wqty=0
 
 						if mqty:
 							row.mnqty=mqty[0]['qty']
+						else:
+							row.mnqty=0
 						if ntstock:
 							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
 						
 							
 						
 							
-						if prsub:
-							row.prqty=prsub[0]['qty']
-						if psub:
-							row.poqty=psub[0]['qty']
+						if prtqty:
+							row.prqty=0
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.poqty=0
 							
 							
 						if bom_list:
 							row.bom=1
+						else:
+							row.bom=0
 							
 						if i['custom_title']:
 							split_title=i['custom_title'].split(":")
@@ -482,11 +529,18 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						row.mnqty=mqty[0]['qty']
 					if ntstock:
 						row.net_stock_value=sum(ntstock)
-					if prsub:
-						row.prqty=prsub[0]['qty']
+					else:
+						row.net_stock_value=0
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
 
-					if psub:
-						row.poqty=psub[0]['qty']
+					if potqty:
+						row.po_qty=0
+						row.po_qty=sum(potqty)
+					else:
+						row.po_qty=0
 					
 				if  i['has_variants']==0 and i['item_group']=="Ready Stock":
 					frappe.logger("my").debug(f"pppminea11 ")
@@ -507,20 +561,33 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if wqty:
 						row.wqty=wqty[0]['wqty']
+					else:
+						row.wqty=0
 
 					if mqty:
 						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
 					if ntstock:
 						row.net_stock_value=sum(ntstock)
-					if psub:
-						row.poqty=psub[0]['qty']						
+					else:
+						row.net_stock_value=0
+					if potqty:
+						row.po_qty=0
+						row.po_qty=sum(potqty)
+					else:
+						row.po_qty=0						
 						
 						
 					if bom_list:
 						row.bom=1
+					else:
+						row.bom=0
 
-					if prsub:
-						row.prqty=prsub[0]['qty']
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
 						
 					if i['custom_title']:
 						split_title=i['custom_title'].split(":")
@@ -546,24 +613,38 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 					if wo_list:
 						row.work_o=1
+					else:
+						row.work_o=0
 						
 						
 						
 					if bom_list:
 						row.bom=1
+					else:
+						row.bom=0
 						
 						
 					
 					if mqty:
 						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
 					if ntstock:
 						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
 						
 							
-					if psub:
-						row.poqty=psub[0]['qty']
-					if prsub:
-						row.prqty=prsub[0]['qty']
+					if potqty:
+						row.po_qty=0
+						row.po_qty=sum(potqty)
+					else:
+						row.poqty=0
+					if prtqty:
+						row.prqty=0
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
 						
 					if i['custom_title']:
 						split_title=i['custom_title'].split(":")

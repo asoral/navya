@@ -11,6 +11,7 @@ def link_so_pttern(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def link_bom_checked(doc,method):
+	return
 	bom_list=[]
 	bom=frappe.db.sql("""select name from `tabBOM` where default_pattern="{}" and docstatus < 2  """.format(doc.name),as_dict=1)
 	if len(bom)!=0:
@@ -70,7 +71,7 @@ def set_so_link_item(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def advance_calculate(doc,method):
-	cal=(doc.total*50)/100
+	cal=(doc.total*100)/100
 	doc.set("advance_required",cal)
 
 

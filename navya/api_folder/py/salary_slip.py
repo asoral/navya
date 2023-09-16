@@ -263,6 +263,7 @@ def sunday_compensation(doc,method):
 			
 	if doc.employee and not tea_added:
 		ded_amt=(doc.hour_rate/4)*sum(working_days)
+		doc.deductions=[]
 		row=doc.append("deductions",{})
 		row.salary_component="Deduction for tea."
 		row.amount=ded_amt

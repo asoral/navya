@@ -328,56 +328,5 @@ s=[
 
 
 @frappe.whitelist()
-def add_barcodes(b=s):
-    items=[]
-    for i in b:
-        keysList = list(i.keys())
-        if "Lead with one 0" in keysList:
-            print("0 leads")
-            sn="0{}".format(i['Lead with one 0'])
-            print(sn)
-            get_items=frappe.db.sql(""" select item_code from `tabSerial No` where name='{}' """.format(sn),as_dict=1)
-            if len(get_items)!=0:
-                items.append(get_items[0]['item_code'])
-
-        if "Lead with two 0" in keysList:
-            sn="00{}".format(i['Lead with one 0'])
-            print(sn)
-            get_itemss=frappe.db.sql(""" select item_code from `tabSerial No` where name='{}' """.format(sn),as_dict=1)
-            if len(get_itemss)!=0:
-                items.append(get_itemss[0]['item_code'])
-
-
-        if "Lead with three 0" in keysList:
-            sn="000{}".format(i['Lead with one 0'])
-            print(sn)
-            get_items1=frappe.db.sql(""" select item_code from `tabSerial No` where name='{}' """.format(sn),as_dict=1)
-            if len(get_items1)!=0:
-                items.append(get_items1[0]['item_code'])
-
-
-        if "Numbers" in keysList:
-            sn=i['Numbers']
-            print(sn)
-            get_items2=frappe.db.sql(""" select item_code from `tabSerial No` where name='{}' """.format(sn),as_dict=1)
-            if len(get_items2)!=0:
-                items.append(get_items2[0]['item_code'])
-
-    item=list(set(items))
-    print(len(item))
-    for j in item:
-        if frappe.db.exists("Item",j):
-            doc=frappe.get_doc("Item",j)
-            get_items2=frappe.db.sql(""" select name from `tabSerial No` where item_code='{}' """.format(j),as_dict=1)
-            no=[]
-            if len(get_items2)!=0:
-                al=frappe.db.sql("""select parent from `tabItem Barcode` where barcode='{}' """.format(get_items2[0]['name']),as_dict=1)
-                if len(al)==0:
-                    no.append('no')
-                    row = doc.append("barcodes", {})
-                    row.barcode=get_items2[0]['name']
-            if no:
-                doc.save()
-                frappe.db.commit()
-
-            
+def add_barcodes(b=s)
+	return

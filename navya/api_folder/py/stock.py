@@ -151,7 +151,7 @@ def stock_reconcilation_match(event=None):
 						get_rate=get_incoming_rate(args)
 						d['basic_rate']=get_rate
 						d['conversion_factor']=1
-						get_srial_no=auto_fetch_serial_number(qty=sent_qty,item_code=n['item_code'],warehouse=n['warehouse'])
+						#get_srial_no=auto_fetch_serial_number(qty=sent_qty,item_code=n['item_code'],warehouse=n['warehouse'])
 						#if len(get_srial_no)!=0:
 							#d['serial_no']="\n".join(get_srial_no)
 						stock_items.append(d)
@@ -176,9 +176,9 @@ def stock_reconcilation_match(event=None):
 						get_rate=get_incoming_rate(args)
 						d['basic_rate']=get_rate
 						d['conversion_factor']=1
-						get_srial_no=auto_fetch_serial_number(qty=make_positive_no,item_code=n['item_code'],warehouse=n['warehouse'])
-						if len(get_srial_no)!=0:
-							d['serial_no']="\n".join(get_srial_no)
+						#get_srial_no=auto_fetch_serial_number(qty=make_positive_no,item_code=n['item_code'],warehouse=n['warehouse'])
+						#if len(get_srial_no)!=0:
+						#	d['serial_no']="\n".join(get_srial_no)
 						stock_items.append(d)
 
 
@@ -207,9 +207,9 @@ def stock_reconcilation_match(event=None):
 						get_rate=get_incoming_rate(args)
 						d['basic_rate']=get_rate
 						d['conversion_factor']=1
-						get_srial_no=auto_fetch_serial_number(qty=sent_qty,item_code=n['item_code'],warehouse=n['warehouse'])
-						if len(get_srial_no)!=0:
-							d['serial_no']="\n".join(get_srial_no)
+						#get_srial_no=auto_fetch_serial_number(qty=sent_qty,item_code=n['item_code'],warehouse=n['warehouse'])
+						#if len(get_srial_no)!=0:
+						#	d['serial_no']="\n".join(get_srial_no)
 						
 						stock_items.append(d)
 						sent_qty=0
@@ -230,9 +230,9 @@ def stock_reconcilation_match(event=None):
 						args['allow_zero_valuation']=1
 						get_rate=get_incoming_rate(args)
 						d['basic_rate']=get_rate
-						get_srial_no=auto_fetch_serial_number(qty=make_positive_no,item_code=n['item_code'],warehouse=n['warehouse'])
-						if len(get_srial_no)!=0:
-							d['serial_no']="\n".join(get_srial_no)
+						#get_srial_no=auto_fetch_serial_number(qty=make_positive_no,item_code=n['item_code'],warehouse=n['warehouse'])
+						#if len(get_srial_no)!=0:
+						#	d['serial_no']="\n".join(get_srial_no)
 							
 						stock_items.append(d)
 						sent_qty=sent_qty-make_positive_no

@@ -401,6 +401,7 @@ def serial_no_gen(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def set_barcode_and_serial(doc,method=None):
+	return
 	#----------------barcode save-------
 	if doc.serial_no:
 		#frappe.throw("lllllll")

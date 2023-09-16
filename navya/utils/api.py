@@ -347,39 +347,34 @@ def submit_timesheet_bulk():
 
 	#ts_draft=[{'name':'TS-2022-2023-05854'}]
 	if len(ts_draft)!=0:
-		print(ts_draft)
+		#print(ts_draft)
 		frappe.logger().debug(f"sarukhs--- --{ts_draft} ---------- ")
 		for ts in ts_draft:
 			ts_doc=frappe.get_doc('Timesheet',ts['name'])
 			ts_doc.set("without_source",1)
-			check_ts=["ts"]
+			check_ts=0
 			for td in ts_doc.time_logs:
 				hours=time_diff_in_hours(to_time_now,td.from_time)
-				if td.from_time and 15>int(hours)>0:
-					check_ts=[]
-					check_ts.append("Yes")
+				if td.from_time and 10>int(hours)>0:
+					check_ts +=1
 					frappe.logger().debug(f"sandeep------{to_time_now}  ---------- ")
 					time_name=ts['name']
-					print(time_name)
 					frappe.logger().debug(f"manjeet------{time_name}  ---------- ")
 					td.set("to_time",to_time_now)
 					td.set("completed",1)
 					td.set("source_type","scheduled")
 					td.set("hours",float(hours))
-			if check_ts[-1]=="Yes":
+			if check_ts>0:
 				try:
 					ts_doc.submit()
-
+					frappe.db.commit()
 				except  Exception as e:
 					from navya.api_folder.py.logs import create_timesheets_log
 					create_timesheets_log(method="submit",from_time=td.from_time,to_time=to_time_now,error_result=e)
-					#frappe.db.sql(""" update `tabTimesheet` set docstatus=1,  """)
-					pass
+					continue
 			else:
 				create_timesheets_log(method="submit",from_time=td.from_time,to_time=to_time_now,error_result="time is not corect")
-					
 
-	frappe.db.commit()
 
 
 
