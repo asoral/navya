@@ -135,7 +135,7 @@ def remove_duplicate(doc,metod):
 
 
 @frappe.whitelist()
-def make_price_doc(doc,metod):
+def make_price_doc(doc,method):
 	from datetime import datetime
 	from frappe.utils import add_to_date
 	today = datetime.now().strftime('%Y-%m-%d')
@@ -158,6 +158,9 @@ def make_price_doc(doc,metod):
 				child_doc.insert()
 				child_doc.db_set("workflow_state","Approved", update_modified=False)
 				child_doc.db_set("valid_from",before_2_days, update_modified=False)
+				frappe.db.commit()
+			else:
+				frappe.msgprint("Price is not found for Template")
 
 
 
@@ -211,7 +214,7 @@ def make_price_doc_save(doc,method):
 					
 					})
 					
-				child_doc.save(ignore_permissions=True)
+				child_doc.save()
 				child_doc.db_set("workflow_state","Approved", update_modified=False)
 
 

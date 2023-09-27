@@ -1,4 +1,5 @@
 import frappe
+from frappe.utils import date_diff
 from frappe.model.naming import make_autoname
 from frappe.utils import time_diff_in_hours
 from frappe.utils import today
@@ -354,6 +355,9 @@ def submit_timesheet_bulk():
 			ts_doc.set("without_source",1)
 			check_ts=0
 			for td in ts_doc.time_logs:
+				ddiff=date_diff(str(to_time_now),str(td.from_time))
+				if ddiff>0:
+					continue
 				hours=time_diff_in_hours(to_time_now,td.from_time)
 				if td.from_time and 10>int(hours)>0:
 					check_ts +=1

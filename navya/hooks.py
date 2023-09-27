@@ -190,10 +190,10 @@ doc_events = {
             "BOM":{
                 "before_insert":["navya.utils.utils.bom_save_on_project","navya.utils.custom.bom_from_bom_approval"],
                 "before_submit":["navya.utils.api.make_item_price","navya.api_folder.py.bom.set_pattern_links","navya.api_folder.py.api.check_pattern_stage","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
-                "on_update":["navya.api_folder.py.item.pattern_not_required","navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.item.pattern_not_required","navya.utils.api.delete_price_bom"],
+                "on_update":["navya.api_folder.py.item.pattern_not_required","navya.api_folder.py.item.pattern_not_required","navya.utils.api.delete_price_bom"],
                 "validate":["navya.api_folder.py.work_order.bom_submit","navya.api_folder.py.item.check_item_disabled"],
                 "after_insert":['navya.api_folder.py.project.make_scrap_item_bom'],
-		"before_save":["navya.api_folder.py.bom.pattern_required_stage"],
+		"before_save":["navya.utils.custom.bom_from_bom_approval","navya.api_folder.py.bom.pattern_required_stage"],
 
             },
             "Photos Shoot":{
@@ -251,9 +251,9 @@ doc_events = {
                     },
 
                "Salary Slip":{
-                        "after_insert":["navya.api_folder.py.salary_slip.sunday_compensation","navya.api_folder.py.per_level.new_from_not_create"],
-                        "on_update":["navya.api_folder.py.per_level.not_allow_to_edit"],
-                        "before_save":["navya.api_folder.py.salary_slip.sunday_compensation"],
+                        "after_insert":["navya.api_folder.py.per_level.new_from_not_create"],
+                        "on_update":["navya.api_folder.py.salary_slip.sunday_compensation","navya.api_folder.py.per_level.not_allow_to_edit"],
+                        #"before_save":["navya.api_folder.py.salary_slip.sunday_compensation"],
                     },
                "Payroll Entry":{
                         #"validate":["navya.api_folder.py.enpe.remove_emp_108hours"],
@@ -311,7 +311,7 @@ doc_events = {
                        # "validate":["navya.api_folder.py.sales.dn_warehouse_validate","navya.api_folder.py.stock.set_delivery_type"],
 		},
         "Item Tag":{
-                "validate":["navya.api_folder.py.barcode.create_barcode_tag"],
+                #"validate":["navya.api_folder.py.barcode.create_barcode_tag"],
         }
 
 
@@ -402,7 +402,7 @@ override_doctype_class = {
         #"Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
         "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
         "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
-        "Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
+        #"Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
         "Salary Slip":"navya.api_folder.override.custom_salary_slip.CustomSalarySlip",
        # "Asset Movement": "navyacustom.custom_asset_movement.CustomAssetMovement"
 }

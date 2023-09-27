@@ -521,7 +521,7 @@ def stock_from_events(source_name, target_doc=None):
 						"qty_sent":"qty",
 						"uom":"uom",
 						"rate":"items_price",
-                        "source_warehouse":"s_warehouse"
+                        "warehouse_1":"s_warehouse"
 				}
             		},
 				"Event Child 2": {
@@ -531,7 +531,7 @@ def stock_from_events(source_name, target_doc=None):
                       			  "qty_sent":"qty",
                       		  "uom":"uom",
 								"rate":"items_price",
-                      		  "source_warehouse":"s_warehouse"
+                      		  "warehouse_1":"s_warehouse"
 
            		 }
 

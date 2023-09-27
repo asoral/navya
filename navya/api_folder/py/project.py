@@ -8,6 +8,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
+from fashion_navya.utils.doc_event.custom import make_rtw_item_pro
 from erpnext.stock.dashboard.item_dashboard import get_data
 from navya.api_folder.py.item_variants import create_multiple_variants_custom,create_variant_custom
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
@@ -803,7 +804,7 @@ def create_variant_add_silvit(doc,method):
 
 
 @frappe.whitelist()
-def  copy_attribute_child(doc,method):
+def copy_attribute_child(doc,method):
 	if doc.project_item_attribute:
 		for i in doc.project_item_attribute:
 			if i.attribute_values!=None:
@@ -839,7 +840,7 @@ def enabled_items(doc,method):
 	if doc.item_code and doc.variant_of:
 		kits=doc.item_code
 		parent_doc=frappe.get_doc("Item",doc.variant_of)
-		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
 		if parent_doc.project:
 			d['project']=parent_doc.project
 		
@@ -961,13 +962,13 @@ def enabled_items_kit(doc,method):
 	if not doc.get("__islocal"):
 		if doc.item_code and doc.variant_of:
 			kit_items=doc.item_code
-			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
 			d['item_name']=doc.item_name
 			n=frappe.get_doc(d)
 			old=kit_items+"-k"
 			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(kit_items),as_dict=1)
 			if len(e)==0 and not frappe.db.exists("Item",old):
-				n.save(ignore_permissions=True)
+				n.save()
 				if frappe.db.exists("Item",kit_items):
 					doc_item=frappe.get_doc("Item",kit_items)
 					n.db_set("parent_item",doc_item.item_code, update_modified=False)
@@ -1017,7 +1018,6 @@ def make_custom_variants(items=None,custom=None):
 		return
 	items=json.loads(items)
 	custom=json.loads(custom)
-	print(items,custom,999999999)
 	for i in items:
 		doc_items=frappe.get_doc("Item",i)
 		parent=doc_items.variant_of
@@ -1043,12 +1043,36 @@ def make_custom_variants(items=None,custom=None):
 
 
 @frappe.whitelist(allow_guest=True)
-def make_custom_variants_so(items=None,customer=None):
+def make_custom_variants_so(items=None,customer=None,order=None):
 	customer_default=customer
-	if items and customer:
+	if order=="RTW":
+		rtw=make_rtw_item_pro(items=items)
+		print(rtw,9999)
+		if rtw:
+			if frappe.db.exists("Item",rtw):
+				rtwdoc=frappe.get_doc("Item",rtw)
+				item_dict={}
+				item_dict['item_code']=rtwdoc.name
+				item_dict['item_name']=rtwdoc.item_name
+				item_dict['description']=rtwdoc.name
+				item_dict['stock_uom']=rtwdoc.stock_uom
+				fetch_prices=frappe.db.sql("""select name,price_list_rate from `tabItem Price` where item_code='{}'  """.format(rtwdoc.name),as_dict=1)
+				if len(fetch_prices)==0:
+					frappe.msgprint("Item Price is missing for this Item")
+				if len(fetch_prices)!=0:
+					item_dict['rate']=fetch_prices[0]['price_list_rate']
+				else:
+					item_dict['rate']=1
+				return item_dict
+		else:
+			frappe.msgprint("Item Not Exists  ")
+
+	if items and customer and order in ['Customize','Made To Measure']:
 		if not frappe.db.exists("Item",items):
 			return
 		doc=frappe.get_doc("Item",items)
+		if doc.item_group!="Sample" or not doc.variant_of:
+			return
 		new_code=doc.item_code
 		new_name=doc.item_name
 		customer_list=[]
@@ -1113,8 +1137,8 @@ def make_custom_variants_so(items=None,customer=None):
 		row =n.append("customer_list", {})
 		row.customer=customer_default
 		n.save(ignore_permissions=True)
-		bom_copy_so_enabled_item(items,n.name)
 		make_pattren_from_variant_so(items,n.name)
+		bom_copy_so_enabled_item(items,n.name)
 		TAG_RE = re.compile(r'<[^>]+>')
 		des=TAG_RE.sub('', doc.description)
 		fetch_prices=frappe.db.sql("""select name,price_list_rate from `tabItem Price` where item_code='{}' and workflow_state='Approved'  """.format(doc.item_code),as_dict=1)
@@ -1185,8 +1209,10 @@ def bom_copy_so_enabled_item(variant=None,item=None):
 
 			bom.set('plc_conversion_rate',bom_tb.plc_conversion_rate)
 			bom.conversion_rate=bom_tb.conversion_rate
-
-			bom.save(ignore_permissions=True)
+			#bom.set("docstatus",1)
+			bom.insert(ignore_permissions=True)
+			bom.db_set("workflow_state","Approved", update_modified=False)
+			bom.db_set("docstatus",1, update_modified=False)
 
 
 
@@ -1243,7 +1269,11 @@ def make_pattren_from_variant_so(variant=None,item=None):
 								row=make_pattern.append("sizes",{})
 								row.size=s.size
 								row.image_ptrn=s.image_ptrn
+
+				#make_pattern.set("docstatus",1)
 				make_pattern.save(ignore_permissions=True)
+				make_pattern.db_set("workflow_state","Approved", update_modified=False)
+				make_pattern.db_set("docstatus",1, update_modified=False)
 
 
 @frappe.whitelist()
@@ -1266,6 +1296,7 @@ def make_price_doc(new=None,old=None):
 	child_doc.save(ignore_permissions=True)
 	child_doc.db_set("workflow_state","Approved", update_modified=False)
 	child_doc.db_set("valid_from",before_2_days, update_modified=False)
+	frappe.db.commit()
 
 
 

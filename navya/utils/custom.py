@@ -300,11 +300,10 @@ def bom_approval_so(doc,method):
 @frappe.whitelist()
 def bom_from_bom_approval(doc,method):
 	docitem=frappe.get_doc("Item",doc.item)
-	if docitem.item_group=="Customise":
+	if docitem.item_group=="Customise" and doc.so_approve==0:
 		items=frappe.db.sql("""select parent from `tabSales Order Item` where item_code="{}"   """.format(doc.item),as_dict=1)
 		if len(items)!=0  and doc.docstatus==0:
-			doc.set("so_approve",1)
-
+			doc.db_set("so_approve",1, update_modified=False)
 
 
 

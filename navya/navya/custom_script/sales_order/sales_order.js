@@ -228,20 +228,6 @@ frappe.ui.form.on("Sales Order", "validate", function(frm) {
  
  //---------------------
  
- 
- frappe.ui.form.on('Sales Order', {
-    	event_name(frm) {
-    	   // alert('aaa')
-        	frm.set_query('item_code', 'items', function(frm, cdt, cdn) {
-                return {
-                    query: "navya.api_folder.py.api.filters_events_sales_order",
-					"filters": {
-                    	"event_name":cur_frm.doc.event_name
-                    }
-                };
-            });
-    	}
-    })
  //-----------------------   
 frappe.ui.form.on('Sales Order', {
 	      before_submit(frm) {

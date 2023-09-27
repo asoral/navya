@@ -240,7 +240,7 @@ def sunday_compensation(doc,method):
 
 
 	working_days=[0]
-	hrr=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between "{}"  and "{}"  """.format(doc.employee,doc.start_date,doc.end_date),as_dict=1)
+	hrr=frappe.db.sql("""select DISTINCT start_date from `tabTimesheet` where employee="{}" and start_date between '{}'  and '{}'  """.format(doc.employee,doc.start_date,doc.end_date),as_dict=1)
 	if len(hrr)!=0:
 		working_days.append(len(hrr))
 	
@@ -267,9 +267,5 @@ def sunday_compensation(doc,method):
 		row=doc.append("deductions",{})
 		row.salary_component="Deduction for tea."
 		row.amount=ded_amt
-		
 
-
-
-
-
+	doc.db_update()
