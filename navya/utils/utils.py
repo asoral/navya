@@ -107,7 +107,7 @@ def set_emp_id(doc,method):
 def fetch_custom_attributes(doc,method):
 	if doc.sales_order:
 		docso=frappe.get_doc("Sales Order",doc.sales_order)
-		so=frappe.db.sql("""select bottom_waist,sleeve_length,custom_attributes,bottom_length,tdress,plus,minus   from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
+		so=frappe.db.sql("""select size,bottom_waist,sleeve_length,custom_attributes,bottom_length,tdress,plus,minus   from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
 		if len(so)!=0 and docso.otd=="Customize":
 			if so[0]['custom_attributes']!=None:
 				doc.set("custom_attributes",so[0]['custom_attributes'])
@@ -130,6 +130,9 @@ def fetch_custom_attributes(doc,method):
 			
 			if so[0]['minus']!=None:
 				doc.set("minus",so[0]['minus'])
+
+			if so[0]['size']!=None:
+				doc.set('size',so[0]['size'])
 
 
 

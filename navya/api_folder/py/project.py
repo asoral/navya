@@ -8,7 +8,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import time_diff_in_hours,cint
 import frappe.desk.form.meta
 import frappe.desk.form.load
-from fashion_navya.utils.doc_event.custom import make_rtw_item_pro
+#from fashion_navya.utils.doc_event.custom import make_rtw_item_pro
 from erpnext.stock.dashboard.item_dashboard import get_data
 from navya.api_folder.py.item_variants import create_multiple_variants_custom,create_variant_custom
 from erpnext.controllers.item_variant import create_multiple_variants,generate_keyed_value_combinations,get_variant,create_variant
@@ -908,7 +908,7 @@ def create_multiple_variants_custom(item, args):
 				variant.item_defaults=[vt[0]]
 
 			remove_duplicate(variant.item_code)
-			variant.save()
+			variant.save(ignore_permissions=True)
 			count += 1
 
 	return count
@@ -968,7 +968,7 @@ def enabled_items_kit(doc,method):
 			old=kit_items+"-k"
 			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(kit_items),as_dict=1)
 			if len(e)==0 and not frappe.db.exists("Item",old):
-				n.save()
+				n.save(ignore_permissions=True)
 				if frappe.db.exists("Item",kit_items):
 					doc_item=frappe.get_doc("Item",kit_items)
 					n.db_set("parent_item",doc_item.item_code, update_modified=False)

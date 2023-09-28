@@ -155,7 +155,7 @@ def make_price_doc(doc,method):
 					
 					})
 					
-				child_doc.insert()
+				child_doc.insert(ignore_permissions=True)
 				child_doc.db_set("workflow_state","Approved", update_modified=False)
 				child_doc.db_set("valid_from",before_2_days, update_modified=False)
 				frappe.db.commit()
