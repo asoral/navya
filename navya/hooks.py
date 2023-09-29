@@ -152,7 +152,6 @@ doc_events = {
             "on_submit":["navya.api_folder.py.stock.history_sizes","navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
             "before_submit":["navya.api_folder.py.sales.advance_calculate"],
             "on_update_after_submit":["navya.api_folder.py.sales.price_not_changed","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
-            "on_update":["navya.api_folder.py.sales.set_so_link_item"],
             "before_save":["navya.api_folder.py.sales.update_customer_attribute","navya.api_folder.py.sales.price_not_changed"],
         },
         "Job Card":{
