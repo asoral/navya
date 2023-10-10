@@ -7,12 +7,12 @@
  "docstatus": 0,
  "doctype": "Notification",
  "document_type": "Purchase Order",
- "enabled": 1,
+ "enabled": 0,
  "event": "Save",
  "idx": 0,
  "is_standard": 1,
  "message": "Please update your account balance in Petty Account Navya...",
- "modified": "2023-08-10 14:35:11.848904",
+ "modified": "2023-10-07 16:59:13.532907",
  "modified_by": "pawasthy11@gmail.com",
  "module": "Navya",
  "name": "Petty cash Balance",
@@ -20,7 +20,7 @@
  "recipients": [
   {
    "receiver_by_document_field": "owner",
-   "receiver_by_role": "Patty Cash"
+   "receiver_by_role": "Petty Cash"
   }
  ],
  "send_system_notification": 1,

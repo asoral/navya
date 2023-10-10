@@ -285,9 +285,10 @@ def custom_title_fields(doc,method):
 		net_stock=0
 		net_stock_list=[0]
 		get_stock=get_data(item_code=doc.item_code)
-		for jk in get_stock:
-			if jk['actual_qty']==0:
-				net_stock_list.append(int(jk['actual_qty']))
+		if len(get_stock)!=0:
+			for jk in get_stock:
+				if jk['actual_qty']>0:
+					net_stock_list.append(int(jk['actual_qty']))
 
 
 
