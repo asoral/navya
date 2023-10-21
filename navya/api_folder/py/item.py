@@ -28,7 +28,7 @@ def set_project_att(doc,method):
 @frappe.whitelist(allow_guest=True)
 def set_price_tag(item_code=None):
 	if item_code!=None:
-		rate=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and item_code="{}" ORDER BY modified DESC   """.format(item_code),as_dict=1)
+		rate=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and item_code='{}' ORDER BY modified DESC   """.format(item_code),as_dict=1)
 		if len(rate)!=0:
 			return  rate[0]['price_list_rate']
 		else:
@@ -280,40 +280,74 @@ def custom_title_fields(doc,method):
 		nety=doc.net_stock_value or 0
 		net_int=int(nety)
 
-		#net stock latest fetch 
+		#net stock latest fetch
 		from erpnext.stock.dashboard.item_dashboard import get_data
 		net_stock=0
 		net_stock_list=[0]
+		sstock=[0]
+		sw=[]
+		wsw=[0]
+		project_qty=[0]
+		get_child=frappe.db.sql("""select name from `tabWarehouse` where parent_warehouse='Santushti - NAVYA'   """,as_dict=1)
+		if get_child:
+			for w in get_child:
+				sw.append(w['name'])
+
 		get_stock=get_data(item_code=doc.item_code)
 		if len(get_stock)!=0:
 			for jk in get_stock:
+				if jk['projected_qty']>0:
+					project_qty.append(jk['projected_qty'])
 				if jk['actual_qty']>0:
 					net_stock_list.append(int(jk['actual_qty']))
+				if jk['actual_qty']>0 and jk['warehouse'] in sw:
+					sstock.append(int(jk['actual_qty']))
+
+				if jk['actual_qty']>0 and jk['warehouse'] not  in sw:
+					wsw.append(int(jk['actual_qty']))
 
 
 
+		so_qty=[0]
+		so_per_dl=frappe.db.sql("""select item_code,parent,qty from `tabSales Order Item` where  docstatus=1 and item_code='{}'  and parent in (select name from `tabSales Order` where docstatus=1 and per_delivered <90 and status not in ('Closed','Completed') )  """.format(doc.name),as_dict=1)
+		if len(so_per_dl)!=0:
+			for s in so_per_dl:
+				dn=frappe.db.sql("""select qty from `tabDelivery Note Item` where docstatus=1 and item_code='{}' and against_sales_order='{}'  """.format(doc.name,s['parent']),as_dict=1)
+				if len(dn)==0:
+					so_qty.append(s['qty'])
+		prices=set_price_tag(item_code=doc.item_code)
 		doc.set('net_stock_value',0)
+		doc.set("custom_rate",prices)
+		nts=abs(sum(net_stock_list)-sum(so_qty))
 		doc.db_set("net_stock_value",sum(net_stock_list), update_modified=False)
 		#-------end-------------
 		color_1=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Colour" and parent='{}'  """.format(doc.name),as_dict=1)
 
 		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
 		if not size:
-			data="Stock:{},Size:{}".format(sum(net_stock_list),'None')
+			data="P:{},S:{},NS:{},WS:{},₹{}".format(sum(project_qty),sum(wsw),int(nts),sum(sstock),prices)
 			doc.set('custom_title',data)
 
 		if size:
 			size=size[0]['attribute_value']
-			data="Stock:{},Size:{}".format(sum(net_stock_list) or 0,size)
+			get_sizes=frappe.db.sql("""select abbr from `tabItem Attribute Value` where parent="Size" and attribute_value='{}' """.format(size),as_dict=1)
+			abr=[]
+			if get_sizes:
+				abr.append(get_sizes[0]['abbr'][:3])
+			else:
+				abr.append("NT")
+			data="P:{},S:{},NS:{},WS:{},{},₹{}".format(sum(project_qty),sum(wsw),int(nts),sum(sstock),abr[0],prices)
 			doc.db_set("custom_title",data, update_modified=False)
 			if frappe.db.exists("Clothing sizes",size):
 				doc.db_set("product_size",size, update_modified=False)
-			
+
 		if len(color_1)!=0:
 			if color_1[0]['attribute_value']!=None:
 				colors=color_1[0]['attribute_value'].strip()
 				if frappe.db.exists("Clothes Color",colors):
 					doc.db_set("product_color",colors, update_modified=False)
+
+
 
 
 

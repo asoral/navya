@@ -837,7 +837,7 @@ def copy_attribute_child(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def enabled_items(doc,method):
-	if doc.item_code and doc.variant_of:
+	if doc.item_code and doc.has_variants:
 		kits=doc.item_code
 		parent_doc=frappe.get_doc("Item",doc.variant_of)
 		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
@@ -960,7 +960,7 @@ def remove_duplicate(item=None):
 @frappe.whitelist(allow_guest=True)
 def enabled_items_kit(doc,method):
 	if not doc.get("__islocal"):
-		if doc.item_code and doc.variant_of:
+		if doc.item_code and doc.has_variants:
 			kit_items=doc.item_code
 			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
 			d['item_name']=doc.item_name

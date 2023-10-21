@@ -4,6 +4,7 @@ import datetime
 import json
 from frappe import utils
 from frappe import _, bold
+from frappe.utils import date_diff
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.document import Document
 from frappe.utils import (flt, cint, time_diff_in_hours, get_datetime, getdate,
@@ -421,6 +422,13 @@ def insert_timesheet(jc=None):
 		if i.employee not in emps:
 			user=frappe.session.user
 			from_time=utils.now()
+			split_time=str(from_time).split(" ")
+			get_time=split_time[1].split(":")
+			hour=int(get_time[0])
+			minute=int(get_time[1])
+			if hour==13:
+				if 39>minute:
+					continue
 			make_timesheet = frappe.get_doc({
 				"doctype":"Timesheet",
 				"job_card":jc,
@@ -455,6 +463,20 @@ def submit_timesheet(jc=None):
 			thrs=[]
 			ts=frappe.get_doc("Timesheet",i['name'])
 			for td in ts.time_logs:
+				ddiff=int(date_diff(str(to_time),str(td.from_time)))
+				if ddiff>0:
+					continue
+				split_timet=str(td.from_time).split(" ")
+				get_timet=split_timet[1].split(":")
+				td_close=str(to_time).split(" ")
+				td_closet=td_close[1].split(":")
+				hourt=int(get_timet[0])
+				minutet=int(get_timet[1])
+				if hourt==13:
+					if 39>minutet:
+						continue
+				if 13>hourt and int(td_closet[0])>13:
+					continue
 				hours=time_diff_in_hours(to_time,td.from_time)
 				if hours<0:
 					ts.delete()

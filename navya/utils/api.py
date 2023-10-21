@@ -355,9 +355,25 @@ def submit_timesheet_bulk():
 			ts_doc.set("without_source",1)
 			check_ts=0
 			for td in ts_doc.time_logs:
-				ddiff=date_diff(str(to_time_now),str(td.from_time))
+				ddiff=int(date_diff(str(to_time_now),str(td.from_time)))
 				if ddiff>0:
+					print()
 					continue
+
+
+				fs9=str(td.from_time).split(" ")
+				get_timel=fs9[1].split(":")
+				hourl=int(get_timel[0])
+				minutel=int(get_timel[1])
+				if hourl==13:
+					if 44>minutel:
+						continue
+
+				td_close=str(to_time_now).split(" ")
+				td_closet=td_close[1].split(":")
+				if 13>hourl and int(td_closet[0])>13:
+					continue
+
 				hours=time_diff_in_hours(to_time_now,td.from_time)
 				if td.from_time and 10>int(hours)>0:
 					check_ts +=1

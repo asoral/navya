@@ -151,12 +151,12 @@ def set_values_tb(items=None,values=None):
 		event=frappe.get_doc("Events",values.get('event_name'))
 		if values.get('table_name')=="Sample":
 			for i in items:
-				tb_exits=frappe.db.sql("""select parent from `tabEvent Item` where item_code="{}" """.format(i))
+				tb_exits=frappe.db.sql("""select parent from `tabEvent Item` where item_code='{}'  """.format(i))
 				if  len(tb_exits)==0:
 					row = event.append("event_item", {})
 					row.item_code=i['name']
-					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(i['name']),as_dict=1)
-					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(i['name']),as_dict=1)
+					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(i['name']),as_dict=1)
+					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code='{}' ORDER BY modified DESC """.format(i['name']),as_dict=1)
 					if len(qty)!=0:
 						row.qty=qty[0]['qty']
 					else:
@@ -171,12 +171,12 @@ def set_values_tb(items=None,values=None):
 
 		if values.get('table_name')=="Ready Stock":
 			for i in items:
-				tb_exits=frappe.db.sql("""select parent from `tabEvent Child 2` where item_code="{}" """.format(i))
+				tb_exits=frappe.db.sql("""select parent from `tabEvent Child 2` where item_code='{}' """.format(i))
 				if  len(tb_exits)==0:
 					row = event.append("event_items", {})
 					row.item_code=i['name']
-					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(i['name']),as_dict=1)
-					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(i['name']),as_dict=1)
+					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(i['name']),as_dict=1)
+					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code='{}' ORDER BY modified DESC """.format(i['name']),as_dict=1)
 					if len(qty)!=0:
 						row.qty=qty[0]['qty']
 					else:
@@ -202,8 +202,8 @@ def delete_from_events(doc,method):
 		if frappe.db.exists("Events",doc.event):
 			ev=frappe.get_doc("Events",doc.event)
 			if ev.docstatus==0 and doc.image:
-				frappe.db.sql("""DELETE from `tabEvent Item` where item_code="{}" and parenttype="Events" """.format(doc.item))
-				frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code="{}" and parenttype="Events" """.format(doc.item))
+				frappe.db.sql("""DELETE from `tabEvent Item` where item_code='{}' and parenttype="Events" """.format(doc.item))
+				frappe.db.sql("""DELETE from `tabEvent Child 2` where item_code='{}' and parenttype="Events" """.format(doc.item))
 				frappe.db.commit()
 				
 				
@@ -247,7 +247,7 @@ def insert_items(item=None,table=None,event=None):
 				img_dict['item']=item
 				img_dict['item_name']=get_stock_prices(item)
 				imv=frappe.get_doc(img_dict)
-				exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item="{}" """.format(event,item),as_dict=1)
+				exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item='{}' """.format(event,item),as_dict=1)
 				if len(exits_img)==0:
 					imv.save(ignore_permissions=True)
 
@@ -262,7 +262,7 @@ def insert_items(item=None,table=None,event=None):
 			img_dict['item']=item
 			img_dict['item_name']=get_stock_prices(item)
 			imv=frappe.get_doc(img_dict)
-			exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item="{}" """.format(event,item),as_dict=1)
+			exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item='{}' """.format(event,item),as_dict=1)
 			if len(exits_img)==0:
 				imv.save(ignore_permissions=True)
 
@@ -277,7 +277,7 @@ def insert_items(item=None,table=None,event=None):
 		img_dict['item']=item
 		img_dict['item_name']=get_stock_prices(item)
 		imv=frappe.get_doc(img_dict)
-		exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item="{}" """.format(event,item),as_dict=1)
+		exits_img=frappe.db.sql("""select name from `tabImage View` where event="{}" and item='{}' """.format(event,item),as_dict=1)
 		if len(exits_img)==0:
 			imv.save(ignore_permissions=True)
 
@@ -287,13 +287,13 @@ def insert_items(item=None,table=None,event=None):
 def get_stock_prices(item=None):
 	if item:
 		title=[]
-		ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code="{}" ORDER BY modified DESC """.format(item),as_dict=1)
+		ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code='{}' ORDER BY modified DESC """.format(item),as_dict=1)
 		if len(ip)!=0:
 			title.append(str(math.ceil(ip[0]['price_list_rate'])))
 			if title:
 				title.append(str(u'\u20B9'))
 				tit=''.join(map(str, title))
-				qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code="{}" """.format(item),as_dict=1)
+				qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(item),as_dict=1)
 				if len(qty)!=0:
 					if qty[0]['qty']!=None:
 						return tit+"-"+"("+"Stock:"+str(int(qty[0]['qty']))+")"			
@@ -332,7 +332,7 @@ def delete_item_from_event(event=None):
 
 	for s in  eitem:
 		if s  not in all_item:
-			frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item="{}" and event='{}'  """.format(s,event))
+			frappe.db.sql(""" DELETE FROM `tabImage View` WHERE item='{}' and event='{}'  """.format(s,event))
 			frappe.db.commit()
 
 	event_image=[]
