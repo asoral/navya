@@ -492,7 +492,7 @@ def work_order_bulk(items=None,doc=None,wqty=None):
 					d['qty']=int(wqty)
 					wo=frappe.get_doc(d)
 					wo.save()
-					#frappe.db.commit()
+					frappe.db.commit()
 					frappe.msgprint("Work Order Created successfully")
 
 			

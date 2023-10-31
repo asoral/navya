@@ -1176,6 +1176,7 @@ def bom_copy_so_enabled_item(variant=None,item=None):
 			bom=frappe.get_doc({
 				'doctype': 'BOM',
 				'item':item,
+				'pattern_not_required':1,
 				"default_pattern":get_bom_name[0]['default_pattern'],
 				#"project":get_bom_name[0]['project']
 			})
@@ -1183,8 +1184,21 @@ def bom_copy_so_enabled_item(variant=None,item=None):
 				bom.set("project",get_bom_name[0]['project'])
 
 			bom_tb=frappe.get_doc("BOM",get_bom_name[0]['name'])
+			raw_table=[]
+			for j in bom_tb.items:
+				j_split=j.item_code.split("-")
+				j_dict=j.as_dict()
+				if j_split[-1]=="k":
+					main_item=item+"-k"
+					if frappe.db.exists("Item",main_item):
+						j_dict['item_code']=main_item
+					else:
+						frappe.msgprint("Kit Item is missing for Parent Item")
+						#return
+				raw_table.append(j_dict)
 			
-			for item in   bom_tb.items:
+			
+			for item in raw_table:
 				row=bom.append('items', {})
 				row.item_code=item.item_code
 				row.qty=item.qty
@@ -1211,6 +1225,7 @@ def bom_copy_so_enabled_item(variant=None,item=None):
 			bom.conversion_rate=bom_tb.conversion_rate
 			#bom.set("docstatus",1)
 			bom.insert(ignore_permissions=True)
+			bom.submit()
 			bom.db_set("workflow_state","Approved", update_modified=False)
 			bom.db_set("docstatus",1, update_modified=False)
 

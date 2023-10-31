@@ -154,9 +154,9 @@ def set_values_tb(items=None,values=None):
 				tb_exits=frappe.db.sql("""select parent from `tabEvent Item` where item_code='{}'  """.format(i))
 				if  len(tb_exits)==0:
 					row = event.append("event_item", {})
-					row.item_code=i['name']
-					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(i['name']),as_dict=1)
-					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code='{}' ORDER BY modified DESC """.format(i['name']),as_dict=1)
+					row.item_code=i["name"]
+					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(i["name"]),as_dict=1)
+					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code='{}' ORDER BY modified DESC """.format(i["name"]),as_dict=1)
 					if len(qty)!=0:
 						row.qty=qty[0]['qty']
 					else:
@@ -165,7 +165,7 @@ def set_values_tb(items=None,values=None):
 						row.rate=ip[0]['price_list_rate']
 					else:
 						row.rate=0
-					doc_item=frappe.get_doc("Item",i['name'])
+					doc_item=frappe.get_doc("Item",i["name"])
 					row.item_name=doc_item.item_name
 					event.save()
 
@@ -174,9 +174,9 @@ def set_values_tb(items=None,values=None):
 				tb_exits=frappe.db.sql("""select parent from `tabEvent Child 2` where item_code='{}' """.format(i))
 				if  len(tb_exits)==0:
 					row = event.append("event_items", {})
-					row.item_code=i['name']
-					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(i['name']),as_dict=1)
-					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code='{}' ORDER BY modified DESC """.format(i['name']),as_dict=1)
+					row.item_code=i["name"]
+					qty=frappe.db.sql("""select sum(actual_qty) as qty from `tabBin` where item_code='{}' """.format(i["name"]),as_dict=1)
+					ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where workflow_state="Approved" and  item_code='{}' ORDER BY modified DESC """.format(i["name"]),as_dict=1)
 					if len(qty)!=0:
 						row.qty=qty[0]['qty']
 					else:
@@ -185,7 +185,7 @@ def set_values_tb(items=None,values=None):
 						row.rate=ip[0]['price_list_rate']
 					else:
 						row.rate=0
-					doc_item=frappe.get_doc("Item",i['name'])
+					doc_item=frappe.get_doc("Item",i["name"])
 					row.item_name=doc_item.item_name
 					event.save()
 
