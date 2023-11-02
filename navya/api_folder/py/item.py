@@ -316,12 +316,19 @@ def custom_title_fields(doc,method):
 		doc.db_set("net_stock_value",get_total_bal, update_modified=False)
 		rvqty=reserve_qty(item_code=doc.item_code) or 0
 		net_total_res=get_total_bal-rvqty
+		penqty=get_pending_qty(item_code=doc.name)
+		doc.set("custom_ps",0)
+		doc.set("custom_ps",float(penqty))
+		doc.set("custom_as",0)
+		doc.set("custom_as",float(net_total_res))
+		doc.set("custom_ws",0)
+		doc.set("custom_ws",float(sum(santushti_stock_bal)))
 		#-------end-------------
 		color_1=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Colour" and parent='{}'  """.format(doc.name),as_dict=1)
 
 		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
 		if not size:
-			data="WS:{},AS:{},NS:{},RS:{},₹{}".format(sum(santushti_stock_bal),get_total_bal,net_total_res,rvqty,prices)
+			data="SS:{},NS:{},AS:{},WS:{},RS:{},₹{}".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,prices)
 			doc.set('custom_title',data)
 
 		if size:
@@ -332,7 +339,7 @@ def custom_title_fields(doc,method):
 				abr.append(get_sizes[0]['abbr'][:3])
 			else:
 				abr.append("NT")
-			data="WS:{},AS:{},NS:{},RS:{},{},₹{}".format(sum(santushti_stock_bal),get_total_bal,net_total_res,rvqty,abr[0],prices)
+			data="SS:{},NS:{},AS:{},WS:{},RS:{},{},₹{}".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,abr[0],prices)
 			doc.db_set("custom_title",data, update_modified=False)
 			if frappe.db.exists("Clothing sizes",size):
 				doc.db_set("product_size",size, update_modified=False)
@@ -703,4 +710,11 @@ def reserve_qty(item_code=None):
 def get_pending_qty(item_code=None):
 	pqty=[0]
 	if item_code:
-		get_wo=frappe.db.sql("""select name,qty,produced_qty from `tabWork Order` where production_item='{}' and docstatus=1 and produced_qty!=qty   """.format(item_code),as_dict=1)
+		get_wo=frappe.db.sql("""select  name,qty,produced_qty from `tabWork Order` where production_item='{}' and docstatus=1 and produced_qty!=qty and status not in ('Completed','Closed')   """.format(item_code),as_dict=1)
+		if len(get_wo)!=0:
+			for i in get_wo:
+				pending_qty_to_produce = float(i['qty']) - float(i['produced_qty'])
+				pqty.append(pending_qty_to_produce)
+
+	return sum(pqty)
+

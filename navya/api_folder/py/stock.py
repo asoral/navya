@@ -127,6 +127,10 @@ def stock_reconcilation_match(event=None):
 	stock_items=[]
 	item_repeat=[]
 	duplicate_item=[]
+	child_w=frappe.db.sql("""select name from `tabWarehouse` where parent_warehouse="Santushti - NAVYA" and disabled=0  """,as_dict=1)
+	s_w=[]
+	for cm in child_w:
+		s_w.append(cm['name'])
 	for i in doc.event_item:
 		from erpnext.stock.dashboard.item_dashboard import get_data
 		data=get_data(item_code=i.item_code)
@@ -134,7 +138,7 @@ def stock_reconcilation_match(event=None):
 			sent_qty=int(i.qty_sent)
 			duplicate_item.append(i.item_code)
 			for n in data:
-				if not  n['actual_qty']<0 and sent_qty!=0:
+				if not  n['actual_qty']<0 and sent_qty!=0 and n['warehouse'] not in s_w:
 					actual_qty=int(n['actual_qty'])
 					if actual_qty>=sent_qty:
 						d={}
@@ -190,7 +194,7 @@ def stock_reconcilation_match(event=None):
 			sent_qty=int(i.qty_sent)
 			duplicate_item.append(i.item_code)
 			for n in data:
-				if not  n['actual_qty']<0 and sent_qty!=0:
+				if not  n['actual_qty']<0 and sent_qty!=0 and n['warehouse'] not in s_w:
 					actual_qty=int(n['actual_qty'])
 					if actual_qty>=sent_qty:
 						d={}
