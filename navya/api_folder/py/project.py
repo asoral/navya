@@ -1230,6 +1230,140 @@ def bom_copy_so_enabled_item(variant=None,item=None):
 			bom.db_set("docstatus",1, update_modified=False)
 
 
+#draft bom
+@frappe.whitelist()
+def bom_copy_so_draft(variant=None,item=None):
+	if not variant and not item:
+		return
+
+	doc=frappe.get_doc("Item",variant)
+	if  doc.variant_of:
+		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  and is_default=1 limit 1  """.format(doc.name),as_dict=1)
+		if len(get_bom_name)!=0:
+			frappe.logger().debug(f"pkijk----------oooooowwwooooo-------- {get_bom_name[0]['project']}")
+			bom=frappe.get_doc({
+				'doctype': 'BOM',
+				'item':item,
+				'pattern_not_required':1,
+				"default_pattern":get_bom_name[0]['default_pattern'],
+				#"project":get_bom_name[0]['project']
+			})
+			if get_bom_name[0]['project']!=None:
+				bom.set("project",get_bom_name[0]['project'])
+
+			bom_tb=frappe.get_doc("BOM",get_bom_name[0]['name'])
+			raw_table=[]
+			for j in bom_tb.items:
+				j_split=j.item_code.split("-")
+				j_dict=j.as_dict()
+				if j_split[-1]=="k":
+					main_item=item+"-k"
+					if frappe.db.exists("Item",main_item):
+						j_dict['item_code']=main_item
+					else:
+						frappe.msgprint("Kit Item is missing for Parent Item")
+						#return
+				raw_table.append(j_dict)
+			
+			
+			for item in raw_table:
+				row=bom.append('items', {})
+				row.item_code=item.item_code
+				row.qty=item.qty
+				row.uom=item.uom
+
+			if len(bom_tb.scrap_items)!=0:
+				for sc in bom_tb.scrap_items:
+					row=bom.append('scrap_items', {})
+					row.item_code=sc.item_code
+					row.stock_qty=sc.stock_qty
+
+			if len(bom_tb.exploded_items)!=0:
+				for ei in bom_tb.exploded_items:
+					row=bom.append('exploded_items', {})
+					row.item_code=ei.item_code
+					row.stock_qty=ei.stock_qty
+
+			if bom_tb.operations:
+				bom.routing=bom_tb.routing
+				bom.set('operations',bom_tb.operations)
+				bom.with_operations = 1
+
+			bom.set('plc_conversion_rate',bom_tb.plc_conversion_rate)
+			bom.conversion_rate=bom_tb.conversion_rate
+			#bom.set("docstatus",1)
+			bom.insert(ignore_permissions=True)
+			frappe.db.commit()
+
+
+
+#submited
+@frappe.whitelist()
+def bom_copy_so_enabled_submit(variant=None,item=None):
+	if not variant and not item:
+		return
+
+	doc=frappe.get_doc("Item",variant)
+	if  doc.variant_of:
+		get_bom_name=frappe.db.sql("""select * from `tabBOM` where item="{}"  and is_default=1 limit 1  """.format(doc.name),as_dict=1)
+		if len(get_bom_name)!=0:
+			frappe.logger().debug(f"pkijk----------oooooowwwooooo-------- {get_bom_name[0]['project']}")
+			bom=frappe.get_doc({
+				'doctype': 'BOM',
+				'item':item,
+				'pattern_not_required':1,
+				"default_pattern":get_bom_name[0]['default_pattern'],
+				#"project":get_bom_name[0]['project']
+			})
+			if get_bom_name[0]['project']!=None:
+				bom.set("project",get_bom_name[0]['project'])
+
+			bom_tb=frappe.get_doc("BOM",get_bom_name[0]['name'])
+			raw_table=[]
+			for j in bom_tb.items:
+				j_split=j.item_code.split("-")
+				j_dict=j.as_dict()
+				if j_split[-1]=="k":
+					main_item=item+"-k"
+					if frappe.db.exists("Item",main_item):
+						j_dict['item_code']=main_item
+					else:
+						frappe.msgprint("Kit Item is missing for Parent Item")
+						#return
+				raw_table.append(j_dict)
+			
+			
+			for item in raw_table:
+				row=bom.append('items', {})
+				row.item_code=item.item_code
+				row.qty=item.qty
+				row.uom=item.uom
+
+			if len(bom_tb.scrap_items)!=0:
+				for sc in bom_tb.scrap_items:
+					row=bom.append('scrap_items', {})
+					row.item_code=sc.item_code
+					row.stock_qty=sc.stock_qty
+
+			if len(bom_tb.exploded_items)!=0:
+				for ei in bom_tb.exploded_items:
+					row=bom.append('exploded_items', {})
+					row.item_code=ei.item_code
+					row.stock_qty=ei.stock_qty
+
+			if bom_tb.operations:
+				bom.routing=bom_tb.routing
+				bom.set('operations',bom_tb.operations)
+				bom.with_operations = 1
+
+			bom.set('plc_conversion_rate',bom_tb.plc_conversion_rate)
+			bom.conversion_rate=bom_tb.conversion_rate
+			#bom.set("docstatus",1)
+			bom.insert(ignore_permissions=True)
+			bom.submit()
+			bom.db_set("workflow_state","Approved", update_modified=False)
+			bom.db_set("docstatus",1, update_modified=False)
+
 
 
 @frappe.whitelist()
