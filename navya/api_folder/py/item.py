@@ -328,7 +328,7 @@ def custom_title_fields(doc,method):
 
 		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
 		if not size:
-			data="SS:{},NS:{},AS:{},WS:{},RS:{},₹{}".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,prices)
+			data="SS:{},NS:{},AS:{},WS:{},RS:{},₹{},{}%".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,prices,doc.max_discount)
 			doc.set('custom_title',data)
 
 		if size:
@@ -339,7 +339,7 @@ def custom_title_fields(doc,method):
 				abr.append(get_sizes[0]['abbr'][:3])
 			else:
 				abr.append("NT")
-			data="SS:{},NS:{},AS:{},WS:{},RS:{},{},₹{}".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,abr[0],prices)
+			data="SS:{},NS:{},AS:{},WS:{},RS:{},{},₹{},{}%".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,abr[0],prices,doc.max_discount)
 			doc.db_set("custom_title",data, update_modified=False)
 			if frappe.db.exists("Clothing sizes",size):
 				doc.db_set("product_size",size, update_modified=False)

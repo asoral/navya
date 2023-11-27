@@ -767,38 +767,6 @@ function create_second_time_item(frm)	{
 //--------------------------------------------
 
 
-frappe.ui.form.on('Project', {
-                refresh(frm) {
-                     if(cur_frm.doc.__islocal===undefined){
-						var q=cur_frm.get_selected()
-						var pt=q["project_attribute"]
-						console.log(pt,44444444444444444)
-						
-                            cur_frm.add_custom_button(__('make MR'),
-                        function() {
-                                frappe.model.open_mapped_doc({
-                                            method:"navya.api_folder.py.api.project_to_mr",
-                                        frm:cur_frm,
-										names_items:pt,
-                                    })
-                                }, __("Make"));
-
-        }
-        }
-
-
-        })
-
-
-
-
-
-
-
-
-
-
-
 
 
 
