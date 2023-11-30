@@ -1292,7 +1292,7 @@ if(tb3){
 		primary_action(values) {
 			console.log(values.wqty);
 			frappe.call({
-				method: "navya.api_folder.py.test.work_order_bulk",
+				method: "fashion_navya.utils.doc_event.api_3.make_work_order_project",
 						args: {
 							"items":items,
 							"doc":cur_frm.doc.name,
