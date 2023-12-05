@@ -114,7 +114,12 @@ def make_timesheet_miss_td(val=None):
 
 
 @frappe.whitelist()
-def make_timesheet_miss_manul(why=None,emp=None,from_time=None,to_time=None,name=None):
+def make_timesheet_miss_manul(why=None,emp=None,from_time=None,to_time=None,name=None,jc=None,task=None,item=None):
+	if not jc and not task and not item:
+		frappe.throw("कोई भी  Source type nahi hai नहीं है,Item,task ,Job card(इन मैं से एक होना चाहिए तभी  submit होगी)")
+
+
+
 	split_time=from_time.split(" ")
 	get_date_split=split_time[0]
 	d={"doctype":"Timesheet","employee":emp}
@@ -123,6 +128,16 @@ def make_timesheet_miss_manul(why=None,emp=None,from_time=None,to_time=None,name
 	d['missing']=1
 	d['verified']="in review"
 	d["why"]=why
+	if jc:
+		d['job_card']=jc
+
+	if task:
+		d['task']=task
+
+	if item:
+
+		d['item']=item
+
 	doc=frappe.get_doc(d)
 	row=doc.append("time_logs",{})
 	row.activity_type="Execution"

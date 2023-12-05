@@ -6,7 +6,7 @@ from erpnext.controllers.item_variant import  create_multiple_variants
 from erpnext.accounts.utils import get_balance_on
 from frappe import utils
 from  erpnext.selling.doctype.sales_order.sales_order import  make_work_orders
-from frappe.utils import getdate, add_days, add_years, cstr
+from frappe.utils import getdate, add_days, add_years, cstr,add_to_date
 import re
 
 
@@ -215,10 +215,23 @@ def make_work_orders(items, sales_order, company, project=None):
 
 
 @frappe.whitelist()
-def  date_sub_work_order(doc,method):
-	if doc.expected_delivery_date:
-		new_date=add_days(doc.expected_delivery_date,-2)
-		doc.set("expected_delivery_date",new_date)
+def date_sub_work_order(doc,method):
+	if doc.material_request and not doc.sales_order:
+		mr=frappe.get_doc("Material Request",doc.material_request)
+		for i in mr.items:
+			if i.sales_order and i.item_code==doc.production_item:
+				so=frappe.get_doc("Sales Order",i.sales_order)
+				for s in so.items:
+					if s.item_code==doc.production_item:
+						ndate = add_to_date(str(s.delivery_date), days=-3, as_string=True)
+						doc.set("expected_delivery_date",ndate)
+	else:
+		if doc.sales_order:
+			so=frappe.get_doc("Sales Order",doc.sales_order)
+			for s in so.items:
+				if s.item_code==doc.production_item:
+					ndate = add_to_date(str(s.delivery_date), days=-3, as_string=True)
+					doc.set("expected_delivery_date",ndate)
 
 
 
