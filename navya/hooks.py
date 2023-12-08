@@ -188,7 +188,7 @@ doc_events = {
             },
             "BOM":{
                 "before_insert":["navya.utils.utils.bom_save_on_project","navya.utils.custom.bom_from_bom_approval"],
-                "before_submit":["navya.utils.api.make_item_price","navya.api_folder.py.bom.set_pattern_links","navya.api_folder.py.api.check_pattern_stage","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
+                "before_submit":["navya.utils.api.make_item_price","navya.api_folder.py.api.check_pattern_stage","navya.navya.custom_script.bom.bom.sheet_approved","navya.api_folder.py.bom.fabric_qty","navya.api_folder.py.bom.pattern_required_bom"],
                 "on_update":["navya.api_folder.py.item.pattern_not_required","navya.api_folder.py.item.pattern_not_required","navya.utils.api.delete_price_bom"],
                 "validate":["navya.api_folder.py.work_order.bom_submit","navya.api_folder.py.item.check_item_disabled"],
                 "after_insert":['navya.api_folder.py.project.make_scrap_item_bom'],

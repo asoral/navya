@@ -1,0 +1,28 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.custom_bom==0 and doc.custom_is_so==1",
+ "creation": "2023-12-06 10:41:18.810228",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Material Request",
+ "enabled": 1,
+ "event": "Submit",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Add your message here",
+ "modified": "2023-12-06 10:42:28.224804",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "MAke BOM",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_role": "Design Team"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "TO Make BOM for ITems"
+}

@@ -1,0 +1,29 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.custom_bom==0",
+ "creation": "2023-12-06 10:35:21.081167",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Material Request",
+ "enabled": 1,
+ "event": "Submit",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "To Make BOM for MR Items",
+ "modified": "2023-12-06 10:36:38.867675",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "MR WIthour BOM",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "",
+   "receiver_by_role": "Design Team"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "TO Make for MR ITems"
+}
