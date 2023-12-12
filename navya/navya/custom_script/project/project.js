@@ -365,7 +365,7 @@ frappe.ui.form.on('Project', {
 		if(cur_frm.doc.__islocal==undefined){
 		if(cur_frm.doc.__islocal==undefined){
 		if (frappe.model.can_read("Task")) {
-             frm.add_custom_button(__("ImageView"), function () {
+             frm.add_custom_button(__("Pattern"), function () {
                                         create_image(frm)
 
                                             frappe.route_options = {
@@ -376,12 +376,41 @@ frappe.ui.form.on('Project', {
                                       //setTimeout(location.reload(), 7000);
 
 
-                                },__("Make"));
+                                },__("Images"));
 	}
 	}
 	}
 	}
 })
+
+
+frappe.ui.form.on('Project', {
+	refresh(frm,cdt,cdn) {
+		// your code here
+		if(!cur_frm.doc.__islocal){
+		//if(cur_frm.doc.__islocal==undefined){
+		//if (frappe.model.can_read("Task")) {
+             frm.add_custom_button(__("Item"), function () {
+                                        create_image_item(frm)
+
+                                            frappe.route_options = {
+                                                "project": frm.doc.name,
+												"project_item":1,
+                                        };
+                                        frappe.set_route("List", "Image View", "image");
+                                        //cur_frm.reload_doc()
+                                      //setTimeout(location.reload(), 7000);
+
+
+                                },__("Images"));
+	//}
+	//}
+	}
+	}
+})
+
+
+
 
 function create_image(frm){
     frappe.call({
@@ -389,6 +418,22 @@ function create_image(frm){
         args: {
             "project":cur_frm.doc.name,
             "doctype":cur_frm.doc.doctype,
+        },
+        callback(r) {
+
+        }
+    });
+
+
+}
+
+
+function create_image_item(frm){
+	//alert("in progrss")
+    frappe.call({
+        method: "navya.utils.utils.image_view_project_item",
+        args: {
+            "project":cur_frm.doc.name,
         },
         callback(r) {
 

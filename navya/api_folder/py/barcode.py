@@ -273,7 +273,7 @@ def create_barcode_pylib_hook(doc,method):
 		doc.barcodes=[]
 		row=doc.append("barcodes",{})
 		row.barcode=b_code_list[0]
-		doc.save()
+		#doc.save()
 		frappe.db.commit()
 
 frappe.whitelist()

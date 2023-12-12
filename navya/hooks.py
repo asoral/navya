@@ -149,9 +149,9 @@ doc_events = {
         },
         "Sales Order":{
             "after_insert":["navya.api_folder.py.sales.warehouse_set_delivery_type_so","navya.api_folder.py.item.finding_warehouse_si_before_insert_so","navya.utils.api.make_task_alteration"],
-            "on_submit":["navya.api_folder.py.stock.history_sizes","navya.utils.custom.add_so_in_pattern","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
+            "on_submit":["navya.api_folder.py.stock.history_sizes","navya.utils.custom.bom_approval_so"],
             "before_submit":["navya.api_folder.py.sales.advance_calculate"],
-            "on_update_after_submit":["navya.api_folder.py.sales.price_not_changed","navya.utils.custom.bom_approval_so","navya.api_folder.py.sales.link_so_pttern"],
+            "on_update_after_submit":["navya.api_folder.py.sales.price_not_changed","navya.utils.custom.bom_approval_so"],
             "before_save":["navya.api_folder.py.sales.update_customer_attribute","navya.api_folder.py.sales.price_not_changed"],
         },
         "Job Card":{

@@ -107,8 +107,8 @@ def set_emp_id(doc,method):
 def fetch_custom_attributes(doc,method):
 	if doc.sales_order:
 		docso=frappe.get_doc("Sales Order",doc.sales_order)
-		so=frappe.db.sql("""select size,bottom_waist,sleeve_length,custom_attributes,bottom_length,tdress,plus,minus   from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
-		if len(so)!=0 and docso.otd=="Customize":
+		so=frappe.db.sql("""select bottom_waist,sleeve_length,custom_attributes,bottom_length,tdress,plus,minus   from `tabSales Order Item` where parent="{}" and item_code="{}"  limit 1 """.format(doc.sales_order,doc.production_item),as_dict=1)
+		if len(so)!=0 and docso.customise_d==1:
 			if so[0]['custom_attributes']!=None:
 				doc.set("custom_attributes",so[0]['custom_attributes'])
 			
@@ -131,15 +131,12 @@ def fetch_custom_attributes(doc,method):
 			if so[0]['minus']!=None:
 				doc.set("minus",so[0]['minus'])
 
-			if so[0]['size']!=None:
-				doc.set('size',so[0]['size'])
-
 
 
 
 			
 		so_doc=frappe.get_doc("Sales Order",doc.sales_order)
-		if len(so_doc.measurements)!=0 and so_doc.otd=="Made To Measure":
+		if len(so_doc.measurements)!=0 and so_doc.made_to_measure==1:
 			doc.set('silhouette',so_doc.silhouette)
 			for  i in  so_doc.measurements:
 				row=doc.append("measurements_child",{})
@@ -234,16 +231,6 @@ def make_template_item(doc,method):
 					create_multiple_variants_custom(parent,m_str)
 
 
-	#get_all_item=frappe.db.sql("""select item_code,variant_of,has_variants  from `tabItem` where project="{}"  """.format(doc.name),as_dict=1)
-	#if len(get_all_item)!=0:
-	#	for i in get_all_item:
-	#		if i['has_variants']==1:
-	#			row=doc.append('project_item', {})
-	#			row.item_code=i['item_code']
-
-	#		else:
-	#			row=doc.append('project_attribute', {})
-	#			row.item_code=i['item_code']
 	doc.reload()
 
 @frappe.whitelist()
@@ -376,7 +363,7 @@ def image_view_project(project=None,doctype=None):
 				frappe.logger().debug(f"all_doctype_name...{project_file_name}")
 				for file_project in project_file_name:
 					if project==file_project['attached_to_name']:
-						flag_images_exists=frappe.db.sql("""select name from `tabImage View` where project="{}" and image="{}"  """.format(project,file_project['file_url']),as_dict=1)
+						flag_images_exists=frappe.db.sql("""select * from `tabImage View` where project="{}" and image="{}"  """.format(project,file_project['file_url']),as_dict=1)
 						if len(flag_images_exists)==0:
 							disp_1 = frappe.get_doc({
 								'doctype': 'Image View',
@@ -524,7 +511,7 @@ def stock_from_events(source_name, target_doc=None):
 						"qty_sent":"qty",
 						"uom":"uom",
 						"rate":"items_price",
-                        "warehouse_1":"s_warehouse"
+                        "source_warehouse":"s_warehouse"
 				}
             		},
 				"Event Child 2": {
@@ -534,7 +521,7 @@ def stock_from_events(source_name, target_doc=None):
                       			  "qty_sent":"qty",
                       		  "uom":"uom",
 								"rate":"items_price",
-                      		  "warehouse_1":"s_warehouse"
+                      		  "source_warehouse":"s_warehouse"
 
            		 }
 
@@ -690,3 +677,25 @@ def remove_attach():
 
 
 
+#image view displaying
+@frappe.whitelist()
+def image_view_project_item(project=None):
+	if project:
+		item_list=[]
+		get_items=frappe.db.sql("""select name,image from `tabItem` where project='{}' and disabled=0 and image is not null  """.format(project),as_dict=1)
+		if get_items:
+			for i in get_items:
+				item=i['name']
+				exists_img=frappe.db.sql("""select name from `tabImage View` where project="{}" and image='{}' and item='{}'  """.format(project,i['image'],i['name']),as_dict=1)
+				if not exists_img and item not in item_list:
+					#frappe.nsgprint("en")
+					d={"doctype":"Image View","project":project}
+					d['image']=i['image']
+					d['item']=i['name']
+					d['project_item']=1
+					img_doc=frappe.get_doc(d)
+					img_doc.insert()
+					item_list.append(item)
+
+
+						

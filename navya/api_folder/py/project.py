@@ -392,6 +392,9 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				ntstock=[0]
 				prtqty=[0]
 				potqty=[0]
+				#subcontacting orders
+				get_sr=frappe.db.sql("""select sum(qty) as qty from `tabSubcontracting Receipt Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
+				get_sub_orders=frappe.db.sql("""select sum(qty) as qty from `tabSubcontracting Order Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
 				if psub:
 					for op  in  psub:
 						podoc12=frappe.get_doc("Purchase Order",op['parent'])
@@ -470,7 +473,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 							row.wqty=0
 
 						if mqty:
-							row.mnqty=mqty[0]['qty']
+							row.custom_mnqty=mqty[0]['qty']
 						else:
 							row.mnqty=0
 						if ntstock:
@@ -502,6 +505,13 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 							split_title=i['custom_title'].split(":")
 							split_1=split_title[-1]
 							row.size=split_1
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
 
 
 				elif  i['has_variants']==0 and i['variant_of']==None:
@@ -542,6 +552,19 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						row.po_qty=sum(potqty)
 					else:
 						row.po_qty=0
+					
+
+					if get_sub_orders:
+						row.custom_subqty=get_sub_orders[0]['qty']
+						
+					if get_sr:
+						row.custom_srqty=get_sr[0]['qty']
+
+						
+					if mqty:
+						row.custom_mnqty=mqty[0]['qty']
+
+					
 					
 				if  i['has_variants']==0 and i['item_group']=="Ready Stock":
 					frappe.logger("my").debug(f"pppminea11 ")
@@ -594,6 +617,15 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						split_title=i['custom_title'].split(":")
 						split_1=split_title[-1]
 						row.size=split_1
+						
+						
+					if get_sub_orders:
+						row.subqty=get_sub_orders[0]['qty']
+						
+						
+					if get_sr:
+						row.srqty=get_sr[0]['qty']
+
 
 					
 					

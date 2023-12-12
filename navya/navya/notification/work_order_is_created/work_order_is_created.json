@@ -1,0 +1,27 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "creation": "2023-12-09 09:43:49.756968",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Work Order",
+ "enabled": 1,
+ "event": "Submit",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Work Order is Ready to Start",
+ "modified": "2023-12-09 09:45:47.967759",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Work Order is created",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_role": "Notify WO Team"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "Please check ,Work Order is created"
+}
