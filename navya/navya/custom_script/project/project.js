@@ -823,7 +823,7 @@ frappe.ui.form.on('Project', {
             if(cur_frm.doc.__islocal==undefined){
 
 
-			cur_frm.add_custom_button(__('Make Variant'),
+			cur_frm.add_custom_button(__('One Variant'),
 							function() {
 				//-------------------
 				var tb_item=[]
@@ -1019,7 +1019,7 @@ frappe.ui.form.on('Project', {
 	    if(cur_frm.doc.__islocal==undefined){
 
 						if (frappe.model.can_read("Task")) {
-							 frm.add_custom_button(__("make Collection"), function () {
+							 frm.add_custom_button(__("Collection"), function () {
 							        //----------------------------------
 
 							            return new Promise(function(resolve, reject) {
@@ -1085,7 +1085,7 @@ frappe.ui.form.on('Project', {
 
 
 
-												},__("Make"));
+												},__("Custom"));
 					}
 
 					}
@@ -1371,7 +1371,7 @@ if(tb3){
 //---------custom variants
 
 frappe.ui.form.on('Project',  'refresh',  function(frm) {
-	frm.add_custom_button(__('Bulk Custom Variants'), function(){
+	frm.add_custom_button(__('Variants Custom for Size'), function(){
 			var values_list=['Custom x large','Custom large','Custom small','Custom x small','Custom small','Custom xx large']
 			let d = new frappe.ui.Dialog({
 				title: 'Select Custom Size',
@@ -1452,7 +1452,7 @@ frappe.ui.form.on('Project',  'refresh',  function(frm) {
 
 //--------------------
 frappe.ui.form.on('Project', 'refresh', function(frm) {
-	frm.add_custom_button(__('Make multi Variant'), function() {
+	frm.add_custom_button(__('Multi variant For Template'), function() {
 		  var fields = [];
 		  var tem_list=[];
 		  for (var i = 0; i < cur_frm.doc.project_item.length; i++) {

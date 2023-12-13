@@ -1020,7 +1020,7 @@ def make_kit_for_item(name=None):
 	if doc.item_code and doc.variant_of:
 		kits=doc.item_code
 		parent_doc=frappe.get_doc("Item",doc.variant_of)
-		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Meter","item_code":doc.item_code+"-k","image":doc.image}
+		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
 		d['item_name']=doc.item_name
 		if parent_doc.project:
 			d['project']=parent_doc.project

@@ -96,7 +96,7 @@ class CustomPayrollEntry(PayrollEntry):
 				total_hour_current.append(total_hours)
 			
 			print(sum(total_hour_current),d['employee'])
-			if sum(total_hour_current)>80:
+			if sum(total_hour_current)>70:
 				self.append("employees", d)
 					
 					
