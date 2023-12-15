@@ -659,6 +659,7 @@ def finding_warehouse_si_before_insert(doc,method):
 
 @frappe.whitelist()
 def finding_warehouse_si_before_insert_so(doc,method):
+	return
 	stock_val=[]
 	idx_count=[]
 	not_stock=[]
