@@ -13,7 +13,7 @@ import erpnext
 from erpnext.stock.valuation import FIFOValuation, LIFOValuation
 
 BarcodeScanResult = Dict[str, Optional[str]]
-
+#from PIL import ImageFont
 
 
 #---------barcode ------create_barcode_pylib

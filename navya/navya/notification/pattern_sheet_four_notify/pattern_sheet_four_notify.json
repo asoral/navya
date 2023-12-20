@@ -1,0 +1,28 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.sheet_no==4",
+ "creation": "2023-12-19 17:52:48.856755",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Pattern",
+ "enabled": 1,
+ "event": "Submit",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Add your message here",
+ "modified": "2023-12-19 17:52:48.856755",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Pattern Sheet Four Notify",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_role": "Project Assistant"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "Pattern is approved for Sheet No :- 4 Please Check"
+}
