@@ -265,7 +265,7 @@
    "fieldname": "silhoutte",
    "fieldtype": "Select",
    "hidden": 1,
-   "options": "\nP-Garara\nP-Shirt\nP-Swim Suit\nP-Belt\nP-Cardigan\nP-Shift\nP-Mask\nP-Tunic\nP-Jumpsuit\nP-Saree\nP-Lahenga\nP-Dhoti Pant\nP-Coat/Cape/Jacket\nP-Blouse\nP-Skirt\nP-Pant/Culotte\nP-Gown\nP-Dress\nP-Top\nP-Kurta",
+   "options": "\np",
    "read_only": 1
   },
   {
@@ -456,7 +456,7 @@
   }
  ],
  "max_attachments": 20,
- "modified": "2023-08-10 12:53:25.722053",
+ "modified": "2023-12-20 19:06:02.434623",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
