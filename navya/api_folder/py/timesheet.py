@@ -152,7 +152,8 @@ def  validate_overtime(doc,method):
 @frappe.whitelist()
 def checkovertime(employee=None,start_date=None):
 	today_date=utils.today()
-	if employee and start_date==today_date:
+	user=frappe.session.user
+	if employee and start_date==today_date and user!="pawasthy11@gmail.com":
 		schduled_date=frappe.db.sql("""select name from `tabScheduled Planner` where "{}" between from_date and to_date limit 1 """.format(start_date),as_dict=1)
 		if len(schduled_date)!=0:
 			get_sp=frappe.get_doc("Scheduled Planner",schduled_date[0]['name'])
