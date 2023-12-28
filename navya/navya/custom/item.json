@@ -5331,26 +5331,6 @@
    "table_fieldname": null
   },
   {
-   "creation": "2023-06-29 14:15:48.937046",
-   "custom": 1,
-   "docstatus": 0,
-   "group": null,
-   "hidden": 0,
-   "idx": 6,
-   "is_child_table": 0,
-   "link_doctype": "Social Media Post",
-   "link_fieldname": "item",
-   "modified": "2023-07-29 17:48:53.875500",
-   "modified_by": "pawasthy11@gmail.com",
-   "name": "6417533627",
-   "owner": "pawasthy11@gmail.com",
-   "parent": "Item",
-   "parent_doctype": null,
-   "parentfield": "links",
-   "parenttype": "Customize Form",
-   "table_fieldname": null
-  },
-  {
    "creation": "2022-08-10 09:59:12.508810",
    "custom": 1,
    "docstatus": 0,
