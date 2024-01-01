@@ -326,6 +326,8 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 	#	return
 	if s_doc:
 		pro=frappe.get_doc("Project",s_doc)
+		pro.custom_rtw_pending=[]
+		pro.custom_sample_pending=[]
 		if len(pro.re_order)!=0:
 			exists_re=[]
 			nots=[]
@@ -353,6 +355,29 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 			pro.set('item_customises',[])
 			for i in  items:
 				item_split=i['name'].split("-")
+				itemdoc_n=frappe.get_doc("Item",i['name'])
+				#pro.custom_rtw_pending=[]
+				#pro.custom_sample_pending=[]
+				wmrqty=frappe.db.sql("""select sum(qty-produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
+				wmrqty_w=frappe.db.sql("""select sum(qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
+				wmrqty_mn=frappe.db.sql("""select sum(produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
+				if wmrqty:
+					if wmrqty[0]['total']!=None:
+						if wmrqty[0]['total']>0:
+							if itemdoc_n.item_group=="Sample":
+								row = pro.append("custom_sample_pending", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+							if itemdoc_n.item_group=="Ready Stock":
+								row = pro.append("custom_rtw_pending", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+
+
 				if "RTW" in item_split:
 					item_docs=frappe.get_doc("Item",i['name'])
 					if item_docs.item_group!="Ready Stock" and item_docs.variant_of:
@@ -731,6 +756,8 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 
 		#for i in  pro.project_item_attribute:
 		#	i.db_set("attribute_values",None, update_modified=False)
+
+		#new code for pending qty
 
 		pro.save()
 		frappe.reload_doctype("Project")

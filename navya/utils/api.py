@@ -659,7 +659,7 @@ def  check_to_time_jc(doc,method):
 
 
 @frappe.whitelist()
-def  check_to_time_jc_flag(doc,method):
+def check_to_time_jc_flag(doc,method):
 	get_url=frappe.get_doc("Server Info","Server Info")
 	if len(doc.employee)!=0:
 		doc.set("employeee",doc.employee[0].employee)
@@ -683,7 +683,7 @@ def  check_to_time_jc_flag(doc,method):
 
 
 @frappe.whitelist()
-def  delete_price_bom(doc,method):
+def delete_price_bom(doc,method):
 	if doc.workflow_state=="Rejected":
 		get_price=frappe.db.sql("""select name from `tabItem Price` where bom_name="{}"   """.format(doc.name),as_dict=1)
 		if len(get_price)!=0:
@@ -694,7 +694,7 @@ def  delete_price_bom(doc,method):
 
 
 @frappe.whitelist()
-def  fetch_qty_pattern(ptt=None,item=None):
+def fetch_qty_pattern(ptt=None,item=None):
 	if item:
 		get_group=frappe.db.sql("""select name from `tabItem` where name="{}" and item_group="Fabric"   """.format(item),as_dict=1)
 		if len(get_group)!=0:
