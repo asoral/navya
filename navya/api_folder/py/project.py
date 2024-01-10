@@ -320,14 +320,23 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
 	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
 	frappe.db.commit()
-
-
-	#if doc.get("__islocal"):
-	#	return
+	
 	if s_doc:
 		pro=frappe.get_doc("Project",s_doc)
+		sum_items=frappe.db.sql("""select count(name) as name from `tabItem` where project='{}'  """.format(s_doc),as_dict=1)
+		if len(sum_items)!=0:
+			if sum_items[0]['name']>300:
+				frappe.msgprint("Please  wait for 5 minute,Updating")
+				frappe.enqueue('navya.api_folder.py.project.fetch_all_item_project_enq',queue='long',s_doc=pro.name,timeout=3000,is_async=True)
+				return
+
+
+
+
 		pro.custom_rtw_pending=[]
 		pro.custom_sample_pending=[]
+		pro.custom_mkit=[]
+		pro.custom_customize=[]
 		if len(pro.re_order)!=0:
 			exists_re=[]
 			nots=[]
@@ -376,6 +385,23 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 								row.mnqty=wmrqty[0]['total']
 								row.wqty=wmrqty_w[0]['total']
 								row.mn_qtyw=wmrqty_mn[0]['total']
+								
+								
+							if itemdoc_n.item_group=="M kit":
+								row = pro.append("custom_mkit", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+								
+							if itemdoc_n.item_group=="Customise":
+								row = pro.append("custom_customize", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+							
+							
 
 
 				if "RTW" in item_split:
@@ -762,6 +788,479 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 		pro.save()
 		frappe.reload_doctype("Project")
 		frappe.msgprint("Updated Items")
+
+
+
+@frappe.whitelist()
+def fetch_all_item_project_enq(s_doc=None):
+	frappe.db.sql("""update  `tabItem` set item_group="Sample"    where item_group="Template" and variant_of is not null   """)
+	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
+	frappe.db.commit()
+
+
+	
+	if s_doc:
+		pro=frappe.get_doc("Project",s_doc)
+		pro.custom_rtw_pending=[]
+		pro.custom_sample_pending=[]
+		pro.custom_mkit=[]
+		pro.custom_customize=[]
+		if len(pro.re_order)!=0:
+			exists_re=[]
+			nots=[]
+			for h in pro.re_order:
+				if frappe.db.exists("item",h.item_code):
+					exists_re.append(h.item_code)
+				else:
+					nots.append('aa')
+			if nots:
+				pro.re_order=[]
+				for qai in exists_re:
+					row = pro.append("re_order", {})
+					row.item_code=qai
+
+		all_item=[]
+		items=frappe.db.sql("""select *   from `tabItem` where project='{}'  """.format(s_doc),as_dict=1)
+
+		if len(items)!=0:
+			
+			frappe.logger("my").debug(f"pppminea {items}")
+			pro.set('project_attribute',[])
+			pro.set('project_item',[])
+			pro.set('project_enabled',[])
+			pro.set('item_ready',[])
+			pro.set('item_customises',[])
+			for i in  items:
+				item_split=i['name'].split("-")
+				itemdoc_n=frappe.get_doc("Item",i['name'])
+				#pro.custom_rtw_pending=[]
+				#pro.custom_sample_pending=[]
+				wmrqty=frappe.db.sql("""select sum(qty-produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
+				wmrqty_w=frappe.db.sql("""select sum(qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
+				wmrqty_mn=frappe.db.sql("""select sum(produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
+				if wmrqty:
+					if wmrqty[0]['total']!=None:
+						if wmrqty[0]['total']>0:
+							if itemdoc_n.item_group=="Sample":
+								row = pro.append("custom_sample_pending", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+							if itemdoc_n.item_group=="Ready Stock":
+								row = pro.append("custom_rtw_pending", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+								
+								
+							if itemdoc_n.item_group=="M kit":
+								row = pro.append("custom_mkit", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+								
+							if itemdoc_n.item_group=="Customise":
+								row = pro.append("custom_customize", {})
+								row.item=i['name']
+								row.mnqty=wmrqty[0]['total']
+								row.wqty=wmrqty_w[0]['total']
+								row.mn_qtyw=wmrqty_mn[0]['total']
+							
+							
+
+
+				if "RTW" in item_split:
+					item_docs=frappe.get_doc("Item",i['name'])
+					if item_docs.item_group!="Ready Stock" and item_docs.variant_of:
+						item_docs.db_set("item_group","Ready Stock", update_modified=False)
+						frappe.db.commit()
+						
+				if "SMPL" in item_split:
+					item_docs=frappe.get_doc("Item",i['name'])
+					if item_docs.item_group!="Sample" and item_docs.variant_of:
+						item_docs.db_set("item_group","Sample", update_modified=False)
+						frappe.db.commit()
+
+				
+				if "CTM" in item_split:
+					item_docs=frappe.get_doc("Item",i['name'])
+					if item_docs.item_group!="Customise":
+						item_docs.db_set("item_group","Customise", update_modified=False)
+						frappe.db.commit()
+
+
+
+
+				wo_list=[]
+				ip_list=[]
+				bom_list=[]
+				wqty=frappe.db.sql("""select sum(qty) as wqty from `tabWork Order` where production_item='{}' and docstatus <2 """.format(i['item_code']),as_dict=1)
+				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'  """.format(i['item_code']),as_dict=1)
+				poi=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Order Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+				pri=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Receipt Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+
+				bm=frappe.db.sql("""select name from `tabBOM` where item='{}' and docstatus=1  """.format(i['item_code']),as_dict=1)
+				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
+				mqty=frappe.db.sql(""" select sum(qty) as qty  from `tabStock Entry Detail` where  docstatus=1 and item_code='{}' and parent in (select name from `tabStock Entry`  where docstatus=1 and stock_entry_type='Manufacture'  )  """.format(i['item_code']),as_dict=1)
+				nstock=get_data(item_code=i['item_code'])
+				psub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Order Item` where fg_parent='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+				prsub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus < 2  """.format(i['item_code']),as_dict=1)
+				ntstock=[0]
+				prtqty=[0]
+				potqty=[0]
+				#subcontacting orders
+				get_sr=frappe.db.sql("""select sum(qty) as qty from `tabSubcontracting Receipt Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
+				get_sub_orders=frappe.db.sql("""select sum(qty) as qty from `tabSubcontracting Order Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
+				if psub:
+					for op  in  psub:
+						podoc12=frappe.get_doc("Purchase Order",op['parent'])
+						for pm1 in podoc12.items:
+							if i['item_code']==pm1.fg_parent:
+								potqty.append(pm1.qty)
+
+				if prsub:
+					for opr  in  prsub:
+						prdoc12=frappe.get_doc("Purchase Receipt",opr['parent'])
+						for pm in prdoc12.items:
+							if i['item_code']==pm.fg_parent:
+								prtqty.append(pm.qty)
+
+
+
+				if nstock:
+					for ns in nstock:
+						if ns['actual_qty']>0:
+							ntstock.append(int(ns['actual_qty']))
+				if ip:
+					if ip[0]['price_list_rate']!=None:
+						ip_list.append(ip[0]['price_list_rate'])
+
+
+				if bm:
+					if bm[0]['name']!=None:
+						bom_list.append('10')
+				
+						
+				if wo:
+					wo_list.append("yes")
+				if i['has_variants']==1 and i['variant_of']==None:
+					frappe.logger("my").debug(f"pppminea 22")
+					row = pro.append('project_item', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					if ip_list:
+						row.item_price=ip_list[0]
+					else:
+						row.item_price=0.0
+						
+						
+					if wo_list:
+						row.work_order=1
+						
+					if bom_list:
+						row.bom=1
+					
+					
+
+				elif  i['has_variants']==0 and i['variant_of']!=None:
+					if i['item_group']=="Sample":
+						
+						row = pro.append('project_attribute', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+						else:
+							row.work_order=0
+						
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						else:
+							row.wqty=0
+
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
+						else:
+							row.mnqty=0
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						
+							
+						
+							
+						if prtqty:
+							row.prqty=0
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.poqty=0
+							
+							
+						if bom_list:
+							row.bom=1
+						else:
+							row.bom=0
+							
+						if i['custom_title']:
+							split_title=i['custom_title'].split(":")
+							split_1=split_title[-1]
+							row.size=split_1
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+
+
+				elif  i['has_variants']==0 and i['variant_of']==None:
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('project_enabled', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+					if bom_list:
+						row.bom=1
+						
+						
+					if wqty:
+						row.wqty=wqty[0]['wqty']
+					if mqty:
+						row.mnqty=mqty[0]['qty']
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
+
+					if potqty:
+						row.po_qty=0
+						row.po_qty=sum(potqty)
+					else:
+						row.po_qty=0
+					
+
+					if get_sub_orders:
+						row.custom_subqty=get_sub_orders[0]['qty']
+						
+					if get_sr:
+						row.custom_srqty=get_sr[0]['qty']
+
+						
+					if mqty:
+						row.custom_mnqty=mqty[0]['qty']
+
+					
+					
+				if  i['has_variants']==0 and i['item_group']=="Ready Stock":
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('item_ready', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+					if wqty:
+						row.wqty=wqty[0]['wqty']
+					else:
+						row.wqty=0
+
+					if mqty:
+						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
+					if potqty:
+						row.po_qty=0
+						row.po_qty=sum(potqty)
+					else:
+						row.po_qty=0						
+						
+						
+					if bom_list:
+						row.bom=1
+					else:
+						row.bom=0
+
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
+						
+					if i['custom_title']:
+						split_title=i['custom_title'].split(":")
+						split_1=split_title[-1]
+						row.size=split_1
+						
+						
+					if get_sub_orders:
+						row.subqty=get_sub_orders[0]['qty']
+						
+						
+					if get_sr:
+						row.srqty=get_sr[0]['qty']
+
+
+					
+					
+				if  i['has_variants']==0 and i['item_group']=="Customise":
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('item_customises', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+						
+					if wo_list:
+						row.work_o=1
+					else:
+						row.work_o=0
+						
+						
+						
+					if bom_list:
+						row.bom=1
+					else:
+						row.bom=0
+						
+						
+					
+					if mqty:
+						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
+						
+							
+					if potqty:
+						row.po_qty=0
+						row.po_qty=sum(potqty)
+					else:
+						row.poqty=0
+					if prtqty:
+						row.prqty=0
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
+						
+					if i['custom_title']:
+						split_title=i['custom_title'].split(":")
+						split_1=split_title[-1]
+						row.size=split_1
+					
+					if wqty:
+						row.wqtys=wqty[0]['wqty']
+					
+
+				
+
+				if  i['has_variants']==0 and i['item_group']=="Sample Exhibition":
+					frappe.logger("my").debug(f"pppminea11 ")
+					row = pro.append('exhibition_sample', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+						
+					if bom_list:
+						row.bom=1
+						
+					if poi:
+						row.po_qty=poi[0]['qty']
+						
+					if pri:
+						row.prqty=pri[0]['qty']
+					
+						
+						
+					if i['custom_title']:
+						split_title=i['custom_title'].split(":")
+						split_1=split_title[-1]
+						row.size=split_1
+
+				
+
+
+
+
+		#for i in  pro.project_item_attribute:
+		#	i.db_set("attribute_values",None, update_modified=False)
+
+		#new code for pending qty
+		# ----
+		
+		pro.save()
+		frappe.db.commit()
+		frappe.reload_doctype("Project")
+		frappe.msgprint("updated")
+		
+
 
 
 @frappe.whitelist()
