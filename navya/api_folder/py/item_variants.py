@@ -21,6 +21,18 @@ def create_multiple_variants_custom(item, args):
     for attribute_values in args_set:
         if not get_variant(item, args=attribute_values):
             variant = create_variant_custom(item, attribute_values)
+            added_attributes=[]
+            dup=[]
+            flag=[]
+            doc.uoms=[]
+            doc.attributes=[]
+            doc.item_defaults=[]
+            for m in variant.attributes:
+                if m['attribute'] not in dup:
+                    row=doc_item.append("attributes",{})
+                    row.attribute=m['attribute']
+                    row.attribute_value=m['attribute_value']
+                    dup.append(m['attribute'])
             variant.save()
             frappe.msgprint("Item Created")
 
@@ -170,3 +182,5 @@ def item_remame(name=None):
             return join_final_name
         else:
             return " .."
+
+

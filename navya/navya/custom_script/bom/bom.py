@@ -8,6 +8,7 @@ def pattern_query_bom(doctype, txt, searchfield, start, page_len, filters):
 
 @frappe.whitelist()
 def sheet_approved(doc,method):
+	return
 	if doc.default_pattern and doc.pattern_not_required==0:
 		pt=frappe.db.sql("""select name from `tabPattern` where name='{}' and workflow_state='Approved' and item_code='{}' """.format(doc.default_pattern,doc.item),as_dict=1)
 		if len(pt)==0:
