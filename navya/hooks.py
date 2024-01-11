@@ -156,15 +156,14 @@ doc_events = {
         },
         "Job Card":{
 
-           "before_insert":["navya.utils.utils.update_employee_jobcard","navya.utils.utils.fetch_job_card","navya.utils.api.rename_job_card_emp"],
+           
        # "on_update":["navya.utils.timesheet.make_timesheet_job_card"],
         #"on_update":["navya.api_folder.py.job_card.craete_timesheet_jc"],
          "after_insert":["navya.utils.api.sheet_wise_pt_in_jc",'navya.api_folder.py.job_card.set_sequence_color'],
-          "validate":["navya.utils.api.rename_job_card_emp"],
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
-         "before_submit":["navya.api_folder.py.job_card.set_sequence_color","navya.utils.timesheet.completed_qty_jc","navya.api_folder.py.api.update_extra_time"],
+         "before_submit":["navya.api_folder.py.job_card.set_sequence_color","navya.api_folder.py.api.update_extra_time"],
         #"on_submit":["navya.api_folder.py.job_card.set_sequence_color"],
-        "before_save":["navya.utils.api.check_to_time_jc_flag","navya.api_folder.py.api.wo_sequence_check_jc","navya.api_folder.py.api.emp_name_set","navya.api_folder.py.api.convert_into_extra_hrs"],
+        "before_save":["navya.api_folder.py.api.wo_sequence_check_jc","navya.api_folder.py.api.convert_into_extra_hrs"],
 
 
             },
@@ -399,7 +398,7 @@ override_doctype_dashboards = {
 
 override_doctype_class = {
         #"Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
-        "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
+        #"Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
         "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
         #"Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
         "Salary Slip":"navya.api_folder.override.custom_salary_slip.CustomSalarySlip",

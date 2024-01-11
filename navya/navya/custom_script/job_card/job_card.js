@@ -1,4 +1,4 @@
-cur_frm.add_fetch('employee','employee_name','employee_name');
+//cur_frm.add_fetch('employee','employee_name','employee_name');
 
 // frappe.ui.form.on('Job Card', {
 // 	refresh(frm) {
@@ -25,41 +25,41 @@ cur_frm.add_fetch('employee','employee_name','employee_name');
 
 
 
-frappe.ui.form.on("Job Card Time Log", {
-    time_logs_remove: function(frm,cdt,cdn){
-      frappe.call({
-		method: "navya.utils.custom.idx_row_job_card",
-		args: {
-			cdt:cdt,
-			cdn:cdn
-		},
-		always: function(r){
-		    if(r.message==1){
-		       	frappe.msgprint("You cannot delete this row");
-		       	frm.reload_doc()
-		    }
-		}
-	  })
-    }
-});
+// frappe.ui.form.on("Job Card Time Log", {
+//     time_logs_remove: function(frm,cdt,cdn){
+//       frappe.call({
+// 		method: "navya.utils.custom.idx_row_job_card",
+// 		args: {
+// 			cdt:cdt,
+// 			cdn:cdn
+// 		},
+// 		always: function(r){
+// 		    if(r.message==1){
+// 		       	frappe.msgprint("You cannot delete this row");
+// 		       	frm.reload_doc()
+// 		    }
+// 		}
+// 	  })
+//     }
+// });
 
-frappe.ui.form.on("Job Card Time Log", {
-    employee: function(frm,cdt,cdn){
-      frappe.call({
-		method: "navya.utils.custom.idx_row_job_card",
-		args: {
-			cdt:cdt,
-			cdn:cdn
-		},
-		always: function(r){
-		    if(r.message==1){
-		       	frappe.msgprint("You cannot change this field");
-		       	frm.reload_doc()
-		    }
-		}
-	  })
-    }
-});
+// frappe.ui.form.on("Job Card Time Log", {
+//     employee: function(frm,cdt,cdn){
+//       frappe.call({
+// 		method: "navya.utils.custom.idx_row_job_card",
+// 		args: {
+// 			cdt:cdt,
+// 			cdn:cdn
+// 		},
+// 		always: function(r){
+// 		    if(r.message==1){
+// 		       	frappe.msgprint("You cannot change this field");
+// 		       	frm.reload_doc()
+// 		    }
+// 		}
+// 	  })
+//     }
+// });
 
 
 
