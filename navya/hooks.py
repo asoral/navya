@@ -163,7 +163,7 @@ doc_events = {
           #"before_submit":["navya.utils.timesheet.completed_qty_jc"],
          "before_submit":["navya.api_folder.py.job_card.set_sequence_color","navya.api_folder.py.api.update_extra_time"],
         #"on_submit":["navya.api_folder.py.job_card.set_sequence_color"],
-        "before_save":["navya.api_folder.py.api.wo_sequence_check_jc","navya.api_folder.py.api.convert_into_extra_hrs"],
+        "before_save":["navya.api_folder.py.api.convert_into_extra_hrs"],
 
 
             },

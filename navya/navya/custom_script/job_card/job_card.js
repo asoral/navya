@@ -127,20 +127,20 @@ frappe.ui.form.on("Job Card", "before_save", function(frm) {
 
 
 //--------------
-  frappe.ui.form.on("Job Card",{
- 		refresh: function(frm,cdt,cdn) {
- 		    if(cur_frm.doc.docstatus!=1){
+//  frappe.ui.form.on("Job Card",{
+ //		refresh: function(frm,cdt,cdn) {
+ //		    if(cur_frm.doc.docstatus!=1){
 		    
- 		   frm.add_custom_button(__('Timesheet'), function() {
- 				frappe.route_options = {
- 					job_card: frm.doc.name
- 				}
- 				frappe.set_route('Form',"Timesheet","new-timesheet");
- 			});
-			 		    }
- 		}
+ //		   frm.add_custom_button(__('Timesheet'), function() {
+ //				frappe.route_options = {
+ //					job_card: frm.doc.name
+ //				}
+ //				frappe.set_route('Form',"Timesheet","new-timesheet");
+ //			});
+//			 		    }
+ //		}
 		
- })
+ //})
 
 
 

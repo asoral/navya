@@ -309,9 +309,15 @@ def custom_title_fields(doc,method):
 		get_total_bal=get_latest_stock_qty(item_code=doc.name) or 0
 		so_per_dl=frappe.db.sql("""select item_code,parent,qty from `tabSales Order Item` where  docstatus=1 and item_code='{}'  and parent in (select name from `tabSales Order` where docstatus=1 and per_delivered <90 and status not in ('Closed','Completed') )  """.format(doc.name),as_dict=1)
 		
+
 		prices=set_price_tag(item_code=doc.item_code)
 		doc.set('net_stock_value',0)
 		doc.set("custom_rate",prices)
+		get_discounted_amount=(prices*doc.max_discount)/100
+		doc.set("custom_discount_amount",get_discounted_amount)
+		discounted_prices=prices-get_discounted_amount
+		doc.set("custom_discounted_price",discounted_prices)
+
 		nts=abs(sum(net_stock_list)-sum(so_qty))
 		doc.db_set("net_stock_value",get_total_bal, update_modified=False)
 		rvqty=reserve_qty(item_code=doc.item_code) or 0

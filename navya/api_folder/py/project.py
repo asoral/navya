@@ -367,6 +367,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				itemdoc_n=frappe.get_doc("Item",i['name'])
 				#pro.custom_rtw_pending=[]
 				#pro.custom_sample_pending=[]
+
 				wmrqty=frappe.db.sql("""select sum(qty-produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
 				wmrqty_w=frappe.db.sql("""select sum(qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
 				wmrqty_mn=frappe.db.sql("""select sum(produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
@@ -774,8 +775,106 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						split_title=i['custom_title'].split(":")
 						split_1=split_title[-1]
 						row.size=split_1
+						
+				if  i['has_variants']==0 and i['item_group']=="Prototype":
+					row = pro.append('custom_prototype_sample', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+					if wqty:
+						row.woqty=0
+						row.woqty=wqty[0]['wqty']
+					else:
+						row.woqty=0
 
+					if mqty:
+						row.mnqty=0
+						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
+					if potqty:
+						row.poqty=0
+						row.poqty=sum(potqty)
+					else:
+						row.poqty=0						
+						
+						
+					if bom_list:
+						row.bom=1
+					else:
+						row.bom=0
+
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
 				
+				if  i['has_variants']==0 and i['item_group']=="PP Sample":
+					row = pro.append('custom_pp_sample', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+					if wqty:
+						row.woqty=0
+						row.woqty=wqty[0]['wqty']
+					else:
+						row.woqty=0
+
+					if mqty:
+						row.mnqty=0
+						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
+					if potqty:
+						row.poqty=0
+						row.poqty=sum(potqty)
+					else:
+						row.poqty=0						
+						
+						
+					if bom_list:
+						row.bom=1
+					else:
+						row.bom=0
+
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
+				
+						
+					
+
 
 
 
@@ -1243,6 +1342,104 @@ def fetch_all_item_project_enq(s_doc=None):
 						split_title=i['custom_title'].split(":")
 						split_1=split_title[-1]
 						row.size=split_1
+				
+
+				if  i['has_variants']==0 and i['item_group']=="Prototype":
+					row = pro.append('custom_prototype_sample', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+					if wqty:
+						row.woqty=0
+						row.woqty=wqty[0]['wqty']
+					else:
+						row.woqty=0
+
+					if mqty:
+						row.mnqty=0
+						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
+					if potqty:
+						row.poqty=0
+						row.poqty=sum(potqty)
+					else:
+						row.poqty=0						
+						
+						
+					if bom_list:
+						row.bom=1
+					else:
+						row.bom=0
+
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
+				
+				if  i['has_variants']==0 and i['item_group']=="PP Sample":
+					row = pro.append('custom_pp_sample', {})
+					row.item_code=i['name']
+					row.qty=1
+					row.uom=i['stock_uom']
+					row.rate=1
+					row.net_stock_value=i['net_stock_value']
+					if ip_list:
+						row.item_price=ip_list[0]
+						
+					else:
+						row.item_price=0.0
+						
+					if wo_list:
+						row.work_order=1
+						
+					if wqty:
+						row.woqty=0
+						row.woqty=wqty[0]['wqty']
+					else:
+						row.woqty=0
+
+					if mqty:
+						row.mnqty=0
+						row.mnqty=mqty[0]['qty']
+					else:
+						row.mnqty=0
+					if ntstock:
+						row.net_stock_value=sum(ntstock)
+					else:
+						row.net_stock_value=0
+					if potqty:
+						row.poqty=0
+						row.poqty=sum(potqty)
+					else:
+						row.poqty=0						
+						
+						
+					if bom_list:
+						row.bom=1
+					else:
+						row.bom=0
+
+					if prtqty:
+						row.prqty=sum(prtqty)
+					else:
+						row.prqty=0
+				
 
 				
 
