@@ -317,6 +317,9 @@ def custom_title_fields(doc,method):
 		doc.set("custom_discount_amount",get_discounted_amount)
 		discounted_prices=prices-get_discounted_amount
 		doc.set("custom_discounted_price",discounted_prices)
+		TAG_RE = re.compile(r'<[^>]+>')
+		des=TAG_RE.sub(',',doc.description)
+		doc.set("custom_cdes",des)
 
 		nts=abs(sum(net_stock_list)-sum(so_qty))
 		doc.db_set("net_stock_value",get_total_bal, update_modified=False)
@@ -724,4 +727,10 @@ def get_pending_qty(item_code=None):
 				pqty.append(pending_qty_to_produce)
 
 	return sum(pqty)
+
+
+
+
+
+
 
