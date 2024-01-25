@@ -21,14 +21,13 @@
   "assigned_to",
   "developer_name",
   "issue_status",
-  "issue_description_tab",
-  "issue__description_section",
-  "issue_clip",
-  "issue",
   "section_break_xfhyh",
   "points",
   "section_break_wtzje",
+  "issue_clip",
+  "issue",
   "text_images",
+  "issue__description_section",
   "developer_description_tab",
   "developer_response_section",
   "html_17",
@@ -376,11 +375,6 @@
    "options": "Delivery Note"
   },
   {
-   "fieldname": "issue_description_tab",
-   "fieldtype": "Tab Break",
-   "label": "Issue description"
-  },
-  {
    "fieldname": "developer_description_tab",
    "fieldtype": "Tab Break",
    "label": "Developer description"
@@ -416,7 +410,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-22 15:11:20.332658",
+ "modified": "2024-01-25 09:16:34.417087",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

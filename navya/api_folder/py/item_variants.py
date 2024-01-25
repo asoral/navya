@@ -12,33 +12,34 @@ from erpnext.controllers.item_variant import (
 
 @frappe.whitelist()
 def create_multiple_variants_custom(item, args):
-    count = 0
-    if isinstance(args, str):
-        args = json.loads(args)
+	count = 0
+	if isinstance(args, str):
+		args = json.loads(args)
 
+	args_set = generate_keyed_value_combinations(args)
+	for attribute_values in args_set:
+		if not get_variant(item, args=attribute_values):
+			variant = create_variant(item, attribute_values)
+			variant.uoms=[]
+			variant.item_defaults=[]
+			try:
+				variant.save()
+				att=variant.attributes
+				dup=[]
+				variant.attributes=[]
+				for m in  att:
+					if m.get("attribute") not in dup:
+						row = variant.append("attributes", {})
+						row.attribute=m.get("attribute")
+						row.attribute_value=m.get("attribute_value")
+						dup.append(m.get('attribute'))
 
-    args_set = generate_keyed_value_combinations(args)
-    for attribute_values in args_set:
-        if not get_variant(item, args=attribute_values):
-            variant = create_variant_custom(item, attribute_values)
-            added_attributes=[]
-            dup=[]
-            flag=[]
-            doc.uoms=[]
-            doc.attributes=[]
-            doc.item_defaults=[]
-            for m in variant.attributes:
-                if m['attribute'] not in dup:
-                    row=doc_item.append("attributes",{})
-                    row.attribute=m['attribute']
-                    row.attribute_value=m['attribute_value']
-                    dup.append(m['attribute'])
-            variant.save()
-            frappe.msgprint("Item Created")
+				#variant.save()
+				count += 1
+			except:
+				pass
 
-            count += 1
-
-    return count
+	return count
 
 
 

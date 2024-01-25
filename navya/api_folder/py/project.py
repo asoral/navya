@@ -430,17 +430,17 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 				wo_list=[]
 				ip_list=[]
 				bom_list=[]
-				wqty=frappe.db.sql("""select sum(qty) as wqty from `tabWork Order` where production_item='{}' and docstatus <2 """.format(i['item_code']),as_dict=1)
+				wqty=frappe.db.sql("""select sum(qty) as wqty from `tabWork Order` where production_item='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
 				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'  """.format(i['item_code']),as_dict=1)
-				poi=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Order Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
-				pri=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Receipt Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+				poi=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Order Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
+				pri=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Receipt Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
 
 				bm=frappe.db.sql("""select name from `tabBOM` where item='{}' and docstatus=1  """.format(i['item_code']),as_dict=1)
 				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
 				mqty=frappe.db.sql(""" select sum(qty) as qty  from `tabStock Entry Detail` where  docstatus=1 and item_code='{}' and parent in (select name from `tabStock Entry`  where docstatus=1 and stock_entry_type='Manufacture'  )  """.format(i['item_code']),as_dict=1)
 				nstock=get_data(item_code=i['item_code'])
-				psub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Order Item` where fg_parent='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
-				prsub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus < 2  """.format(i['item_code']),as_dict=1)
+				psub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Order Item` where fg_parent='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
+				prsub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus=1  """.format(i['item_code']),as_dict=1)
 				ntstock=[0]
 				prtqty=[0]
 				potqty=[0]
