@@ -25,11 +25,10 @@ def check_from_time_ts(doc,method):
 @frappe.whitelist()
 def check_urgent_task(doc,method):
 	logged_user=frappe.get_roles(frappe.session.user)
-	admin_roles=['Administrator','Managing Director','Amintegral item manager']
+	admin_roles=['Administrator','Managing Director','Amintegral item manager','pardeep']
 	logged_user_dict,admin_roles_dict=set(logged_user),set(admin_roles)
 	super_role=list(admin_roles_dict.intersection(logged_user_dict))
-	return
-	if doc.job_card==None and doc.task and doc.without_source==0:
+	if doc.task and doc.without_source==0:
 		tk=frappe.db.sql("""select name,to_continue,is_urgent from `tabTask` where name="{}"    """.format(doc.task),as_dict=1)
 		if len(tk)!=0:
 			if tk[0]['is_urgent']==0:

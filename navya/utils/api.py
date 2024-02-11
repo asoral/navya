@@ -115,6 +115,7 @@ def make_pattren_from_variant(doc,method):
 						})
 						
 						make_pattern.set('pattern_image',temp_prt[0]['pattern_image'])
+						make_pattern.set("custom_automated",1)
 						get_doc=frappe.get_doc("Pattern",temp_prt[0]['name'])
 						siz=get_doc.sizes
 						ptr=get_doc.patterns

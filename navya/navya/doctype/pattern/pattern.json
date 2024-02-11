@@ -13,6 +13,8 @@
   "item_code",
   "svitname",
   "pattern_name",
+  "fabric_one",
+  "fabric_two",
   "is_customer_provided",
   "type",
   "customer",
@@ -29,6 +31,7 @@
   "sample_not",
   "sheet_no",
   "project",
+  "drawing",
   "project_name",
   "task",
   "asset",
@@ -43,7 +46,9 @@
   "patterns",
   "sizes_section_section",
   "sizes",
-  "pattern_sample"
+  "pattern_sample",
+  "section_break_xphc",
+  "fabrices"
  ],
  "fields": [
   {
@@ -258,8 +263,7 @@
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
    "label": "Project",
-   "options": "Project",
-   "read_only": 1
+   "options": "Project"
   },
   {
    "fieldname": "silhoutte",
@@ -297,6 +301,35 @@
    "fieldtype": "Link",
    "label": " Silhouette Name",
    "options": "Silhouette"
+  },
+  {
+   "bold": 1,
+   "fieldname": "drawing",
+   "fieldtype": "Link",
+   "label": " Drawing",
+   "options": "Drawing"
+  },
+  {
+   "fieldname": "fabric_one",
+   "fieldtype": "Data",
+   "label": "Fabric One",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fabric_two",
+   "fieldtype": "Data",
+   "label": "Fabric Two",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_xphc",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "fabrices",
+   "fieldtype": "Table",
+   "label": "Fabric All",
+   "options": "Fabric Pattern"
   }
  ],
  "image_field": "pattern_image",
@@ -456,7 +489,7 @@
   }
  ],
  "max_attachments": 20,
- "modified": "2023-12-20 19:06:02.434623",
+ "modified": "2024-02-07 16:27:00.372275",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

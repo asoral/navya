@@ -19,7 +19,7 @@ def create_multiple_variants_custom(item, args):
 	args_set = generate_keyed_value_combinations(args)
 	for attribute_values in args_set:
 		if not get_variant(item, args=attribute_values):
-			variant = create_variant(item, attribute_values)
+			variant = create_variant_custom(item, attribute_values)
 			variant.uoms=[]
 			variant.item_defaults=[]
 			try:

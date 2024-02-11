@@ -568,53 +568,207 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 
 				elif  i['has_variants']==0 and i['variant_of']==None:
 					frappe.logger("my").debug(f"pppminea11 ")
-					row = pro.append('project_enabled', {})
-					row.item_code=i['name']
-					row.qty=1
-					row.uom=i['stock_uom']
-					row.rate=1
-					row.net_stock_value=i['net_stock_value']
-					if ip_list:
-						row.item_price=ip_list[0]
-					else:
-						row.item_price=0.0
-						
-					if wo_list:
-						row.work_order=1
-						
-					if bom_list:
-						row.bom=1
-						
-						
-					if wqty:
-						row.wqty=wqty[0]['wqty']
-					if mqty:
-						row.mnqty=mqty[0]['qty']
-					if ntstock:
-						row.net_stock_value=sum(ntstock)
-					else:
-						row.net_stock_value=0
-					if prtqty:
-						row.prqty=sum(prtqty)
-					else:
-						row.prqty=0
+					split_kit=i['name'].split("-")
+					if "k" in split_kit:
+						row = pro.append('project_enabled', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
 
-					if potqty:
-						row.po_qty=0
-						row.po_qty=sum(potqty)
-					else:
-						row.po_qty=0
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
+						
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
+					
+					if "DPK" in split_kit:
+						row = pro.append('custom_dpk', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
+
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
+						
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
 					
 
-					if get_sub_orders:
-						row.custom_subqty=get_sub_orders[0]['qty']
-						
-					if get_sr:
-						row.custom_srqty=get_sr[0]['qty']
+					if "BPK" in split_kit:
+						row = pro.append('custom_bpk', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
 
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
 						
-					if mqty:
-						row.custom_mnqty=mqty[0]['qty']
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
+					
+
+					if "HEK" in split_kit:
+						row = pro.append('custom_hek', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
+
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
+						
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
+
+
+
 
 					
 					
@@ -1135,53 +1289,209 @@ def fetch_all_item_project_enq(s_doc=None):
 
 				elif  i['has_variants']==0 and i['variant_of']==None:
 					frappe.logger("my").debug(f"pppminea11 ")
-					row = pro.append('project_enabled', {})
-					row.item_code=i['name']
-					row.qty=1
-					row.uom=i['stock_uom']
-					row.rate=1
-					row.net_stock_value=i['net_stock_value']
-					if ip_list:
-						row.item_price=ip_list[0]
-					else:
-						row.item_price=0.0
-						
-					if wo_list:
-						row.work_order=1
-						
-					if bom_list:
-						row.bom=1
-						
-						
-					if wqty:
-						row.wqty=wqty[0]['wqty']
-					if mqty:
-						row.mnqty=mqty[0]['qty']
-					if ntstock:
-						row.net_stock_value=sum(ntstock)
-					else:
-						row.net_stock_value=0
-					if prtqty:
-						row.prqty=sum(prtqty)
-					else:
-						row.prqty=0
+					spllt_kit=i['name'].split("-")
+					if "k" in spllt_kit:
+						row = pro.append('project_enabled', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
 
-					if potqty:
-						row.po_qty=0
-						row.po_qty=sum(potqty)
-					else:
-						row.po_qty=0
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
+						
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
 					
 
-					if get_sub_orders:
-						row.custom_subqty=get_sub_orders[0]['qty']
-						
-					if get_sr:
-						row.custom_srqty=get_sr[0]['qty']
+					if "DPK" in spllt_kit:
+						row = pro.append('custom_dpk', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
 
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
 						
-					if mqty:
-						row.custom_mnqty=mqty[0]['qty']
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
+					
+
+
+					if "BPK" in spllt_kit:
+						row = pro.append('custom_bpk', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
+
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
+						
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
+					
+
+					if "HEK" in spllt_kit:
+						row = pro.append('custom_hek', {})
+						row.item_code=i['name']
+						row.qty=1
+						row.uom=i['stock_uom']
+						row.rate=1
+						row.net_stock_value=i['net_stock_value']
+						if ip_list:
+							row.item_price=ip_list[0]
+						else:
+							row.item_price=0.0
+							
+						if wo_list:
+							row.work_order=1
+							
+						if bom_list:
+							row.bom=1
+							
+							
+						if wqty:
+							row.wqty=wqty[0]['wqty']
+						if mqty:
+							row.mnqty=mqty[0]['qty']
+						if ntstock:
+							row.net_stock_value=sum(ntstock)
+						else:
+							row.net_stock_value=0
+						if prtqty:
+							row.prqty=sum(prtqty)
+						else:
+							row.prqty=0
+
+						if potqty:
+							row.po_qty=0
+							row.po_qty=sum(potqty)
+						else:
+							row.po_qty=0
+						
+
+						if get_sub_orders:
+							row.custom_subqty=get_sub_orders[0]['qty']
+							
+						if get_sr:
+							row.custom_srqty=get_sr[0]['qty']
+
+							
+						if mqty:
+							row.custom_mnqty=mqty[0]['qty']
+
+
+
 
 					
 					

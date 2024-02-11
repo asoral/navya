@@ -223,7 +223,7 @@ def sheet_no_approved(doc,method):
 	if doc.workflow_state=="Approved":
 		sheet=doc.sheet_no
 		sheet_flag=frappe.db.sql(""" select name,workflow_state from `tabPattern` where sheet_no={} and item_code="{}" and workflow_state!="Cancelled"   """.format(sheet-1,doc.item_code),as_dict=1)
-		if len(sheet_flag)!=0:
+		if len(sheet_flag)!=0 and doc.custom_automated==0:
 			if sheet_flag[0]['workflow_state']!="Approved":
 				msg="Sheet No {} is not approved.".format(sheet-1)
 				frappe.throw(msg)

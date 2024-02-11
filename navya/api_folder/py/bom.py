@@ -58,15 +58,15 @@ def fabric_qty(doc,method):
 
 @frappe.whitelist()
 def pattern_required_bom(doc,method):
-
-	if not doc.get("__islocal") and doc.pattern_not_required==0:
-		if doc.default_pattern:
-			ptt=doc.default_pattern.strip()
-			if not ptt:
+	if not doc.bom_creator:
+		if not doc.get("__islocal") and doc.pattern_not_required==0:
+			if doc.default_pattern:
+				ptt=doc.default_pattern.strip()
+				if not ptt:
+					frappe.throw("Pattern is Required")
+					
+			if not doc.default_pattern:
 				frappe.throw("Pattern is Required")
-
-		if not doc.default_pattern:
-			frappe.throw("Pattern is Required")
 
 
 

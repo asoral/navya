@@ -207,9 +207,9 @@ doc_events = {
                 },
             "Pattern":{
                     "before_insert":["navya.utils.api.sheet_no_validate","navya.api_folder.py.api.set_item_type","navya.api_folder.py.api.set_pattern_so"],
-                    #"on_update":["navya.utils.custom.sheet_no_approved"],
+                    "on_update":["navya.utils.custom.sheet_no_approved"],
                     "before_cancel":["navya.api_folder.py.sales.link_bom_checked"],
-                   # "validate":["navya.api_folder.py.pattern.sheet_not_duplicate"],
+                    #"validate":["navya.api_folder.py.pattern.sheet_not_duplicate"],
                     "before_submit":["navya.api_folder.py.pattern.pattern_not_Approved_sheets","navya.api_folder.py.pattern.add_size_from_ppt"],
 
                 },
