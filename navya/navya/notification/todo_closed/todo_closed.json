@@ -1,0 +1,28 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.status==\"closed\"",
+ "creation": "2024-03-08 19:28:36.773474",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "ToDo",
+ "enabled": 1,
+ "event": "Save",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Add your message here",
+ "modified": "2024-03-09 09:14:53.110499",
+ "modified_by": "pawasthy11@gmail.com",
+ "module": "Navya",
+ "name": "Todo closed",
+ "owner": "pawasthy11@gmail.com",
+ "recipients": [
+  {
+   "receiver_by_document_field": "owner"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "The issue has been closed."
+}

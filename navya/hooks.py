@@ -345,9 +345,6 @@ scheduler_events = {
 		"30 22 * * *": [
                         "navya.utils.api.submit_timesheet_bulk"
                 ],
-                "00 13 * * *": [
-                       "navya.utils.api.submit_timesheet_bulk"
-                ],
                 "5 0 * * *":[
                         "navya.utils.custom.send_email_pi"
                     ],
@@ -399,7 +396,7 @@ override_doctype_dashboards = {
 override_doctype_class = {
         #"Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
         #"Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
-        "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
+       # "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
         #"Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
         "Salary Slip":"navya.api_folder.override.custom_salary_slip.CustomSalarySlip",
        # "Asset Movement": "navyacustom.custom_asset_movement.CustomAssetMovement"

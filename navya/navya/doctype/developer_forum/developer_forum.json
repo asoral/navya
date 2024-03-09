@@ -233,7 +233,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Issue type",
-   "options": "\nBug\nNew development\nNotification\nTechnical\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import\nCustom Field\nDashboard\nfunctional\nStock\nReview\ninstallation frappe\nWebsite\nAPI\nImplementation\nRecurring\nUpgrade\nMIX",
+   "options": "\nBug\nNew development\nNotification\nTechnical\nWorkflow\nUser Permission\nReport\nPage\nWebsite\nPrint Format\nAudit\nThird party integration\nData Import\nCustom Field\nDashboard\nfunctional\nStock\nReview\ninstallation frappe\nWebsite\nAPI\nImplementation\nRecurring\nUpgrade\nTraining\nAdd Button",
    "reqd": 1
   },
   {
@@ -410,7 +410,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-25 09:16:34.417087",
+ "modified": "2024-02-15 09:25:41.480385",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

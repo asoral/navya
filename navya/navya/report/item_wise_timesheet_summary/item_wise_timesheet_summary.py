@@ -51,6 +51,7 @@ def get_data(filters):
 		as_dict=1,
 	)
 
+	items_list=[]
 	for i in records:
 		d={}
 		if  not filters.get("item_type"):

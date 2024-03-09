@@ -111,20 +111,6 @@
 
 
 
-frappe.ui.form.on("Job Card", "before_save", function(frm) {
-	if(cur_frm.doc.employee.length==0){
-		frappe.throw("Please Select Employee")
-	
-	}
-	if(cur_frm.doc.employee.length!=0){
-        if(cur_frm.doc.employee[0].employee=="undefined"){
-    		frappe.throw("Please Select Employee")
-        }
-	
-	}
-           
-});
-
 
 //--------------
 //  frappe.ui.form.on("Job Card",{

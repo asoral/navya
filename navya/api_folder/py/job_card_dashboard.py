@@ -11,10 +11,6 @@ def get_data(data):
                 'label': _('Transactions'),
                 'items': ['Material Request', 'Stock Entry']
             },
-            {
-                'label': _('Timesheet'),
-                'items': ['Timesheet']
-            },
 
 	    {
                 'label': _('Issue'),

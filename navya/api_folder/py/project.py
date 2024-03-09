@@ -317,8 +317,11 @@ def changed_pro(doc,method):
 @frappe.whitelist()
 def fetch_all_item_project(s_doc=None,old_pro=None):
 	frappe.db.sql("""update  `tabItem` set item_group="Sample"    where item_group="Template" and variant_of is not null   """)
-	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
-	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where name like '%-RTW%' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where name like '%-SMPL%' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Prototype'   where name like '%-PRSMPL%' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='PP Sample'   where name like '%-PPSMPL%' and variant_of is not null  """)
+
 	frappe.db.commit()
 	
 	if s_doc:
@@ -362,6 +365,19 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 			pro.set('project_enabled',[])
 			pro.set('item_ready',[])
 			pro.set('item_customises',[])
+			pro.set('custom_sample_pending',[])
+			pro.set('custom_rtw_pending',[])
+			pro.set('custom_mkit',[])
+			pro.set('custom_customize',[])
+			pro.set('custom_bpk',[])
+			pro.set('custom_prototype_sample',[])
+			pro.set('custom_bpk_pending',[])
+			pro.set('custom_dpk',[])
+			pro.set('custom_dpk_pending',[])
+			pro.set('custom_hek',[])
+			pro.set('custom_hek_pending',[])
+			pro.set('custom_pp_sample',[])
+
 			for i in  items:
 				item_split=i['name'].split("-")
 				itemdoc_n=frappe.get_doc("Item",i['name'])
@@ -1044,17 +1060,18 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 
 
 
+
 @frappe.whitelist()
 def fetch_all_item_project_enq(s_doc=None):
 	frappe.db.sql("""update  `tabItem` set item_group="Sample"    where item_group="Template" and variant_of is not null   """)
-	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where item_code like '%RTW' and variant_of is not null  """)
-	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where item_code like '%SMPL' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where name like '%-RTW%' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where name like '%-SMPL%' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='Prototype'   where name like '%-PRSMPL%' and variant_of is not null  """)
+	frappe.db.sql("""Update `tabItem` set item_group='PP Sample'   where name like '%-PPSMPL%' and variant_of is not null  """)
+
 	frappe.db.commit()
-
-
 	
 	if s_doc:
-		pro=frappe.get_doc("Project",s_doc)
 		pro.custom_rtw_pending=[]
 		pro.custom_sample_pending=[]
 		pro.custom_mkit=[]
@@ -1084,11 +1101,25 @@ def fetch_all_item_project_enq(s_doc=None):
 			pro.set('project_enabled',[])
 			pro.set('item_ready',[])
 			pro.set('item_customises',[])
+			pro.set('custom_sample_pending',[])
+			pro.set('custom_rtw_pending',[])
+			pro.set('custom_mkit',[])
+			pro.set('custom_customize',[])
+			pro.set('custom_bpk',[])
+			pro.set('custom_prototype_sample',[])
+			pro.set('custom_bpk_pending',[])
+			pro.set('custom_dpk',[])
+			pro.set('custom_dpk_pending',[])
+			pro.set('custom_hek',[])
+			pro.set('custom_hek_pending',[])
+			pro.set('custom_pp_sample',[])
+
 			for i in  items:
 				item_split=i['name'].split("-")
 				itemdoc_n=frappe.get_doc("Item",i['name'])
 				#pro.custom_rtw_pending=[]
 				#pro.custom_sample_pending=[]
+
 				wmrqty=frappe.db.sql("""select sum(qty-produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
 				wmrqty_w=frappe.db.sql("""select sum(qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
 				wmrqty_mn=frappe.db.sql("""select sum(produced_qty) as total from `tabWork Order` where docstatus=1 and production_item='{}'  """.format(itemdoc_n.name),as_dict=1)
@@ -1151,17 +1182,17 @@ def fetch_all_item_project_enq(s_doc=None):
 				wo_list=[]
 				ip_list=[]
 				bom_list=[]
-				wqty=frappe.db.sql("""select sum(qty) as wqty from `tabWork Order` where production_item='{}' and docstatus <2 """.format(i['item_code']),as_dict=1)
+				wqty=frappe.db.sql("""select sum(qty) as wqty from `tabWork Order` where production_item='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
 				ip=frappe.db.sql("""select price_list_rate from `tabItem Price` where item_code='{}'  """.format(i['item_code']),as_dict=1)
-				poi=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Order Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
-				pri=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Receipt Item` where item_code='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
+				poi=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Order Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
+				pri=frappe.db.sql("""select sum(qty) as qty from `tabPurchase Receipt Item` where item_code='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
 
 				bm=frappe.db.sql("""select name from `tabBOM` where item='{}' and docstatus=1  """.format(i['item_code']),as_dict=1)
 				wo=frappe.db.sql("""select name from `tabWork Order` where production_item='{}' and docstatus!=2  """.format(i['item_code']),as_dict=1)
 				mqty=frappe.db.sql(""" select sum(qty) as qty  from `tabStock Entry Detail` where  docstatus=1 and item_code='{}' and parent in (select name from `tabStock Entry`  where docstatus=1 and stock_entry_type='Manufacture'  )  """.format(i['item_code']),as_dict=1)
 				nstock=get_data(item_code=i['item_code'])
-				psub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Order Item` where fg_parent='{}' and docstatus<2 """.format(i['item_code']),as_dict=1)
-				prsub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus < 2  """.format(i['item_code']),as_dict=1)
+				psub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Order Item` where fg_parent='{}' and docstatus=1 """.format(i['item_code']),as_dict=1)
+				prsub=frappe.db.sql("""select DISTINCT parent  from `tabPurchase Receipt Item` where fg_parent='{}' and docstatus=1  """.format(i['item_code']),as_dict=1)
 				ntstock=[0]
 				prtqty=[0]
 				potqty=[0]
@@ -1289,8 +1320,8 @@ def fetch_all_item_project_enq(s_doc=None):
 
 				elif  i['has_variants']==0 and i['variant_of']==None:
 					frappe.logger("my").debug(f"pppminea11 ")
-					spllt_kit=i['name'].split("-")
-					if "k" in spllt_kit:
+					split_kit=i['name'].split("-")
+					if "k" in split_kit:
 						row = pro.append('project_enabled', {})
 						row.item_code=i['name']
 						row.qty=1
@@ -1339,8 +1370,7 @@ def fetch_all_item_project_enq(s_doc=None):
 						if mqty:
 							row.custom_mnqty=mqty[0]['qty']
 					
-
-					if "DPK" in spllt_kit:
+					if "DPK" in split_kit:
 						row = pro.append('custom_dpk', {})
 						row.item_code=i['name']
 						row.qty=1
@@ -1390,8 +1420,7 @@ def fetch_all_item_project_enq(s_doc=None):
 							row.custom_mnqty=mqty[0]['qty']
 					
 
-
-					if "BPK" in spllt_kit:
+					if "BPK" in split_kit:
 						row = pro.append('custom_bpk', {})
 						row.item_code=i['name']
 						row.qty=1
@@ -1441,7 +1470,7 @@ def fetch_all_item_project_enq(s_doc=None):
 							row.custom_mnqty=mqty[0]['qty']
 					
 
-					if "HEK" in spllt_kit:
+					if "HEK" in split_kit:
 						row = pro.append('custom_hek', {})
 						row.item_code=i['name']
 						row.qty=1
@@ -1652,8 +1681,7 @@ def fetch_all_item_project_enq(s_doc=None):
 						split_title=i['custom_title'].split(":")
 						split_1=split_title[-1]
 						row.size=split_1
-				
-
+						
 				if  i['has_variants']==0 and i['item_group']=="Prototype":
 					row = pro.append('custom_prototype_sample', {})
 					row.item_code=i['name']
@@ -1750,8 +1778,9 @@ def fetch_all_item_project_enq(s_doc=None):
 					else:
 						row.prqty=0
 				
+						
+					
 
-				
 
 
 
@@ -1760,12 +1789,14 @@ def fetch_all_item_project_enq(s_doc=None):
 		#	i.db_set("attribute_values",None, update_modified=False)
 
 		#new code for pending qty
-		# ----
-		
+
 		pro.save()
-		frappe.db.commit()
 		frappe.reload_doctype("Project")
-		frappe.msgprint("updated")
+		frappe.msgprint("Updated Items")
+
+
+
+
 		
 
 

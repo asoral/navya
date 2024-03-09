@@ -13,6 +13,7 @@
   "item_code",
   "svitname",
   "pattern_name",
+  "item_group",
   "fabric_one",
   "fabric_two",
   "is_customer_provided",
@@ -33,6 +34,7 @@
   "project",
   "drawing",
   "project_name",
+  "mtm",
   "task",
   "asset",
   "asset_name",
@@ -303,6 +305,7 @@
    "options": "Silhouette"
   },
   {
+   "allow_on_submit": 1,
    "bold": 1,
    "fieldname": "drawing",
    "fieldtype": "Link",
@@ -330,6 +333,21 @@
    "fieldtype": "Table",
    "label": "Fabric All",
    "options": "Fabric Pattern"
+  },
+  {
+   "default": "0",
+   "fieldname": "mtm",
+   "fieldtype": "Check",
+   "label": "MTM",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "item_code.item_group",
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Item Group",
+   "options": "Item Group"
   }
  ],
  "image_field": "pattern_image",
@@ -489,7 +507,7 @@
   }
  ],
  "max_attachments": 20,
- "modified": "2024-02-07 16:27:00.372275",
+ "modified": "2024-02-29 10:23:20.545579",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",
