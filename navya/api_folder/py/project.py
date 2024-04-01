@@ -495,7 +495,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 						
 				if wo:
 					wo_list.append("yes")
-				if i['has_variants']==1 and i['variant_of']==None:
+				if i['has_variants']==1:
 					frappe.logger("my").debug(f"pppminea 22")
 					row = pro.append('project_item', {})
 					row.item_code=i['name']
@@ -1062,7 +1062,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 
 
 @frappe.whitelist()
-def fetch_all_item_project_enq(s_doc=None):
+def fetch_all_item_project_enq(s_doc=None,commit=0):
 	frappe.db.sql("""update  `tabItem` set item_group="Sample"    where item_group="Template" and variant_of is not null   """)
 	frappe.db.sql("""Update `tabItem` set item_group='Ready Stock'   where name like '%-RTW%' and variant_of is not null  """)
 	frappe.db.sql("""Update `tabItem` set item_group='Sample'   where name like '%-SMPL%' and variant_of is not null  """)
@@ -1072,6 +1072,7 @@ def fetch_all_item_project_enq(s_doc=None):
 	frappe.db.commit()
 	
 	if s_doc:
+		pro=frappe.get_doc("Project",s_doc)
 		pro.custom_rtw_pending=[]
 		pro.custom_sample_pending=[]
 		pro.custom_mkit=[]
@@ -1791,8 +1792,11 @@ def fetch_all_item_project_enq(s_doc=None):
 		#new code for pending qty
 
 		pro.save()
-		frappe.reload_doctype("Project")
-		frappe.msgprint("Updated Items")
+		frappe.db.commit()
+		print(pro.name)
+		if commit==0:
+			frappe.reload_doctype("Project")
+			frappe.msgprint("Updated Items")
 
 
 

@@ -409,8 +409,13 @@
   }
  ],
  "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2024-02-15 09:25:41.480385",
+ "links": [
+  {
+   "link_doctype": "Resolution Report",
+   "link_fieldname": "developer_forum"
+  }
+ ],
+ "modified": "2024-03-20 15:30:11.207883",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Developer Forum",

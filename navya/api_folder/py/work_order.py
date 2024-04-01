@@ -62,7 +62,7 @@ def fetch_warehouse_wo(doc,method):
 					
 				qty_all=max(get_qty)
 
-				get_warehouses=frappe.db.sql("""select warehouse from `tabBin` where item_code='{}' and actual_qty='{}' and warehouse not in ('Sampling Unit - NAVYA','Libberheri Work In Progress - NAVYA')  """.format(i.item_code,qty_all),as_dict=1)
+				get_warehouses=frappe.db.sql("""select warehouse from `tabBin` where item_code='{}' and actual_qty='{}' and warehouse not in ('Sampling Unit - NAVYA','Libberheri Work In Progress - NAVYA','Courier Station - NAVYA','Libberheri  - NAVYA')  """.format(i.item_code,qty_all),as_dict=1)
 				if get_warehouses:
 					i.db_set("source_warehouse",get_warehouses[0]['warehouse'], update_modified=False)
 				#else:

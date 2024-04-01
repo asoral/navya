@@ -164,7 +164,7 @@ def remove_duplicate_attribute_btn(item_custom=None):
             row.attribute_value=m['attribute_value']
             dup.append(m['attribute'])
 
-    doc.save()
+    doc.save(ignore_permissions=True)
 
 
 
