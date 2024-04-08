@@ -175,8 +175,8 @@ doc_events = {
                 #"autoname":['navya.api_folder.py.work_order.auto_name_wo'],
                 "before_save":["navya.api_folder.py.api.date_sub_work_order"],
                 "before_insert":"navya.utils.utils.fetch_custom_attributes",
-		"after_insert":["navya.api_folder.py.work_order.fetch_warehouse_wo","navya.api_folder.py.work_order.wrong_bom","navya.api_folder.py.api.date_sub_work_order"],
-                "before_submit":["navya.api_folder.py.work_order.fetch_warehouse_wo"],
+		"after_insert":["navya.api_folder.py.work_order.wrong_bom","navya.api_folder.py.api.date_sub_work_order"],
+                #"before_submit":["navya.api_folder.py.work_order.fetch_warehouse_wo"],
             },
 
         "Developer Forum":{
