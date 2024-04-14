@@ -312,11 +312,12 @@ def custom_title_fields(doc,method):
 
 		prices=set_price_tag(item_code=doc.item_code)
 		doc.set('net_stock_value',0)
-		doc.set("custom_rate",prices)
-		get_discounted_amount=(prices*doc.max_discount)/100
-		doc.set("custom_discount_amount",get_discounted_amount)
-		discounted_prices=prices-get_discounted_amount
-		doc.set("custom_discounted_price",discounted_prices)
+		if prices:
+			doc.set("custom_rate",prices)
+			get_discounted_amount=(prices*doc.max_discount)/100
+			doc.set("custom_discount_amount",get_discounted_amount)
+			discounted_prices=prices-get_discounted_amount
+			doc.set("custom_discounted_price",discounted_prices)
 		TAG_RE = re.compile(r'<[^>]+>')
 		des=TAG_RE.sub(',',doc.description)
 		doc.set("custom_cdes",des)

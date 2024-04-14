@@ -269,11 +269,9 @@ def create_barcode_pylib_hook(doc,method):
 		doc.set("imageb",None)
 		doc.set("item_bcode_no",None)
 		doc.db_set("imageb",file_url, update_modified=False)
-		doc.db_set("item_bcode_no",b_code_list[0], update_modified=False)
-		doc.barcodes=[]
-		row=doc.append("barcodes",{})
-		row.barcode=b_code_list[0]
-		#doc.save()
+		doc.db_set("item_bcode_no",b_code_list[-1], update_modified=False)
+		doc.flags.ignore_save = True
+		doc.save()
 		frappe.db.commit()
 
 frappe.whitelist()
