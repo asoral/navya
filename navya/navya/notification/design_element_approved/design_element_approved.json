@@ -1,0 +1,34 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.workflow_state==\"Approved\"",
+ "creation": "2024-04-29 19:11:23.457936",
+ "days_in_advance": 0,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Design Elements",
+ "enabled": 1,
+ "event": "Value Change",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "Design Element {{ doc.name }} has been approved.",
+ "message_type": "Markdown",
+ "modified": "2024-04-29 19:11:23.457936",
+ "modified_by": "erpsupport@uttamenergy.com",
+ "module": "Navya",
+ "name": "Design Element Approved",
+ "owner": "erpsupport@uttamenergy.com",
+ "recipients": [
+  {
+   "condition": "",
+   "receiver_by_document_field": "owner",
+   "receiver_by_role": "Design Team"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "sender": "Navya Design",
+ "sender_email": "design@navyacustom.com",
+ "subject": "Design Element {{ doc.name }} Approved by {{ frappe.session.user }}",
+ "value_changed": "workflow_state"
+}

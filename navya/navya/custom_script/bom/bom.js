@@ -46,7 +46,8 @@ frappe.ui.form.on("BOM",{
 	        cur_frm.fields_dict['default_pattern'].get_query = function(frm) {
 			    	    return {
 				    	    	filters: {
-					    	    		"item_code":cur_frm.doc.item
+					    	    		"item_code":cur_frm.doc.item,
+								"docstatus":1,
 			        }
 		        }
 	        }
@@ -62,6 +63,7 @@ frappe.ui.form.on("BOM",{
 				doctype: "Pattern",
 				filters: {"item_code":cur_frm.doc.item,
 				        "sheet_no":4,
+					"docstatus":1,
 				},
 				fields: ['name']
 			},

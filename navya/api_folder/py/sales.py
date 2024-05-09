@@ -91,7 +91,7 @@ def price_not_changed(doc,method):
 	if items_list:
 		split_msg=",".join(items_list)
 		msg="Sorry Item Price are not matched for Item {}".format(split_msg)
-		frappe.throw(msg)
+		#frappe.throw(msg)
 
 
 @frappe.whitelist(allow_guest=True)
