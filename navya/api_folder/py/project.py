@@ -404,7 +404,7 @@ def fetch_all_item_project(s_doc=None,old_pro=None):
 								row.mn_qtyw=wmrqty_mn[0]['total']
 								
 								
-							if itemdoc_n.item_group=="M kit":
+							if itemdoc_n.item_group in ["M kit","DPK","HEK","BPK"]:
 								row = pro.append("custom_mkit", {})
 								row.item=i['name']
 								row.mnqty=wmrqty[0]['total']
@@ -1141,7 +1141,7 @@ def fetch_all_item_project_enq(s_doc=None,commit=0):
 								row.mn_qtyw=wmrqty_mn[0]['total']
 								
 								
-							if itemdoc_n.item_group=="M kit":
+							if itemdoc_n.item_group in  ["M kit","DPK","HEK","BPK"]:
 								row = pro.append("custom_mkit", {})
 								row.item=i['name']
 								row.mnqty=wmrqty[0]['total']
@@ -2062,8 +2062,20 @@ def enabled_items_kit(doc,method):
 	if not doc.get("__islocal"):
 		if doc.item_code and doc.has_variants:
 			kit_items=doc.item_code
+			split_item=doc.item_code.split("-")
 			d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
 			d['item_name']=doc.item_name
+			
+			if "DPK" in split_item:
+				d['item_group']="DPK"
+			
+			if "HEK" in split_item:
+				d['item_group']="HEK"
+			
+			if "BPK" in split_item:
+				d['item_group']="BPK"
+
+			
 			n=frappe.get_doc(d)
 			old=kit_items+"-k"
 			e=frappe.db.sql("""select name from `tabItem` where  kit_for='{}'   """.format(kit_items),as_dict=1)
@@ -2088,8 +2100,18 @@ def make_kit_for_item(name=None):
 	if doc.item_code and doc.variant_of:
 		kits=doc.item_code
 		parent_doc=frappe.get_doc("Item",doc.variant_of)
+		split_name=doc.item_code.split("-")
 		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
 		d['item_name']=doc.item_name
+		if "DPK" in split_name:
+			d['item_group']="DPK"
+			
+		if "HEK" in split_name:
+			d['item_group']="HEK"
+		
+		if "BPK" in split_name:
+			d['item_group']="BPK"
+
 		if parent_doc.project:
 			d['project']=parent_doc.project
 		n=frappe.get_doc(d)

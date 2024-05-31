@@ -423,7 +423,7 @@ def check_item_disabled(doc,method):
 def pattern_not_required(doc,method):
 	if doc.item and not doc.get("__islocal"):
 		items=frappe.get_doc("Item",doc.item)
-		if items.has_variants==0 and not items.variant_of and items.item_group=="M kit":
+		if items.has_variants==0 and not items.variant_of and items.item_group in ["M kit","DPK","BPK","HEK"]:
 			doc.db_set("pattern_not_required",1, update_modified=False)
 
 

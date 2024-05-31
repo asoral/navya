@@ -89,7 +89,7 @@ def wrong_bom(doc,method):
 @frappe.whitelist()
 def bom_submit(doc,method):
 	if doc.item and doc.kit_item==0:
-		item=frappe.db.sql(""" select name from `tabItem` where item_code='{}' and item_group="M kit" and disabled=0  """.format(doc.item),as_dict=1)
+		item=frappe.db.sql(""" select name from `tabItem` where item_code='{}' and item_group in  ("M kit","DPK","HEK","BPK")  and disabled=0  """.format(doc.item),as_dict=1)
 		if len(item)!=0:
 			doc.set("kit_item",1)
 			
