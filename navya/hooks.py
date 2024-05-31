@@ -121,9 +121,9 @@ doc_events = {
 # 		"on_trash": "method"
 #	}
     "Timesheet": {
-	        "before_submit":["navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.today_day","navya.api_folder.py.timesheet.set_to_time_none_before_submit","navya.utils.api.check_to_time","navya.utils.custom.nine_hours_validation","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
-            "after_insert":["navya.utils.api.set_shift_type","navya.api_folder.py.timesheet.set_to_time_none_before_insert","navya.utils.api.set_shift_type","navya.utils.custom.make_validate_with_jc","navya.api_folder.py.timesheet.set_from_time_slot"],
-            "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.api.timesheet_validate_doc","navya.utils.custom.check_pro_task","navya.utils.custom.attendence_status_update_ts","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces","navya.api_folder.py.timesheet.today_day"],
+	        "before_submit":["navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.today_day","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
+            "after_insert":["navya.utils.api.set_shift_type","navya.utils.api.set_shift_type"],
+            "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.custom.check_pro_task","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces"],
             #"validate":["navya.utils.api.set_shift_type"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
@@ -395,7 +395,7 @@ override_doctype_dashboards = {
 
 override_doctype_class = {
         #"Salary Slip": "navya.utils.custom_salary_slip.CustomSalarySlip",
-        #"Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
+       # "Job Card":"navya.api_folder.override.jc_custom.CustomJobCard",
        # "Payroll Entry":"navya.utils.custom_payrol_entry.CustomPayrollEntry",
         #"Production Plan":"navya.api_folder.override.custom_production_plan.CustomProductionPlan",
         "Salary Slip":"navya.api_folder.override.custom_salary_slip.CustomSalarySlip",

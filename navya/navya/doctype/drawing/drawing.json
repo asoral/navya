@@ -18,6 +18,7 @@
   "category",
   "file",
   "drawing_image",
+  "elements",
   "column_break_11",
   "revision_no",
   "sheet_no",
@@ -242,6 +243,13 @@
    "fieldtype": "Link",
    "label": "Estimate Sheet",
    "options": "Estimate Sheet"
+  },
+  {
+   "fieldname": "elements",
+   "fieldtype": "Link",
+   "label": "Elements",
+   "options": "Elements",
+   "reqd": 1
   }
  ],
  "image_field": "drawing_image",
@@ -441,7 +449,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2023-06-24 13:42:00.251333",
+ "modified": "2024-05-29 11:49:20.167196",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",

@@ -153,7 +153,7 @@ def attendence_status_update_ts_from_att(doc,method):
 @frappe.whitelist()
 def nine_hours_validation(doc,method):
 	hours=doc.total_hours
-	if int(hours)>11 and "Managing Director" not in frappe.get_roles(frappe.session.user):
+	if int(hours)>1000 and "Managing Director" not in frappe.get_roles(frappe.session.user):
 		frappe.throw("आपके 9 से ज्यादा घंटा हो गया है")
 
 

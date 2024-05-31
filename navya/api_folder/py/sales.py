@@ -71,9 +71,10 @@ def set_so_link_item(doc,method):
 
 @frappe.whitelist(allow_guest=True)
 def advance_calculate(doc,method):
-	cal=(doc.total*100)/100
-	doc.set("advance_required",cal)
-
+	amount = doc.grand_total
+	percent = 40
+	result = amount * (percent / 100)
+	doc.set("advance_required",result)
 
 
 @frappe.whitelist(allow_guest=True)
