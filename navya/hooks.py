@@ -123,7 +123,7 @@ doc_events = {
     "Timesheet": {
 	        "before_submit":["navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.today_day","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
             "after_insert":["navya.utils.api.set_shift_type","navya.utils.api.set_shift_type"],
-            "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.custom.check_pro_task","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.validate_overtime","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces"],
+            "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.custom.check_pro_task","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces"],
             #"validate":["navya.utils.api.set_shift_type"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
