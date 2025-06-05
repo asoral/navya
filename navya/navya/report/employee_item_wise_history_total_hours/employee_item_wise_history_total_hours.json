@@ -2,7 +2,6 @@
  "add_total_row": 1,
  "columns": [],
  "creation": "2022-09-16 18:33:36.560614",
- "disable_prepared_report": 1,
  "disabled": 1,
  "docstatus": 0,
  "doctype": "Report",
@@ -10,8 +9,9 @@
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": "Amintegral",
- "modified": "2022-09-26 14:11:19.995436",
- "modified_by": "pawasthy11@gmail.com",
+ "letterhead": null,
+ "modified": "2025-01-26 00:45:09.501674",
+ "modified_by": "Administrator",
  "module": "Navya",
  "name": "Employee Item Wise History Total Hours",
  "owner": "pawasthy11@gmail.com",
@@ -63,5 +63,6 @@
   {
    "role": "Employee Self Service"
   }
- ]
+ ],
+ "timeout": 0
 }

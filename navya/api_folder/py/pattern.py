@@ -133,3 +133,21 @@ def pattern_create_for_this_temp(item=None):
 						todo.save(ignore_permissions=True)
 						frappe.db.commit()
 						return frappe.msgprint("Pattern Sync successfully")
+
+
+from datetime import date
+@frappe.whitelist()
+def create_asset(name,item_code):
+	new_doc = frappe.new_doc("Asset")
+	new_doc.is_existing_asset = 1
+	new_doc.item_code = "Pattern Asset"
+	new_doc.location = "Sampling Unit, Sainik Farms"
+	new_doc.custom_target_location = "New Rack"
+	new_doc.custom_pattern =  name
+	new_doc.gross_purchase_amount = 1000
+	new_doc.available_for_use_date = date.today()
+	new_doc.asset_name = item_code
+	new_doc.insert()
+	new_doc.save(ignore_permissions = True)
+	new_doc.submit()
+	frappe.msgprint(f"Asset '{new_doc.name}' created successfully.")

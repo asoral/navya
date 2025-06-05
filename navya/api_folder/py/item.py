@@ -335,10 +335,30 @@ def custom_title_fields(doc,method):
 		doc.set("custom_ws",float(sum(santushti_stock_bal)))
 		#-------end-------------
 		color_1=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Colour" and parent='{}'  """.format(doc.name),as_dict=1)
+		assemb_production_plan_doc_query = frappe.db.sql(f"""
+			SELECT pp.name from `tabProduction Plan` pp
+			join `tabProduction Plan Item` ppi ON ppi.parent = pp.name
+			where ppi.item_code = '{doc.name}' 
+			""",as_dict = True)
+		
+		sub_assemb_production_plan_doc_query = frappe.db.sql(f"""
+		SELECT pp.name from `tabProduction Plan` pp
+		join `tabProduction Plan Sub Assembly Item` ppsai ON ppsai.parent = pp.name
+		where ppsai.production_item = '{doc.name}'	  
+		""",as_dict = True)
 
 		size=frappe.db.sql("""select attribute_value from `tabItem Variant Attribute` where attribute="Size" and parent='{}'  """.format(doc.name),as_dict=1)
 		if not size:
 			data="SS:{},NS:{},AS:{},WS:{},RS:{},₹{},{}%".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,prices,doc.max_discount)
+			
+			for pro in sub_assemb_production_plan_doc_query:
+				production_doc = frappe.get_doc("Production Plan",pro.get("name"))
+				for assemb in production_doc.po_items:
+					if assemb.item_code == doc.name:
+						assemb.db_set("custom_net_stock",data, update_modified=False)
+				for sub_assemb in production_doc.sub_assembly_items:
+					if sub_assemb.production_item == doc.name:
+						sub_assemb.db_set("custom_net_stock",data, update_modified=False)
 			doc.set('custom_title',data)
 
 		if size:
@@ -350,6 +370,16 @@ def custom_title_fields(doc,method):
 			else:
 				abr.append("NT")
 			data="SS:{},NS:{},AS:{},WS:{},RS:{},{},₹{},{}%".format(sum(santushti_stock_bal),get_total_bal,net_total_res,penqty,rvqty,abr[0],prices,doc.max_discount)
+
+			for pro in assemb_production_plan_doc_query:
+				production_doc = frappe.get_doc("Production Plan",pro.get("name"))
+				for assemb in production_doc.po_items:
+					if assemb.item_code == doc.name:
+						assemb.db_set("custom_net_stock",data, update_modified=False)
+				for sub_assemb in production_doc.sub_assembly_items:
+					if sub_assemb.production_item == doc.name:
+						sub_assemb.db_set("custom_net_stock",data, update_modified=False)
+
 			doc.db_set("custom_title",data, update_modified=False)
 			if frappe.db.exists("Clothing sizes",size):
 				doc.db_set("product_size",size, update_modified=False)
@@ -730,8 +760,54 @@ def get_pending_qty(item_code=None):
 	return sum(pqty)
 
 
+@frappe.whitelist()
+def create_asset_tag(items):
+    items = json.loads(items)
+    asset_tag_doc = frappe.new_doc("Asset Tag")
+    for docs in items:
+        asset_doc = frappe.get_doc("Asset",docs.get("name"))
+        item_code_data = asset_doc.asset_name
+        item_code = item_code_data[:-5]
+        asset_tag_doc.append("items",{
+            "item_code" : item_code,
+            "qty" : 1,
+            "asset" : docs.get("name"),
+            "asset_category":asset_doc.asset_category,
+            "location":asset_doc.location,
+            "custodian":asset_doc.custodian,
+            "silhouette_code":asset_doc.custom_silhouette_code,
+            "silhouette_name":asset_doc.custom_silhouette_name,
+            "pattern":asset_doc.custom_pattern,
+            "imageb":asset_doc.image,
+			"custom_no_of_component":asset_doc.custom_no_of_component
+        })
+    asset_tag_doc.insert()
+    asset_tag_doc.submit()
+    return asset_tag_doc.name
 
 
 
+@frappe.whitelist()
+def consolidate_asset_movement(asset_movement_names):
+	asset_movement_names = json.loads(asset_movement_names)
+	if not asset_movement_names:
+		frappe.throw("No Asset Movements selected for consolidation.")
 
+	consolidated = frappe.new_doc("Asset Movement")
+	consolidated.purpose = "Transfer"
 
+	for name in asset_movement_names:
+		movement = frappe.get_doc("Asset Movement", name)
+
+		for row in movement.assets:
+			consolidated.append("assets", {
+				"asset": row.asset,
+				"source_location": row.source_location,
+				"target_location": row.target_location,
+				"to_employee": row.to_employee,
+				"from_employee":row.from_employee,
+				"custom_no_of_component":row.custom_no_of_component
+			})
+
+	consolidated.insert(ignore_permissions=True)
+	return consolidated.name

@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-05-20 10:09:04.856704",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "production_item_name",
+  "item_code",
+  "source_warehouse",
+  "wip_warehouse",
+  "required_qty",
+  "stock_uom",
+  "rate"
+ ],
+ "fields": [
+  {
+   "fieldname": "production_item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Production Item Name"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item"
+  },
+  {
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Source Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "wip_warehouse",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Wip Warehouse"
+  },
+  {
+   "fieldname": "required_qty",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Required Qty"
+  },
+  {
+   "fieldname": "stock_uom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Stock UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Rate"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-05-20 10:09:04.856704",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Required Items",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

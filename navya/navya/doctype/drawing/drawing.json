@@ -248,8 +248,7 @@
    "fieldname": "elements",
    "fieldtype": "Link",
    "label": "Elements",
-   "options": "Elements",
-   "reqd": 1
+   "options": "Elements"
   }
  ],
  "image_field": "drawing_image",
@@ -449,7 +448,7 @@
   }
  ],
  "max_attachments": 4,
- "modified": "2024-05-29 11:49:20.167196",
+ "modified": "2024-06-04 19:13:52.988908",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Drawing",

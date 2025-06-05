@@ -2,13 +2,14 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "autoname": "field:event_name",
+ "autoname": "naming_series:",
  "creation": "2020-11-01 01:36:08.765742",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "event_name",
+  "naming_series",
   "events_warehouse",
   "date_of_posting",
   "submit_date",
@@ -22,18 +23,18 @@
   "type",
   "level",
   "company",
+  "start_time",
+  "end_time",
   "send_to",
+  "supplier",
   "section_break_4",
   "trainer_name",
   "trainer_email",
   "column_break_7",
-  "supplier",
   "contact",
   "contact_number",
   "section_break_9",
   "column_break_12",
-  "start_time",
-  "end_time",
   "section_break_15",
   "introduction",
   "section_break_18",
@@ -66,12 +67,14 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Event Name",
+   "options": "SPEVNT-.YYYY.-",
    "reqd": 1,
    "unique": 1
   },
   {
    "fieldname": "training_program",
    "fieldtype": "Link",
+   "hidden": 1,
    "label": "Training Program",
    "options": "Training Program"
   },
@@ -90,6 +93,7 @@
    "depends_on": "eval:doc.type == 'Seminar' || doc.type == 'Workshop' || doc.type == 'Conference' || doc.type == 'Exam'",
    "fieldname": "has_certificate",
    "fieldtype": "Check",
+   "hidden": 1,
    "label": "Has Certificate"
   },
   {
@@ -109,6 +113,7 @@
    "depends_on": "eval:doc.type == 'Seminar' || doc.type == 'Workshop' || doc.type == 'Exam'",
    "fieldname": "level",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Level",
    "options": "\nBeginner\nIntermediate\nAdvance"
   },
@@ -125,11 +130,13 @@
   {
    "fieldname": "trainer_name",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Trainer Name"
   },
   {
    "fieldname": "trainer_email",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Trainer Email"
   },
   {
@@ -320,12 +327,14 @@
    "allow_on_submit": 1,
    "fieldname": "rack_print",
    "fieldtype": "Int",
+   "hidden": 1,
    "label": "Rack Print"
   },
   {
    "allow_on_submit": 1,
    "fieldname": "bag_print",
    "fieldtype": "Int",
+   "hidden": 1,
    "label": "Bag Print"
   },
   {
@@ -344,6 +353,7 @@
   {
    "fieldname": "send_to",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Send To Location(Shop)",
    "options": "\nSantushti"
   },
@@ -369,17 +379,22 @@
    "fieldtype": "Table",
    "label": "Events Consume",
    "options": "Events Consume"
+  },
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2023-09-10 14:42:39.592348",
+ "modified": "2024-07-21 08:58:31.898390",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",
- "naming_rule": "By fieldname",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {

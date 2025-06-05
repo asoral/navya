@@ -2,22 +2,22 @@
  "add_total_row": 1,
  "columns": [],
  "creation": "2022-01-08 10:48:41.147113",
- "disable_prepared_report": 0,
  "disabled": 0,
  "docstatus": 0,
  "doctype": "Report",
  "filters": [],
- "idx": 0,
+ "idx": 153,
  "is_standard": "Yes",
  "json": "{}",
- "modified": "2022-01-08 19:03:15.690235",
+ "letterhead": null,
+ "modified": "2025-01-26 00:45:11.428452",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Custom time sheet summary",
  "owner": "Administrator",
  "prepared_report": 0,
  "ref_doctype": "Timesheet",
- "report_name": "Custom time sheet summary ",
+ "report_name": "Custom time sheet summary",
  "report_type": "Script Report",
  "roles": [
   {
@@ -50,5 +50,6 @@
   {
    "role": "Managing Director"
   }
- ]
+ ],
+ "timeout": 0
 }

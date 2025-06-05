@@ -369,7 +369,8 @@ frappe.ui.form.on('Project', {
                                         create_image(frm)
 
                                             frappe.route_options = {
-                                                "project": frm.doc.name
+                                                "project": frm.doc.name,
+												pattern: ["is", "set"]
                                         };
                                         frappe.set_route("List", "Image View", "image");
                                         //cur_frm.reload_doc()
@@ -377,6 +378,34 @@ frappe.ui.form.on('Project', {
 
 
                                 },__("Images"));
+
+
+			frm.add_custom_button(__("All Images"), function () {
+				create_image_item(frm)
+				frappe.set_route("List", "Image View", "image");
+				
+		},__("Images"));
+		frm.add_custom_button(__("Drawings"), function () {
+					create_image(frm)
+
+						frappe.route_options = {
+							"project": frm.doc.name,
+							drawing: ["is", "set"]
+					};
+					frappe.set_route("List", "Image View", "image");
+			},__("Images"));
+
+			frm.add_custom_button(__("Sample"), function () {
+				create_image(frm)
+
+					frappe.route_options = {
+						"project": frm.doc.name,
+						sample: ["is", "set"]
+				};
+				frappe.set_route("List", "Image View", "image");
+		},__("Images"));
+
+
 	}
 	}
 	}

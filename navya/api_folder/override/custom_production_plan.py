@@ -126,3 +126,4 @@ class CustomProductionPlan(ProductionPlan):
 					po_item.pending_qty = refs[po_item.bom_no]["qty"]
 					po_item.sales_order = ""
 				self.add_pp_ref(refs)
+

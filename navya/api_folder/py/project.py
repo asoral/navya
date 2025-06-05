@@ -2101,7 +2101,7 @@ def make_kit_for_item(name=None):
 		kits=doc.item_code
 		parent_doc=frappe.get_doc("Item",doc.variant_of)
 		split_name=doc.item_code.split("-")
-		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"M kit","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
+		d={'doctype':"Item","kit_item":1,"is_sub_contracted_item":1,"item_group":"","stock_uom":"Nos","item_code":doc.item_code+"-k","image":doc.image}
 		d['item_name']=doc.item_name
 		if "DPK" in split_name:
 			d['item_group']="DPK"

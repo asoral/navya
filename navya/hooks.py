@@ -48,7 +48,9 @@ doctype_js = {
 	"Project" : "navya/custom_script/project/project.js",
 	"Sales Order" : "navya/custom_script/sales_order/sales_order.js",
 	"Task": "navya/custom_script/task/task.js",
+    "Sales Invoice":"public/js/sales_invoice.js",
 	#"Timesheet" : "navya/custom_script/timesheet/timesheet.js",
+    "Production Plan" :"custom_scripts/custom_pattern.js",
         "Events":"custom_scripts/events_custom.js",
         #"Pattern" :"navya/custom_scripts/pattern.js",
 }
@@ -68,7 +70,16 @@ doctype_calendar_js = {
 
 # Home Pages
 # ----------
-
+jinja = {
+    "methods":[
+        "navya.api_folder.py.jinja.get_warehouse_contact",
+        "navya.api_folder.py.jinja.get_source_warehouse",
+        "navya.api_folder.py.jinja.get_target_warehouse",
+        "navya.api_folder.py.jinja.get_transit_warehouse",
+        "navya.api_folder.py.jinja.get_item_tag_record",
+        "navya.api_folder.py.jinja.get_item_price_list_record",
+    ],
+}
 # application home page (will override Website Settings)
 # home_page = "login"
 
@@ -123,7 +134,7 @@ doc_events = {
     "Timesheet": {
 	        "before_submit":["navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.today_day","navya.utils.timesheet.fetch_item_all_source","navya.api_folder.py.timesheet.check_source_type","navya.utils.api.set_source_timesheet"],
             "after_insert":["navya.utils.api.set_shift_type","navya.utils.api.set_shift_type"],
-            "before_insert":["navya.utils.api.set_source_timesheet","navya.utils.custom.check_pro_task","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces"],
+            "before_insert":["navya.api_folder.py.timesheet.validate_overtime","navya.utils.api.set_source_timesheet","navya.utils.custom.check_pro_task","navya.utils.timesheet.check_completed_task_project","navya.api_folder.py.task.delete_draft_ts","navya.api_folder.py.timesheet.only_make_template_ts","navya.api_folder.py.timesheet.check_source_type","navya.api_folder.py.timesheet.get_item_sorces"],
             #"validate":["navya.utils.api.set_shift_type"],
 	},
         #"validate":["navya.utils.api.set_shift_type"],
@@ -381,7 +392,15 @@ override_whitelisted_methods = {
     # "erpnext.payroll.doctype.payroll_entry.payroll_entry.fill_employee_details":"navya.api_folder.py.enpe.fill_employee_details",
     #"erpnext.manufacturing.doctype.production_plan.production_plan.get_open_sales_orders":"navya.api_folder.py.api.get_open_sales_orders",
     #"erpnext.stock.utils.scan_barcode":"navya.api_folder.py.barcode.scan_barcode",
-
+    "erpnext.manufacturing.doctype.work_order.work_order.make_stock_entry": "navya.api_folder.py.work_order.make_stock_entry",
+    "erpnext.stock.doctype.material_request.material_request.make_stock_entry":"navya.navya.custom_script.material_request.material_request.make_stock_entry",
+    "erpnext.buying.doctype.purchase_order.purchase_order.make_subcontracting_order": "navya.api_folder.py.purchase_order.make_subcontracting_order",
+    "erpnext.subcontracting.doctype.subcontracting_order.subcontracting_order.make_subcontracting_receipt" : "navya.api_folder.py.subcontracting_order.make_subcontracting_receipt",
+    "erpnext.stock.doctype.material_request.material_request.make_purchase_order" : "navya.api_folder.py.material_request.make_purchase_order",
+    "erpnext.controllers.subcontracting_controller.make_rm_stock_entry" : "navya.api_folder.py.subcontracting_controller.make_rm_stock_entry",
+    # "erpnext.stock.doctype.material_request.material_request.make_purchase_order":"navya.api_folder.py.material_request.make_purchase_order",
+    "erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_receipt" : "navya.api_folder.py.purchase_order.make_purchase_receipt",
+    "erpnext.manufacturing.doctype.work_order.work_order.create_pick_list": "navya.api_folder.py.work_order.create_pick_list",
 }
 #
 # each overriding function accepts a `data` argument;

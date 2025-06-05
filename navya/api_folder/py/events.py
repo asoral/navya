@@ -12,7 +12,11 @@ import requests
 
 
 @frappe.whitelist()
-def  images_fetch_events(doc,method):
+def images_fetch_events(doc,method):
+	frappe.enqueue(fetch_event, doc=doc,timeout=1000,queue="long")
+
+
+def fetch_event(doc):
 	if not doc.get("__islocal"):
 		all_images=[]
 		count=0
@@ -173,7 +177,7 @@ def set_values_tb(items=None,values=None):
 
 		if values.get('table_name')=="Ready Stock":
 			for i in items:
-				tb_exits=frappe.db.sql("""select parent from `tabEvent Child 2` where item_code='{}' """.format(i))
+				tb_exits=frappe.db.sql("""select parent from `tabEvent Child 2` where item_code='{}' """.format(i.get("name")))
 				if  len(tb_exits)==0:
 					row = event.append("event_items", {})
 					row.item_code=i["name"]
