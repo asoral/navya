@@ -2577,7 +2577,6 @@ def make_price_doc(new=None,old=None):
 @frappe.validate_and_sanitize_search_inputs
 def filters_item_of_customer(doctype, txt, searchfield, start, page_len, filters):
     if filters.get("customer"):
-	    print(filters.get("customer"),'filters.get("customer")')
 	    return frappe.db.sql("""select parent from `tabCustomer Item` where customer='{}' and parenttype="Item" """.format(filters.get("customer")))
 		
 		

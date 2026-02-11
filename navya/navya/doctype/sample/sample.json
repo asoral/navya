@@ -147,6 +147,7 @@
    "fieldname": "item_code",
    "fieldtype": "Link",
    "label": "Item Code",
+   "link_filters": "[]",
    "options": "Item"
   },
   {
@@ -284,7 +285,6 @@
  "image_field": "sample_image",
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
- "is_tree": 1,
  "links": [
   {
    "group": "Activity",
@@ -798,7 +798,7 @@
   }
  ],
  "max_attachments": 7,
- "modified": "2023-10-06 11:23:16.800074",
+ "modified": "2026-01-07 19:27:06.450978",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Sample",

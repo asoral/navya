@@ -1,0 +1,114 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-06-11 13:24:01.935269",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "production_plan",
+  "section_break_ujzj",
+  "work_order",
+  "section_break_lkit",
+  "get_items",
+  "section_break_nk9f",
+  "custom_pick_list",
+  "column_break_gpkm",
+  "mtfm_stock_entry",
+  "section_break_wa6x",
+  "consolidated_mtfm_stock_entry",
+  "column_break_g8lr",
+  "mf_stock_entry"
+ ],
+ "fields": [
+  {
+   "fieldname": "production_plan",
+   "fieldtype": "Link",
+   "label": "Production Plan",
+   "options": "Production Plan"
+  },
+  {
+   "fieldname": "section_break_ujzj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "work_order",
+   "fieldtype": "Table",
+   "label": "Work Order",
+   "options": "Work Order Child"
+  },
+  {
+   "fieldname": "section_break_lkit",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "get_items",
+   "fieldtype": "Button",
+   "hidden": 1,
+   "label": "Get Items"
+  },
+  {
+   "fieldname": "section_break_nk9f",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "custom_pick_list",
+   "fieldtype": "Table",
+   "label": "Custom Pick List",
+   "options": "Custom Pick List"
+  },
+  {
+   "fieldname": "column_break_gpkm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mtfm_stock_entry",
+   "fieldtype": "Table",
+   "label": "MTFM Stock Entry",
+   "options": "MTFM Stock Entry"
+  },
+  {
+   "fieldname": "section_break_wa6x",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "consolidated_mtfm_stock_entry",
+   "fieldtype": "Table",
+   "label": "Consolidated MTFM Stock Entry",
+   "options": "Consolidated MTFM Stock Entry"
+  },
+  {
+   "fieldname": "column_break_g8lr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mf_stock_entry",
+   "fieldtype": "Table",
+   "label": "MF Stock Entry",
+   "options": "MF Stock Entry"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-06-11 13:24:01.935269",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Bulk Work Order",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

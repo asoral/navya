@@ -11,6 +11,7 @@
   "silhouette_name",
   "column_break_ohiah",
   "nocom",
+  "tailoring_service_charges",
   "measurement_section",
   "measurements_list",
   "references_section",
@@ -27,6 +28,9 @@
   {
    "fieldname": "silhouette_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_preview": 1,
+   "in_standard_filter": 1,
    "label": "Silhouette Name",
    "unique": 1
   },
@@ -76,6 +80,16 @@
    "fieldtype": "Table",
    "label": "Ready Stock",
    "options": "Capacity  Silhouette"
+  },
+  {
+   "fieldname": "tailoring_service_charges",
+   "fieldtype": "Currency",
+   "ignore_user_permissions": 1,
+   "in_list_view": 1,
+   "in_preview": 1,
+   "in_standard_filter": 1,
+   "label": "Tailoring Service Charges",
+   "report_hide": 1
   }
  ],
  "index_web_pages_for_search": 1,
@@ -85,7 +99,7 @@
    "link_fieldname": "svitname"
   }
  ],
- "modified": "2024-02-03 09:50:34.911186",
+ "modified": "2025-11-12 16:31:08.089701",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Silhouette",

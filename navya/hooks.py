@@ -42,7 +42,7 @@ page_js = {
 # include js in doctype views
 doctype_js = {
     "BOM" : "navya/custom_script/bom/bom.js",
-	"Item" : "navya/custom_script/item/item.js",
+	"Item" : "navya/custom_script/item/'item'.js",
 	"Job Card" : "navya/custom_script/job_card/job_card.js",
 	"Material Request" : "navya/custom_script/material_request/material_request.js",
 	"Project" : "navya/custom_script/project/project.js",

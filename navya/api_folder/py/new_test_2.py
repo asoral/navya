@@ -17,8 +17,8 @@ def sample_items_not_delivery(doc,method):
           for i in doc.items:
             item_doc=frappe.get_doc("Item",i.item_code)
             if item_doc.item_group=="Sample":
-                 frappe.throw("Sample Item cannot be delivered")
-
+                if not item_doc.custom_allow_sale_of_sample:
+                    frappe.throw("Sample Item cannot be delivered")
 
 
 

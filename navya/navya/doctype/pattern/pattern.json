@@ -11,6 +11,7 @@
   "naming_series",
   "silhoutte",
   "item_code",
+  "template_item_code",
   "svitname",
   "pattern_name",
   "item_group",
@@ -348,6 +349,12 @@
    "in_standard_filter": 1,
    "label": "Item Group",
    "options": "Item Group"
+  },
+  {
+   "fieldname": "template_item_code",
+   "fieldtype": "Link",
+   "label": "Template Item Code",
+   "options": "Item"
   }
  ],
  "image_field": "pattern_image",
@@ -507,7 +514,7 @@
   }
  ],
  "max_attachments": 20,
- "modified": "2024-02-29 10:23:20.545579",
+ "modified": "2026-01-23 17:23:04.213589",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Pattern",

@@ -9,6 +9,7 @@
  "engine": "InnoDB",
  "field_order": [
   "event_name",
+  "bag_packed",
   "naming_series",
   "events_warehouse",
   "date_of_posting",
@@ -17,8 +18,11 @@
   "event_status",
   "has_certificate",
   "location",
+  "supplier",
   "rack_print",
   "bag_print",
+  "sum_of_all_send_qty",
+  "temporary_gst_number",
   "column_break_2",
   "type",
   "level",
@@ -26,24 +30,35 @@
   "start_time",
   "end_time",
   "send_to",
-  "supplier",
-  "section_break_4",
-  "trainer_name",
+  "attach_invoice",
+  "attach_image_view",
+  "scan_barcode_pick_item",
+  "section_break_dinr",
   "trainer_email",
-  "column_break_7",
+  "trainer_name",
+  "column_break_ctvs",
   "contact",
   "contact_number",
-  "section_break_9",
-  "column_break_12",
   "section_break_15",
   "introduction",
   "section_break_18",
   "employees",
+  "asset_movement",
   "amended_from",
   "employee_emails",
   "item_list_section",
   "scan_barcode",
   "event_item",
+  "section_break_wkne",
+  "rack_1",
+  "rack_no_1_net_stock",
+  "rack_no_1_send_qty",
+  "rack_2",
+  "rack_no_2_net_stock",
+  "rack_no_2_send_qty",
+  "custom_sales_rack",
+  "rack_no_3_net_stock",
+  "rack_no_3_send_qty",
   "section_break_rt0py",
   "qty_1",
   "column_break_mxgwr",
@@ -54,12 +69,71 @@
   "qty_3",
   "column_break_5tbag",
   "qty_4",
-  "section_break_31",
-  "asset_movement",
+  "section_break_dgye",
+  "bag_no_1",
+  "bag_no_1_net_stock_qty",
+  "bag_no_1_send_qty",
+  "bag_no_2",
+  "bag_no_2_net_stock_qty",
+  "bag_no_2_send_qty",
+  "bag_no_3",
+  "bag_no_3_net_stock_qty",
+  "bag_no_3_send_qty",
+  "bag_no_4",
+  "bag_no_4_net_stock_qty",
+  "bag_no_4_send_qty",
+  "bag_no_5",
+  "bag_no_5_net_stock_qty",
+  "bag_no_5_send_qty",
+  "bag_no_6",
+  "bag_no_6_net_stock_qty",
+  "bag_no_6_send_qty",
+  "bag_no_7",
+  "bag_no_7_net_stock_qty",
+  "bag_no_7_send_qty",
+  "bag_no_8",
+  "bag_no_8_net_stock_qty",
+  "bag_no_8_send_qty",
+  "bag_no_9",
+  "bag_no_9_net_stock_qty",
+  "bag_no_9_send_qty",
+  "bag_no_10",
+  "bag_no_10_net_stock_qty",
+  "bag_no_10_send_qty",
+  "bag_no_11",
+  "bag_no_11_net_stock_qty",
+  "bag_no_11_send_qty",
+  "bag_no_12",
+  "section_break_jpjy",
+  "sales_bag",
+  "section_break_vqse",
+  "total_sales_bag_qty",
+  "column_break_bblc",
+  "total_send_qty_5",
+  "section_break_fpxp",
+  "stock_in_vehicle",
+  "section_break_ylbn",
+  "total_stock_in_vehicle_qty",
+  "column_break_lzkq",
+  "total_send_qty_6",
+  "section_break_ielm",
+  "kits",
+  "section_break_maig",
+  "total_kits_qty",
+  "column_break_soli",
+  "total_send_qty_7",
+  "section_break_yifu",
+  "display_self",
+  "total_display_self_qty",
+  "total_display_self_sent_qty",
   "section_break_33",
   "swatches",
   "section_break_7tsci",
-  "events_consume"
+  "events_consume",
+  "section_break_toag",
+  "total_sales_rack_qty",
+  "column_break_yzft",
+  "total_send_qty_4"
  ],
  "fields": [
   {
@@ -67,7 +141,6 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Event Name",
-   "options": "SPEVNT-.YYYY.-",
    "reqd": 1,
    "unique": 1
   },
@@ -124,10 +197,6 @@
    "options": "Company"
   },
   {
-   "fieldname": "section_break_4",
-   "fieldtype": "Section Break"
-  },
-  {
    "fieldname": "trainer_name",
    "fieldtype": "Data",
    "hidden": 1,
@@ -138,10 +207,6 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Trainer Email"
-  },
-  {
-   "fieldname": "column_break_7",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "supplier",
@@ -155,14 +220,6 @@
    "fieldname": "contact_number",
    "fieldtype": "Data",
    "label": "Contact Number"
-  },
-  {
-   "fieldname": "section_break_9",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "column_break_12",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "start_time",
@@ -242,10 +299,6 @@
    "options": "Event Child 2"
   },
   {
-   "fieldname": "section_break_31",
-   "fieldtype": "Section Break"
-  },
-  {
    "allow_bulk_edit": 1,
    "allow_on_submit": 1,
    "fieldname": "asset_movement",
@@ -258,6 +311,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "swatches",
    "fieldtype": "Table",
    "label": "Swatches",
@@ -292,7 +346,7 @@
    "default": "0",
    "fieldname": "qty_3",
    "fieldtype": "Int",
-   "label": "Read Table Qty Total",
+   "label": "Ready Table Qty Total",
    "read_only": 1
   },
   {
@@ -327,7 +381,6 @@
    "allow_on_submit": 1,
    "fieldname": "rack_print",
    "fieldtype": "Int",
-   "hidden": 1,
    "label": "Rack Print"
   },
   {
@@ -340,8 +393,10 @@
   {
    "fieldname": "scan_barcode",
    "fieldtype": "Data",
+   "hidden": 1,
    "label": "Scan Barcode Sample",
-   "options": "Barcode"
+   "options": "Barcode",
+   "read_only": 1
   },
   {
    "default": "Today",
@@ -384,13 +439,530 @@
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series"
+  },
+  {
+   "description": "Note: PDF not allowed. Only JPG and JPEG allowed.",
+   "fieldname": "attach_invoice",
+   "fieldtype": "Attach",
+   "label": "Attach Invoice",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "attach_image_view",
+   "fieldtype": "Image",
+   "label": "Attach Image View",
+   "options": "attach_invoice",
+   "print_hide": 1
+  },
+  {
+   "fieldname": "section_break_dinr",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_ctvs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_wkne",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_bulk_edit": 1,
+   "allow_on_submit": 1,
+   "fieldname": "custom_sales_rack",
+   "fieldtype": "Table",
+   "label": "Rack No. 3",
+   "options": "Event Child 4"
+  },
+  {
+   "fieldname": "section_break_fpxp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_bulk_edit": 1,
+   "allow_on_submit": 1,
+   "fieldname": "stock_in_vehicle",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Stock in Vehicle (Table No.6)",
+   "options": "Stock in Vehicle"
+  },
+  {
+   "fieldname": "section_break_ielm",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_bulk_edit": 1,
+   "allow_on_submit": 1,
+   "fieldname": "kits",
+   "fieldtype": "Table",
+   "label": "Kits (Table No.3)",
+   "options": "Kits"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_stock_in_vehicle_qty",
+   "fieldtype": "Float",
+   "label": "Total Stock in Vehicle Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_kits_qty",
+   "fieldtype": "Float",
+   "label": "Total Kits Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_sales_rack_qty",
+   "fieldtype": "Float",
+   "label": "Total Rack 3 Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_jpjy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_sales_bag_qty",
+   "fieldtype": "Float",
+   "label": "Total Sales Bag Qty",
+   "read_only": 1
+  },
+  {
+   "allow_bulk_edit": 1,
+   "allow_on_submit": 1,
+   "fieldname": "sales_bag",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Sale Bag (Table No. 5)",
+   "options": "Sales Bag"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_send_qty_4",
+   "fieldtype": "Float",
+   "label": "Total Rack Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_send_qty_5",
+   "fieldtype": "Float",
+   "label": "Total Send Bag Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_send_qty_6",
+   "fieldtype": "Float",
+   "label": "Total Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_send_qty_7",
+   "fieldtype": "Float",
+   "label": "Total Send Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_toag",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_yzft",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_vqse",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_bblc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_ylbn",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_lzkq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_maig",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_soli",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "sum_of_all_send_qty",
+   "fieldtype": "Float",
+   "label": "Sum of all send qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_1",
+   "fieldtype": "Table",
+   "label": "Rack 1",
+   "options": "Rack 1"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_2",
+   "fieldtype": "Table",
+   "label": "Rack 2",
+   "options": "Rack 2"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_1",
+   "fieldtype": "Table",
+   "label": "Bag No 1",
+   "options": "Bag No 1"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_2",
+   "fieldtype": "Table",
+   "label": "Bag No 2",
+   "options": "Bag No 2"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_3",
+   "fieldtype": "Table",
+   "label": "Bag No 3",
+   "options": "Bag No 3"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_4",
+   "fieldtype": "Table",
+   "label": "Bag No 4",
+   "options": "Bag No 4"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_5",
+   "fieldtype": "Table",
+   "label": "Bag No 5",
+   "options": "Bag No 5"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_6",
+   "fieldtype": "Table",
+   "label": "Bag No 6",
+   "options": "Bag No 6"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_7",
+   "fieldtype": "Table",
+   "label": "Bag No 7",
+   "options": "Bag No 7"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_8",
+   "fieldtype": "Table",
+   "label": "Bag No 8 (Vehicle Bag)",
+   "options": "Bag No 8"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_9",
+   "fieldtype": "Table",
+   "label": "Bag No 9 (Vehicle Bag)",
+   "options": "Bag No 9"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_10",
+   "fieldtype": "Table",
+   "label": "Bag No 10 (Vehicle Bag)",
+   "options": "Bag No 10"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_11",
+   "fieldtype": "Table",
+   "label": "Bag No 11 (Vehicle Bag)",
+   "options": "Bag No 11"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_12",
+   "fieldtype": "Table",
+   "label": "Bag No 12 (Vehicle Bag)",
+   "options": "Bag No 12"
+  },
+  {
+   "fieldname": "section_break_yifu",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "display_self",
+   "fieldtype": "Table",
+   "label": "Display Self",
+   "options": "Display Self"
+  },
+  {
+   "fieldname": "section_break_dgye",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_no_1_net_stock",
+   "fieldtype": "Float",
+   "label": "Rack No 1 Net Stock",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_no_1_send_qty",
+   "fieldtype": "Float",
+   "label": "Rack No 1 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_no_2_net_stock",
+   "fieldtype": "Float",
+   "label": "Rack No 2 Net Stock",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_no_2_send_qty",
+   "fieldtype": "Float",
+   "label": "Rack No 2 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_no_3_net_stock",
+   "fieldtype": "Float",
+   "label": "Rack No 3 Net Stock",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "rack_no_3_send_qty",
+   "fieldtype": "Float",
+   "label": "Rack No 3 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_1_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 1 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_1_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 1 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_2_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 2 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_2_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 2 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_3_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 3 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_3_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 3 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_4_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 4 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_4_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 4 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_5_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 5 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_5_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 5 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_6_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 6 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_6_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 6 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_7_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 7 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_7_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 7 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_8_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 8 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_8_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 8 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_9_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 9 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_9_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 9 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_10_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 10 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_10_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 10 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_11_net_stock_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 11 Net Stock Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "bag_no_11_send_qty",
+   "fieldtype": "Float",
+   "label": "Bag No 11 Send Qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_display_self_qty",
+   "fieldtype": "Float",
+   "label": "Total display self qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "total_display_self_sent_qty",
+   "fieldtype": "Float",
+   "label": "Total display self sent qty",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "temporary_gst_number",
+   "fieldtype": "Data",
+   "label": "Temporary GST number"
+  },
+  {
+   "bold": 1,
+   "description": "Once \"Bag Packed\" is set to 'Yes', it cannot be changed back to 'No'.",
+   "fieldname": "bag_packed",
+   "fieldtype": "Select",
+   "label": "Bag Packed",
+   "options": "Select\nNo\nYes",
+   "reqd": 1
+  },
+  {
+   "fieldname": "scan_barcode_pick_item",
+   "fieldtype": "Data",
+   "label": "Scan Barcode",
+   "options": "Barcode"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_calendar_and_gantt": 1,
  "is_submittable": 1,
- "links": [],
- "modified": "2024-07-21 08:58:31.898390",
+ "links": [
+  {
+   "hidden": 1,
+   "link_doctype": "Material Request",
+   "link_fieldname": "custom_special_event"
+  }
+ ],
+ "modified": "2025-10-13 14:43:00.236205",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Events",

@@ -1,0 +1,193 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-09-18 16:28:10.798574",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_name",
+  "qty",
+  "rack_no",
+  "qty_sent",
+  "rate",
+  "event_price",
+  "source_warehouse",
+  "image",
+  "image_view",
+  "serial_no",
+  "section_break_weyw",
+  "warehouse_1",
+  "warehouse_2",
+  "warehouse_3",
+  "warehouse_4",
+  "column_break_fwtp",
+  "wqty1",
+  "wqty2",
+  "wqty3",
+  "wqty4",
+  "valuation_rate",
+  "woqty"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item Code",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "item_code.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item Name"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "QTY"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item Price",
+   "options": "currency"
+  },
+  {
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Source Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fetch_from": "item_code.image",
+   "fieldname": "image",
+   "fieldtype": "Attach",
+   "in_standard_filter": 1,
+   "label": "Image"
+  },
+  {
+   "fieldname": "image_view",
+   "fieldtype": "Image",
+   "in_standard_filter": 1,
+   "label": "Image view",
+   "options": "image"
+  },
+  {
+   "fieldname": "serial_no",
+   "fieldtype": "Small Text",
+   "in_standard_filter": 1,
+   "label": "Serial no"
+  },
+  {
+   "fieldname": "qty_sent",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "QTY SENT"
+  },
+  {
+   "fieldname": "event_price",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Event Price",
+   "options": "currency"
+  },
+  {
+   "fieldname": "section_break_weyw",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "warehouse_1",
+   "fieldtype": "Link",
+   "label": "Warehouse 1",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "warehouse_2",
+   "fieldtype": "Link",
+   "label": "Warehouse 2",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "warehouse_3",
+   "fieldtype": "Link",
+   "label": "Warehouse 3",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "warehouse_4",
+   "fieldtype": "Link",
+   "label": "Warehouse 4",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "column_break_fwtp",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "wqty1",
+   "fieldtype": "Int",
+   "label": "Wqty1"
+  },
+  {
+   "fieldname": "wqty2",
+   "fieldtype": "Int",
+   "label": "Wqty2"
+  },
+  {
+   "fieldname": "wqty3",
+   "fieldtype": "Int",
+   "label": "Wqty3"
+  },
+  {
+   "fieldname": "wqty4",
+   "fieldtype": "Int",
+   "label": "Wqty4"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "valuation_rate",
+   "fieldtype": "Data",
+   "ignore_user_permissions": 1,
+   "label": "Valuation Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "woqty",
+   "fieldtype": "Int",
+   "label": "WoQty"
+  },
+  {
+   "fieldname": "rack_no",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Rack No"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-09-20 13:05:46.980876",
+ "modified_by": "Administrator",
+ "module": "Navya",
+ "name": "Event Child 4",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

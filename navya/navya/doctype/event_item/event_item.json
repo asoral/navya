@@ -32,6 +32,7 @@
  ],
  "fields": [
   {
+   "allow_on_submit": 1,
    "columns": 1,
    "fieldname": "item_code",
    "fieldtype": "Link",
@@ -41,23 +42,25 @@
    "reqd": 1
   },
   {
+   "allow_on_submit": 1,
    "fetch_from": "item_code.item_name",
    "fieldname": "item_name",
    "fieldtype": "Data",
-   "in_list_view": 1,
    "label": "Item Name",
    "read_only": 1
   },
   {
+   "allow_on_submit": 1,
    "columns": 1,
    "default": "1",
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "QTY",
+   "label": "Net Qty",
    "read_only": 1
   },
   {
+   "allow_on_submit": 1,
    "columns": 1,
    "default": "0",
    "fieldname": "rate",
@@ -67,6 +70,7 @@
    "read_only": 1
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "rack_no",
    "fieldtype": "Int",
    "in_list_view": 1,
@@ -80,20 +84,22 @@
    "options": "Warehouse"
   },
   {
+   "allow_on_submit": 1,
    "columns": 1,
    "default": "0",
    "fieldname": "event_price",
    "fieldtype": "Float",
-   "in_list_view": 1,
    "label": "Event Price"
   },
   {
+   "allow_on_submit": 1,
    "fetch_from": "item_code.image",
    "fieldname": "image",
    "fieldtype": "Attach",
    "label": "image"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "image_view",
    "fieldtype": "Image",
    "label": "image view",
@@ -112,6 +118,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_on_submit": 1,
    "fieldname": "serial_no",
    "fieldtype": "Small Text",
    "label": "Serial no"
@@ -185,7 +192,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-05-11 18:48:17.707479",
+ "modified": "2025-10-01 16:44:39.132890",
  "modified_by": "Administrator",
  "module": "Navya",
  "name": "Event Item",
